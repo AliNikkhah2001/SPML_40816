@@ -1,0 +1,53 @@
+:root {
+  --bg: #f4f0e8;
+  --paper: #fbf8f2;
+  --ink: #1c1915;
+  --muted: #5c564c;
+  --line: #e0d5c4;
+  --accent: #8d3b2e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 18px/1.55 "Iowan Old Style", Palatino, Georgia, serif;
+}
+a { color: var(--accent); }
+.wrap { max-width: 880px; margin: 0 auto; padding: 22px 20px 48px; }
+nav.site {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 15px;
+  margin-bottom: 22px;
+}
+nav.site a { text-decoration: none; }
+nav.site a[aria-current="page"] { color: var(--ink); border-bottom: 1px solid var(--ink); }
+.crumb { color: var(--muted); font-size: 14px; letter-spacing: .04em; text-transform: uppercase; margin: 0; }
+h1 { font-weight: 500; font-size: 40px; letter-spacing: -.02em; margin: 8px 0 6px; }
+.lede { color: var(--muted); margin-top: 0; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+article, .card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px 18px 18px;
+}
+article h2, .card h2 { font-size: 20px; font-weight: 500; margin: 0 0 6px; }
+article p, .card p { margin: 0 0 10px; color: var(--muted); font-size: 16px; }
+.wide { grid-column: 1 / -1; }
+figure { margin: 12px 0 0; }
+img { width: 100%; height: auto; border-radius: 8px; background: white; }
+figcaption, footer, .note { color: var(--muted); font-size: 14px; }
+footer { margin-top: 18px; }
+ol.hw { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+ol.hw li { margin: 0; }
+.wrap.wide { max-width: 1040px; }
+table.data { width: 100%; border-collapse: collapse; font-size: 15px; margin: 8px 0 18px; }
+table.data th, table.data td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+table.data th { font-weight: 500; }
+h3 { font-weight: 500; font-size: 22px; margin: 22px 0 6px; }
+ul, ol { padding-left: 1.2em; }
+li { margin: 4px 0; }
+@media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
