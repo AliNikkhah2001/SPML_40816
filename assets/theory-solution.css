@@ -1,0 +1,419 @@
+/* Reusable theory homework solution stylesheet. */
+:root {
+  --bg: #f4f4f4;
+  --paper: #ffffff;
+  --ink: #111111;
+  --muted: #555555;
+  --line: #cccccc;
+  --accent: #1a3a5c;
+  --box: #fffdf8;
+  --step: #f7f3ea;
+  --ok: #2f5d3a;
+  --concept-bg: #111111;
+  --concept-ink: #f7f3ea;
+  --viz-stroke: #e0a090;
+  --viz-fill: #3a342c;
+}
+
+* { box-sizing: border-box; }
+
+body.theory-hw {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 17px/1.55 "Iowan Old Style", Palatino, Georgia, serif;
+}
+
+a { color: var(--accent); }
+a.concept {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent);
+  cursor: pointer;
+}
+a.concept:hover { border-bottom-style: solid; }
+
+.wrap {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 22px 20px 80px;
+}
+
+nav.site {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 15px;
+  margin-bottom: 18px;
+}
+nav.site a { text-decoration: none; }
+nav.site a[aria-current="page"] {
+  color: var(--ink);
+  border-bottom: 1px solid var(--ink);
+}
+
+.crumb {
+  color: var(--muted);
+  font-size: 13px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+h1 {
+  font-weight: 500;
+  font-size: 34px;
+  letter-spacing: -.02em;
+  margin: 8px 0 6px;
+}
+
+.lede { color: var(--muted); margin: 0 0 18px; }
+
+.meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.fold-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 18px;
+}
+.fold-toolbar button {
+  font: 13px/1.2 ui-sans-serif, system-ui, sans-serif;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+.fold-toolbar button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.toc {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin-bottom: 28px;
+}
+.toc h2 { font-size: 16px; font-weight: 500; margin: 0 0 8px; }
+.toc ol { margin: 0; padding-left: 1.2em; }
+.toc li { margin: 4px 0; font-size: 15px; }
+
+.problem {
+  margin: 0 0 36px;
+  scroll-margin-top: 16px;
+}
+
+.problem > h2 {
+  font-weight: 500;
+  font-size: 24px;
+  margin: 0 0 12px;
+}
+
+.points {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+/* Collapsible folds */
+details.fold {
+  margin: 0 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  overflow: hidden;
+}
+details.fold.question-fold {
+  border: 1.5px solid var(--ink);
+  background: var(--box);
+}
+details.fold.solution-fold {
+  border-color: #c5d4c7;
+  background: #f7faf7;
+}
+
+details.fold > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+  user-select: none;
+}
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  transform: rotate(-45deg);
+  transition: transform .15s ease;
+  flex: 0 0 auto;
+}
+details.fold[open] > summary::before {
+  transform: rotate(45deg);
+  margin-top: -2px;
+}
+details.fold > summary .fold-label {
+  font-weight: 600;
+  letter-spacing: .02em;
+}
+details.fold.solution-fold > summary .fold-label { color: var(--ok); }
+details.fold > summary .fold-hint {
+  margin-left: auto;
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 12px;
+}
+details.fold .fold-body {
+  padding: 0 14px 14px;
+  border-top: 1px dashed var(--line);
+}
+
+.question-box { padding-top: 10px; }
+.question-box .q-label { display: none; }
+.question-box .part {
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+.question-box .part:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+.question-box .part-id {
+  font-weight: 600;
+  margin-right: 6px;
+}
+
+.solution-body { padding-top: 10px; }
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: step;
+}
+.steps > li {
+  position: relative;
+  background: var(--step);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px 12px 52px;
+  margin: 0 0 8px;
+  counter-increment: step;
+}
+.steps > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+}
+.steps > li .why {
+  display: block;
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.teach-lead {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.answer {
+  background: #eef5ef;
+  border: 1px solid #b7cbb9;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin: 10px 0 6px;
+}
+.answer .a-label {
+  font-size: 12px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--ok);
+  margin: 0 0 6px;
+}
+
+.refs {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 8px 0 0;
+}
+.refs a { font-size: 13px; }
+
+.note {
+  font-size: 14px;
+  color: var(--muted);
+  border-left: 3px solid var(--line);
+  padding-left: 10px;
+  margin: 10px 0;
+}
+
+/* Concept drawer */
+.concept-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: min(560px, 100vw);
+  height: 100vh;
+  background: var(--concept-bg);
+  color: var(--concept-ink);
+  transform: translateX(100%);
+  transition: transform .22s ease;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -8px 0 24px rgba(0,0,0,.18);
+}
+.concept-drawer.open { transform: translateX(0); }
+.concept-drawer header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 10px;
+  border-bottom: 1px solid #3a342c;
+}
+.concept-drawer header h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+.concept-drawer .close {
+  background: transparent;
+  border: 1px solid #555555;
+  color: var(--concept-ink);
+  border-radius: 8px;
+  padding: 4px 10px;
+  cursor: pointer;
+  font: inherit;
+}
+.concept-drawer .body {
+  padding: 14px 16px 32px;
+  overflow: auto;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.concept-drawer .body a { color: #e0a090; }
+.concept-drawer .body .tag {
+  display: inline-block;
+  font-size: 11px;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: #a89f90;
+  margin-bottom: 8px;
+}
+.concept-drawer .body h3 {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: #a89f90;
+  margin: 16px 0 8px;
+}
+.concept-drawer .body .example,
+.concept-drawer .body .intuition,
+.concept-drawer .body .sources,
+.concept-drawer .body .prereq,
+.concept-drawer .body .build,
+.concept-drawer .body .pitfalls,
+.concept-drawer .body .in-hw {
+  background: #2a251f;
+  border: 1px solid #3a342c;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 10px 0;
+}
+.concept-drawer .body .prereq { border-left: 3px solid #e0a090; }
+.concept-drawer .body .build { border-left: 3px solid #7a9e7e; }
+.concept-drawer .body ol.build-list,
+.concept-drawer .body ul {
+  margin: 6px 0 0;
+  padding-left: 1.2em;
+}
+.concept-drawer .body li { margin: 4px 0; }
+.concept-drawer .body p { margin: 0 0 10px; }
+.concept-drawer .body .lead {
+  font-size: 15px;
+  color: #ddd4c6;
+}
+.concept-drawer .body .viz {
+  margin: 12px 0;
+  background: #14110e;
+  border: 1px solid #3a342c;
+  border-radius: 12px;
+  padding: 10px;
+  text-align: center;
+}
+.concept-drawer .body .viz svg {
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+.concept-drawer .body .viz figcaption,
+.concept-drawer .body .viz .cap {
+  color: #a89f90;
+  font-size: 12px;
+  margin-top: 8px;
+  text-align: left;
+}
+.concept-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(28,25,21,.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s ease;
+  z-index: 30;
+}
+.concept-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.template-hint {
+  background: var(--paper);
+  border: 1px dashed var(--accent);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 22px;
+}
+
+@media (max-width: 700px) {
+  h1 { font-size: 28px; }
+  .steps > li { padding-left: 48px; }
+  details.fold > summary .fold-hint { display: none; }
+}

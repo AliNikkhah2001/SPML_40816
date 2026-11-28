@@ -1,0 +1,20 @@
+{
+  "id": "12-regularization-margins",
+  "title": "Regularization vs geometric margin",
+  "slides": [
+    {
+      "title": "Weight decay shrinks parameters",
+      "html": "\n<p>Average loss $+\\lambda\\|w\\|_2^2$ pulls $w$ toward 0. In HW1’s 1D toy, the unique minimizer $w_\\lambda>0$ decreases as $\\lambda$ grows.</p>\n"
+    },
+    {
+      "title": "Geometry can stay the same",
+      "html": "\n<p>Distance to the boundary $r_p=m/\\|w\\|_q$ is invariant if you rescale $(w,b)\\mapsto(cw,cb)$.</p>\n<p>Similarly, shrinking $w$ on homogeneous examples may <strong>not</strong> increase input-space robustness. Gradient magnitude can also be driven to 0 by rescaling — it is not a robustness certificate (HW1 Problem 3(2)–(3)).</p>\n",
+      "sources": [
+        {
+          "label": "Last-semester Lec13 — decision boundary geometry",
+          "path": "resources/slides/last-semester/Lec13.pdf"
+        }
+      ]
+    }
+  ]
+}

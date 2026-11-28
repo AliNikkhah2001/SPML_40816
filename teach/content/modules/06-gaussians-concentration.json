@@ -1,0 +1,32 @@
+{
+  "id": "06-gaussians-concentration",
+  "title": "Gaussians & concentration",
+  "slides": [
+    {
+      "title": "Gaussian noise as a modeling tool",
+      "html": "\n<div class=\"box prereq\"><strong>Prerequisites.</strong> Mean/variance; independent random variables; “with high probability” language.</div>\n<p>Standard building block: $G_{ij}\\stackrel{iid}{\\sim}\\mathcal{N}(0,1)$. Then $\\|G\\|_F^2=\\sum G_{ij}^2\\sim\\chi^2_{mn}$ with mean $mn$.</p>\n<p>Random initialized weights $W=\\sigma G$ inherit this energy scale.</p>\n",
+      "videos": [
+        {
+          "label": "StatQuest — Normal distribution",
+          "url": "https://www.youtube.com/watch?v=rzFX5NWojp0"
+        }
+      ]
+    },
+    {
+      "title": "Concentration: typical ≈ almost sure",
+      "html": "\n<p>In high dimension, $\\|G\\|_F$ sits tightly around $\\sqrt{mn}$. Relative deviations of size $\\varepsilon$ fail with probability $\\approx e^{-\\Theta(mn\\varepsilon^2)}$.</p>\n<p>Hence for failure $\\delta$, take $\\varepsilon\\asymp\\sqrt{\\log(1/\\delta)/(mn)}$ and conclude\n$$\\|W\\|_2\\le\\|W\\|_F\\le\\sigma\\sqrt{mn}(1+\\varepsilon)$$\nwith probability $\\ge 1-\\delta$ (HW1 Problem 1(4)).</p>\n",
+      "sources": [
+        {
+          "label": "Vershynin HDP (local if present)",
+          "path": "resources/books/vershynin-high-dimensional-probability.pdf",
+          "pages": "§§3.1, 4.2",
+          "note": "or online from author page if download failed"
+        }
+      ]
+    },
+    {
+      "title": "Column norms and the √n gap",
+      "html": "\n<p>Each column of a Gaussian matrix has Euclidean norm $\\approx\\sigma\\sqrt{m}$. The max over $n$ columns picks up $\\sim\\sigma\\sqrt{\\log n}$.</p>\n<p>True spectral norm is typically $\\sigma(\\sqrt{m}+\\sqrt{n})$, while the Frobenius upper bound is $\\sigma\\sqrt{mn}$. When $m\\asymp n$, ratio $\\sim\\sqrt{n}$ — why spectral init beats naive entry scaling.</p>\n"
+    }
+  ]
+}

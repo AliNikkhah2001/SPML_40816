@@ -1,0 +1,48 @@
+{
+  "id": "04-gradients-chain-rule",
+  "title": "Gradients & chain rule",
+  "slides": [
+    {
+      "title": "Derivative in one dimension",
+      "lead": "f'(x) is the best linear approximation slope: f(x+δ)≈f(x)+f'(x)δ.",
+      "html": "\n<div class=\"box prereq\"><strong>Prerequisites.</strong> Limits intuition; polynomials and exp/log derivatives.</div>\n<p>In ML we almost always differentiate a <em>scalar loss</em> with respect to many variables (weights or even the input image).</p>\n",
+      "videos": [
+        {
+          "label": "3Blue1Brown — Derivative as a concept",
+          "url": "https://www.youtube.com/watch?v=9vKqVkMQHKk"
+        },
+        {
+          "label": "3Blue1Brown — Chain rule intuition",
+          "url": "https://www.youtube.com/watch?v=YG15m2VwSjA"
+        }
+      ]
+    },
+    {
+      "title": "Gradients in higher dimensions",
+      "html": "\n<p>For $f:\\mathbb{R}^d\\to\\mathbb{R}$, the gradient $\\nabla f(x)\\in\\mathbb{R}^d$ satisfies\n$$f(x+\\delta)\\approx f(x)+\\langle\\nabla f(x),\\delta\\rangle.$$</p>\n<p>$\\nabla f$ points to the direction of <strong>steepest ascent</strong>. Gradient descent steps opposite to it; adversarial attacks on the loss often step <em>along</em> it (ascent).</p>\n<div class=\"box idea\">\n<p>For input-space attacks we compute $\\nabla_x L(x,y)$ with $\\theta$ frozen — same autograd engine as training, different variable.</p>\n</div>\n",
+      "sources": [
+        {
+          "label": "Matrix Cookbook — derivatives",
+          "path": "resources/books/matrix-cookbook.pdf"
+        }
+      ]
+    },
+    {
+      "title": "Chain rule for networks",
+      "html": "\n<p>If $z=g(x)$ and $L=\\ell(z)$, then $\\nabla_x L = (Dg(x))^\\top \\nabla_z \\ell$.</p>\n<p>Backprop is organized chain rule. For attacks, backprop stops at the input pixels instead of the weights.</p>\n",
+      "videos": [
+        {
+          "label": "3Blue1Brown — What is backpropagation really doing?",
+          "url": "https://www.youtube.com/watch?v=Ilg3gGewQ5U"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Last-semester Lec5 — Backpropagation",
+          "path": "resources/slides/last-semester/Lec3.pdf",
+          "note": "also see Lec5 in full last-semester pack if present"
+        }
+      ]
+    }
+  ]
+}

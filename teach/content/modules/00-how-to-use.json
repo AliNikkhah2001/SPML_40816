@@ -1,0 +1,39 @@
+{
+  "id": "00-how-to-use",
+  "title": "How to use this deck",
+  "slides": [
+    {
+      "title": "What this platform is",
+      "lead": "An interactive, bottom-up course for the math and ML you need for SPML Homework 1 — and a template for adding later topics.",
+      "html": "\n<div class=\"box idea\">\n<p><strong>Navigation.</strong> Use <em>Next / Previous</em>, arrow keys, or Space. The left TOC jumps by module.</p>\n<p><strong>Further reading.</strong> Each slide can link to <em>local PDFs</em> under <code>resources/</code> (course slides, Boyd’s book, arXiv papers) and to videos.</p>\n<p><strong>Extend it.</strong> Add a JSON file in <code>content/modules/</code> and register it in <code>content/manifest.json</code>. No build step.</p>\n</div>\n<ol>\n<li>Work modules in order the first time (foundations → adversarial).</li>\n<li>When a homework notion appears, open the linked local source pages.</li>\n<li>Revisit modules 13–15 while solving HW1 theory + P01/P02.</li>\n</ol>\n",
+      "sources": [
+        {
+          "label": "Resource catalog",
+          "path": "resources/catalog.html"
+        },
+        {
+          "label": "HW1 theory solutions",
+          "path": "../hw1/theory-solutions.html"
+        },
+        {
+          "label": "Course Lec2 (current)",
+          "path": "resources/slides/current/Lec2.pdf"
+        }
+      ]
+    },
+    {
+      "title": "Learning path map",
+      "html": "\n<div class=\"two\">\n<div class=\"box\">\n<h3>Bottom</h3>\n<ul>\n<li>Sets, norms, matrices, SVD</li>\n<li>Gradients, Hessian, Taylor</li>\n<li>Gaussians &amp; concentration</li>\n</ul>\n</div>\n<div class=\"box\">\n<h3>Top (HW1)</h3>\n<ul>\n<li>Lipschitz / spectral instability</li>\n<li>Dual norms → exact linear attacks</li>\n<li>FGSM, PGD, evaluation pitfalls</li>\n</ul>\n</div>\n</div>\n<p>If a slide feels hard, the <em>Prerequisites</em> box tells you which earlier module to reopen.</p>\n",
+      "videos": [
+        {
+          "label": "3Blue1Brown — Essence of linear algebra (playlist)",
+          "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab"
+        },
+        {
+          "label": "3Blue1Brown — Essence of calculus (playlist)",
+          "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDMsr9K-rj53DwVRMYO3t5Yr"
+        }
+      ]
+    }
+  ]
+}

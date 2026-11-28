@@ -1,0 +1,36 @@
+{
+  "id": "01-sets-functions-sup",
+  "title": "Sets, functions, supremum",
+  "slides": [
+    {
+      "title": "Functions as maps",
+      "lead": "A function $f:\\mathcal{X}\\to\\mathcal{Y}$ assigns to each input exactly one output. Distances between outputs vs inputs are the seed of Lipschitz continuity.",
+      "html": "\n<div class=\"box prereq\"><strong>Prerequisites.</strong> Comfortable with “set of points,” coordinates in $\\mathbb{R}^d$, and reading nested symbols.</div>\n<p>Examples in this course:</p>\n<ul>\n<li>Linear layer $f_W(x)=Wx$ with $W\\in\\mathbb{R}^{m\\times n}$.</li>\n<li>Loss $L(z,y)$ mapping a prediction and label to a real number.</li>\n<li>Classifier $f_\\theta$ mapping an image to logits.</li>\n</ul>\n<p>When we say $f$ is “stable,” we mean nearby inputs cannot produce wildly different outputs — made precise by a Lipschitz constant later.</p>\n",
+      "sources": [
+        {
+          "label": "Boyd & Vandenberghe — Convex Optimization (local)",
+          "path": "resources/books/boyd-vandenberghe-convex-optimization.pdf",
+          "pages": "1–8",
+          "note": "optimization language for maps"
+        }
+      ],
+      "videos": [
+        {
+          "label": "Khan Academy — Functions (intro)",
+          "url": "https://www.youtube.com/watch?v=kvGsIo1TmsM"
+        }
+      ]
+    },
+    {
+      "title": "Supremum: the least upper bound",
+      "html": "\n<p>The <strong>supremum</strong> $\\sup S$ is the least upper bound of a set of real numbers $S$ (may or may not be attained).</p>\n<div class=\"box idea\">\n<p>Lipschitz constant of $f$:</p>\n$$L(f)=\\sup_{x\\neq y}\\frac{\\|f(x)-f(y)\\|}{\\|x-y\\|}.$$\n<p>We look at <em>all</em> pairs and take the worst stretch ratio. If the max is attained, $\\sup=\\max$; if not, $\\sup$ still exists in $[0,\\infty]$.</p>\n</div>\n<p><strong>Mini-example.</strong> $f(x)=3x$ on $\\mathbb{R}$: every ratio equals $3$, so $\\sup=3$.</p>\n",
+      "sources": [
+        {
+          "label": "Course Lec2 — Lipschitz continuity",
+          "path": "resources/slides/current/Lec2.pdf",
+          "pages": "≈29–34"
+        }
+      ]
+    }
+  ]
+}

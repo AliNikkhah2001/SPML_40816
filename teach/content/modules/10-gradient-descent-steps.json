@@ -1,0 +1,14 @@
+{
+  "id": "10-gradient-descent-steps",
+  "title": "Gradient steps & sign steps",
+  "slides": [
+    {
+      "title": "Descent vs ascent",
+      "html": "\n<p>Training: $x\\leftarrow x-\\alpha\\nabla_\\theta L$ (descent on parameters).</p>\n<p>Untargeted attack: $x\\leftarrow x+\\alpha\\nabla_x L$ (ascent on input), often with $\\mathrm{sign}(\\nabla_x L)$ under $L_\\infty$.</p>\n<p>Same computational graph, different objective variable and direction.</p>\n"
+    },
+    {
+      "title": "Step size matters",
+      "html": "\n<p>HW1’s scalar counterexample $L(z)=1+10z-8z^2$ with $\\alpha=\\varepsilon=1/2$ shows large sign-steps can <em>decrease</em> loss and oscillate — more iterations ≠ better final point.</p>\n<div class=\"box warn\">Always track the best iterate by loss when evaluating attacks.</div>\n"
+    }
+  ]
+}

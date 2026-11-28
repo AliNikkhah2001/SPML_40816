@@ -14,6 +14,7 @@ GitHub Pages serves the course home, the homework list, and Homework 1. Later as
 |---|---|
 | Course home | [index.html](index.html) |
 | Homework list | [homeworks/](homeworks/index.html) |
+| Teaching deck | [teach/](teach/index.html) |
 | Homework 1 | [hw1/](hw1/index.html) |
 
 Homework 1 is in `hw1/`: the theoretical PDF and the three practical notebooks under `hw1/practicals/`. The original handout pack is also kept in `homeworks/HW1/`.

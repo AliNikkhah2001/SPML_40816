@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homework N — Theory solutions (template)</title>
+<link rel="stylesheet" href="./theory-solution.css">
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true
+    },
+    options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+  };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body class="theory-hw">
+<div class="wrap">
+  <nav class="site" aria-label="Site">
+    <a href="../">Course</a>
+    <a href="../homeworks/">Homeworks</a>
+    <a href="../hwN/">Homework N</a>
+    <a href="./" aria-current="page">Theory solutions</a>
+  </nav>
+
+  <p class="crumb">Homework N · theory solutions · template</p>
+  <h1>Homework N — Theoretical solutions</h1>
+  <p class="lede">
+    Copy to <code>hwN/theory-solutions.html</code>, retarget CSS/JS to <code>../assets/...</code>,
+    then fill collapsible problems and rich concept templates.
+  </p>
+
+  <div class="template-hint">
+    <strong>Recipe.</strong>
+    <ol>
+      <li>Wrap each prompt in <code>details.fold.question-fold</code> (usually <code>open</code>).</li>
+      <li>Wrap each solution part in <code>details.fold.solution-fold</code> (collapsed by default).</li>
+      <li>Toolbar buttons for expand/collapse are injected by <code>theory-solution.js</code>.</li>
+      <li>Link notions with <code>a.concept[data-concept]</code>.</li>
+      <li>Teach notions as mini-lessons via <code>&lt;template id="concept-…"&gt;</code> with
+        <code>.prereq</code>, <code>.build</code>, <code>.viz</code>, <code>.intuition</code>,
+        <code>.example</code>, <code>.pitfalls</code>, <code>.in-hw</code>, <code>.sources</code>
+        — not one-line cheat sheets.</li>
+      <li>Write solutions with a short <code>.teach-lead</code>, numbered steps that derive (not just name) results, and concept links.</li>
+      <li>In HTML math use <code>\lt</code> / <code>\gt</code>, not raw <code>&lt;</code>.</li>
+    </ol>
+  </div>
+
+  <div class="meta-bar">
+    <span>Course: SPML 40816</span>
+    <span>Due: …</span>
+    <span>Sources: …</span>
+  </div>
+
+  <nav class="toc" aria-label="Contents">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#p1">Problem 1 — Title</a></li>
+    </ol>
+  </nav>
+
+  <section class="problem" id="p1">
+    <h2>Problem 1. Title <span class="points">(X points)</span></h2>
+
+    <details class="fold question-fold" open>
+      <summary><span class="fold-label">Question</span><span class="fold-hint">click to collapse</span></summary>
+      <div class="fold-body">
+        <div class="question-box">
+          <p>Full prompt with math, e.g. $f(x)=Wx$.</p>
+          <div class="part"><span class="part-id">(a)</span> Subquestion.</div>
+        </div>
+      </div>
+    </details>
+
+    <details class="fold solution-fold">
+      <summary><span class="fold-label">Solution — (a)</span><span class="fold-hint">click to expand</span></summary>
+      <div class="fold-body solution-body">
+        <ol class="steps">
+          <li>
+            Use the
+            <a class="concept" data-concept="spectral-norm" href="#concept-spectral-norm">spectral norm</a>.
+            <span class="why">Why: short justification.</span>
+          </li>
+        </ol>
+        <div class="answer">
+          <p class="a-label">Final answer</p>
+          <p>$L(W)=\|W\|_2$.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+</div>
+
+<template id="concept-spectral-norm" data-tag="Linear algebra" data-title="Spectral norm">
+  <div class="viz" aria-hidden="true">
+    <svg viewBox="0 0 320 120" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="70" cy="60" r="35" fill="none" stroke="#5c564c" stroke-width="2"/>
+      <ellipse cx="220" cy="60" rx="55" ry="22" fill="none" stroke="#e0a090" stroke-width="3"/>
+      <text x="40" y="15" fill="#a89f90" font-size="11">unit circle</text>
+      <text x="180" y="15" fill="#e0a090" font-size="11">image ellipsoid</text>
+    </svg>
+    <div class="cap">Longest radius after $W$ is $\|W\|_2$.</div>
+  </div>
+  <p>$$\|W\|_2=\sigma_{\max}(W).$$</p>
+  <div class="intuition"><h3>Intuition</h3><p>Maximum stretch factor of the linear map.</p></div>
+  <div class="example"><h3>Example</h3><p>$\mathrm{diag}(2,0.5)$ has $\|W\|_2=2$.</p></div>
+  <div class="sources"><h3>Sources</h3><p><em>slides/Lec2.pdf</em> · Trefethen &amp; Bau.</p></div>
+</template>
+
+<script src="./theory-solution.js"></script>
+</body>
+</html>

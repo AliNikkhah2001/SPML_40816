@@ -1,0 +1,35 @@
+{
+  "id": "09-dual-norms-projection",
+  "title": "Dual norms & projection",
+  "slides": [
+    {
+      "title": "Dual norms and Hölder",
+      "lead": "The exact geometry of linear adversarial attacks.",
+      "html": "\n<p>Dual of $\\|\\cdot\\|_p$ is $\\|\\cdot\\|_q$ with $\\frac1p+\\frac1q=1$ ($1\\leftrightarrow\\infty$). Hölder:\n$$|w^\\top\\delta|\\le\\|w\\|_q\\|\\delta\\|_p.$$</p>\n<p>Therefore $$\\max_{\\|\\delta\\|_p\\le\\varepsilon}w^\\top\\delta=\\varepsilon\\|w\\|_q,$$\nattained by aligning $\\delta$ with the dual direction (sign pattern for $p=\\infty$).</p>\n",
+      "sources": [
+        {
+          "label": "Boyd book — dual norms",
+          "path": "resources/books/boyd-vandenberghe-convex-optimization.pdf",
+          "pages": "A.1.6"
+        }
+      ]
+    },
+    {
+      "title": "Projection onto the attack set",
+      "html": "\n<p>Feasible set for pixel attacks: $$C=B_\\infty(x,\\varepsilon)\\cap[0,1]^d.$$</p>\n<p>Euclidean projection $\\Pi_C$ is coordinate-wise clipping to $[x_i-\\varepsilon,x_i+\\varepsilon]\\cap[0,1]$. This is why PGD is cheap per step.</p>\n",
+      "plots": [
+        {
+          "type": "fgsm-box",
+          "caption": "L∞ budget is a box around x; projection = clamp into the box."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Course Lec3 — PGD algorithm",
+          "path": "resources/slides/current/Lec3.pdf",
+          "pages": "≈32–36"
+        }
+      ]
+    }
+  ]
+}

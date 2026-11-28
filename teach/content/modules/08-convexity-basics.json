@@ -1,0 +1,31 @@
+{
+  "id": "08-convexity-basics",
+  "title": "Convexity basics",
+  "slides": [
+    {
+      "title": "Convex sets and functions",
+      "html": "\n<div class=\"box prereq\"><strong>Prerequisites.</strong> Line segments; epigraph intuition helpful.</div>\n<p>Set $C$ is convex if the segment between any two points stays in $C$. Function $f$ is convex if its epigraph is convex, equivalently\n$$f(\\theta x+(1-\\theta)y)\\le \\theta f(x)+(1-\\theta)f(y).$$</p>\n<p>Norm balls are convex. Logistic loss in the score is convex in $(w,b)$ for fixed data — useful for training analysis, while <em>input-space</em> attack objectives on deep nets are usually nonconvex.</p>\n",
+      "sources": [
+        {
+          "label": "Boyd & Vandenberghe (local full book)",
+          "path": "resources/books/boyd-vandenberghe-convex-optimization.pdf",
+          "pages": "Ch. 2–3"
+        },
+        {
+          "label": "Boyd convex sets slides (Stanford)",
+          "url": "https://see.stanford.edu/materials/lsocoee364a/02ConvexSets.pdf"
+        }
+      ],
+      "videos": [
+        {
+          "label": "Stanford EE364A — Convex optimization overview (Boyd)",
+          "url": "https://www.youtube.com/watch?v=McLq1hEq3UY"
+        }
+      ]
+    },
+    {
+      "title": "Why convexity helps (and where it fails for attacks)",
+      "html": "\n<ul>\n<li><strong>Helps:</strong> local minima are global; projection onto many simple convex sets is easy (boxes, balls).</li>\n<li><strong>Fails for deep attacks:</strong> $x\\mapsto L(f_\\theta(x),y)$ is typically nonconvex in $x$, so PGD is a heuristic maximizer, not a certificate.</li>\n</ul>\n"
+    }
+  ]
+}

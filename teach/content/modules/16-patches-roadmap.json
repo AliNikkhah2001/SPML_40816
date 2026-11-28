@@ -1,0 +1,38 @@
+{
+  "id": "16-patches-roadmap",
+  "title": "Patch attacks & next steps",
+  "slides": [
+    {
+      "title": "From dense noise to patches",
+      "html": "\n<p>Classical $L_p$ attacks change every pixel a little. <strong>Patch attacks</strong> change a localized region a lot — closer to physical stickers.</p>\n<p>Practical P03 asks whether defending at one patch location transfers when the patch moves.</p>\n",
+      "sources": [
+        {
+          "label": "Brown et al. Adversarial Patch (local if present)",
+          "path": "resources/papers/brown2017-adversarial-patch.pdf"
+        },
+        {
+          "label": "Last-semester Lec14 — Adversarial Patch",
+          "path": "resources/slides/last-semester/Lec14.pdf"
+        },
+        {
+          "label": "P03 notebook",
+          "path": "../hw1/practicals/P03_Patch_Attacks.ipynb"
+        }
+      ]
+    },
+    {
+      "title": "How to add a new topic to this deck",
+      "html": "\n<ol>\n<li>Create <code>content/modules/NN-your-topic.json</code> with fields <code>id</code>, <code>title</code>, <code>slides[]</code>.</li>\n<li>Each slide: <code>title</code>, optional <code>lead</code>, <code>html</code> (MathJax OK), optional <code>plots</code>, <code>sources</code>, <code>videos</code>.</li>\n<li>Register the module id under a section in <code>content/manifest.json</code>.</li>\n<li>Drop any new PDFs into <code>resources/</code> and link them with relative paths.</li>\n<li>Refresh localhost — no bundler required.</li>\n</ol>\n<div class=\"box idea\">\n<p>Plot types currently supported in <code>js/teach.js</code>: <code>lp-balls-2d</code>, <code>logistic-loss</code>, <code>volume-shell</code>, <code>fgsm-box</code>. Add more drawers there as needed.</p>\n</div>\n",
+      "sources": [
+        {
+          "label": "Teaching README",
+          "path": "README.md"
+        },
+        {
+          "label": "Resource catalog",
+          "path": "resources/catalog.html"
+        }
+      ]
+    }
+  ]
+}

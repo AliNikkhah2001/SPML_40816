@@ -1,0 +1,37 @@
+{
+  "id": "11-linear-classifiers-logistic",
+  "title": "Linear classifiers & logistic loss",
+  "slides": [
+    {
+      "title": "Scores, labels, margins",
+      "html": "\n<div class=\"box prereq\"><strong>Prerequisites.</strong> Dot products; sign function; basic probability optional.</div>\n<p>Linear score $s(z)=w^\\top z+b$. Prediction from $\\mathrm{sign}(s)$. For labels $y\\in\\{-1,+1\\}$, the <strong>signed margin</strong> is $m=y(w^\\top x+b)$. Positive margin ⇒ correct side of the hyperplane.</p>\n",
+      "sources": [
+        {
+          "label": "Last-semester Lec2 — ML basics",
+          "path": "resources/slides/last-semester/Lec2.pdf"
+        }
+      ]
+    },
+    {
+      "title": "Logistic loss",
+      "html": "\n$$L=\\log\\big(1+e^{-ys}\\big).$$\n<p>Decreasing in the signed margin. On the boundary $ys=0$, $L=\\log 2$. Large positive margin ⇒ loss → 0.</p>\n",
+      "plots": [
+        {
+          "type": "logistic-loss",
+          "caption": "Logistic loss vs signed margin: wrong side grows roughly linearly; correct side saturates to 0."
+        }
+      ]
+    },
+    {
+      "title": "Gradient w.r.t. the input",
+      "html": "\n<p>$\\nabla_x L=-y\\pi w$ with $\\pi\\in(0,1)$. Direction is determined by $-y\\,\\mathrm{sign}(w)$ entrywise — exactly FGSM’s $L_\\infty$ step on a linear model.</p>\n<div class=\"box idea\"><strong>HW1 Problem 3</strong> derives the exact max loss under $\\|\\delta\\|_p\\le\\varepsilon$ using dual norms.</div>\n",
+      "sources": [
+        {
+          "label": "Course Lec3 — linear explanation of adversarial examples",
+          "path": "resources/slides/current/Lec3.pdf",
+          "pages": "≈18–28"
+        }
+      ]
+    }
+  ]
+}

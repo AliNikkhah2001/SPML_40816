@@ -1,0 +1,41 @@
+{
+  "id": "13-lipschitz-stability",
+  "title": "Lipschitz continuity & instability",
+  "slides": [
+    {
+      "title": "Lipschitz constant as stretch factor",
+      "html": "\n$$\\|f(x)-f(y)\\|\\le L\\|x-y\\|\\quad\\forall x,y.$$\n<p>Smallest such $L$ is $L(f)=\\sup_{x\\neq y}\\|f(x)-f(y)\\|/\\|x-y\\|$.</p>\n<p>For linear layers, $L(f_W)=\\|W\\|_2$. Layer constants multiply through a deep net — a large product means tiny input noise can become large logit changes.</p>\n",
+      "sources": [
+        {
+          "label": "Course Lec2 — Lipschitz & spectral unstability",
+          "path": "resources/slides/current/Lec2.pdf",
+          "pages": "≈29–35"
+        },
+        {
+          "label": "Szegedy et al. 2014 (local)",
+          "path": "resources/papers/szegedy2014-intriguing-properties.pdf"
+        }
+      ],
+      "videos": [
+        {
+          "label": "Yannic Kilcher — Intriguing properties of neural networks",
+          "url": "https://www.youtube.com/watch?v=M2vejkLGsTY"
+        }
+      ]
+    },
+    {
+      "title": "From Szegedy to Goodfellow",
+      "html": "\n<p>Szegedy et al.: adversarial examples exist and can transfer. Goodfellow et al.: much of the phenomenon is explained by <em>linearity in high dimension</em>, motivating FGSM and adversarial training.</p>\n",
+      "sources": [
+        {
+          "label": "Goodfellow et al. 2015 (local)",
+          "path": "resources/papers/goodfellow2015-explaining-harnessing.pdf"
+        },
+        {
+          "label": "Last-semester Lec10–11",
+          "path": "resources/slides/last-semester/Lec10.pdf"
+        }
+      ]
+    }
+  ]
+}

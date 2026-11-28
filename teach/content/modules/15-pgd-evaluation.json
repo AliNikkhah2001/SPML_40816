@@ -1,0 +1,49 @@
+{
+  "id": "15-pgd-evaluation",
+  "title": "PGD & evaluating robustness",
+  "slides": [
+    {
+      "title": "Projected gradient descent attack",
+      "html": "\n$$x^{k+1}=\\Pi_C\\big(x^k+\\alpha\\,\\mathrm{sign}(\\nabla L(x^k))\\big),\\quad C=B_\\infty(x,\\varepsilon)\\cap[0,1]^d.$$\n<p>Re-linearize each step; project back into the budget box.</p>\n",
+      "sources": [
+        {
+          "label": "Course Lec3 — PGD",
+          "path": "resources/slides/current/Lec3.pdf",
+          "pages": "≈32–36"
+        },
+        {
+          "label": "Madry et al. 2018 (local)",
+          "path": "resources/papers/madry2018-towards-deep-learning-resistant.pdf"
+        }
+      ],
+      "videos": [
+        {
+          "label": "Yannic Kilcher — Madry adversarial training paper",
+          "url": "https://www.youtube.com/watch?v=SyTKP0kDjz0"
+        }
+      ]
+    },
+    {
+      "title": "Best-iterate tracking",
+      "html": "\n<p>Report $\\max_{j\\le k} L(x^{(j)})$. Monotone in $k$, but does <strong>not</strong> guarantee a global max on $C$ (HW1 Problem 4(2)–(3) oscillation example).</p>\n"
+    },
+    {
+      "title": "Attack failure ≠ proof of robustness",
+      "html": "\n<p>If PGD/FGSM/CW fails, you learned that <em>those adversaries with those hyperparameters</em> failed. Certificates need other tools (exact on linear models, convex relaxations, randomized smoothing, …).</p>\n",
+      "sources": [
+        {
+          "label": "Carlini & Wagner 2017 (local)",
+          "path": "resources/papers/carlini2017-towards-evaluating-robustness.pdf"
+        },
+        {
+          "label": "Last-semester Lec12 — evaluating robustness",
+          "path": "resources/slides/last-semester/Lec12.pdf"
+        },
+        {
+          "label": "P02 notebook — decision boundary maps",
+          "path": "../hw1/practicals/P02_PGD_Decision_Boundary.ipynb"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homework 1 — Theory solutions · SPML 40816</title>
+<link rel="stylesheet" href="../assets/theory-solution.css">
+<script>
+ window.MathJax = {
+ tex: {
+ inlineMath: [['$', '$'], ['\\(', '\\)']],
+ displayMath: [['$$', '$$'], ['\\[', '\\]']],
+ processEscapes: true
+ },
+ options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+ };
+ </script>
+ <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"> </script>
+ </head>
+ <body class="theory-hw">
+ <div class="wrap">
+  <nav class="site" aria-label="Site">
+  <a href="../">Course </a>
+  <a href="../homeworks/">Homeworks </a>
+  <a href="./">Homework 1 </a>
+  <a href="./theory-solutions.html" aria-current="page">Theory solutions </a>
+  </nav>
+
+  <p class="crumb">Homework 1 · theoretical solutions · due 6 Azar </p>
+  <h1>Homework 1 — Theoretical solutions </h1>
+  <p class="lede">
+ Boxed prompts and numbered solutions are collapsible. Dotted notion links open full mini-lessons (prerequisites, building blocks, intuition, worked examples)—not cheat sheets.
+ Template for later homeworks:  <a href="../assets/theory-hw-template.html"> <code>assets/theory-hw-template.html </code> </a>.
+  </p>
+
+  <div class="meta-bar">
+  <span>SPML 40816 · Fall 2026 </span>
+  <span>Handout:  <a href="SPML-HW1-Theoretical.pdf">SPML-HW1-Theoretical.pdf </a> </span>
+  <span>Primary slides:  <code>slides/Lec2.pdf </code>,  <code>slides/Lec3.pdf </code> </span>
+  </div>
+
+  <nav class="toc" aria-label="Contents">
+  <h2>Contents </h2>
+  <ol>
+  <li> <a href="#p1">Lipschitz constants and weight initialization </a> </li>
+  <li> <a href="#p2">High-dimensional geometry </a> </li>
+  <li> <a href="#p3">Adversarial attacks on linear models </a> </li>
+  <li> <a href="#p4">FGSM / PGD analysis </a> </li>
+  <li> <a href="#p5">Second-order optimization </a> </li>
+  </ol>
+  </nav>
+
+  <!-- ===================== PROBLEM 1 ===================== -->
+  <section class="problem" id="p1">
+  <h2>Problem 1. Lipschitz constants and weight initialization  <span class="points">(25 points) </span> </h2>
+
+  <details class="fold question-fold" open>
+  <summary> <span class="fold-label">Question </span> <span class="fold-hint">click to collapse </span> </summary>
+  <div class="fold-body">
+ <div class="question-box">
+  <p class="q-label">Question </p>
+  <p>
+ Let $W\in\mathbb{R}^{m\times n}$ and $f_W(x)=Wx$ with Euclidean norms.
+ Rows $w_i^\top$, columns $c_j$. The
+  <a class="concept" data-concept="lipschitz" href="#concept-lipschitz">Lipschitz constant </a> is
+ $$ L(W)=\sup_{x\neq y}\frac{\|Wx-Wy\|_2}{\|x-y\|_2}. $$
+  </p>
+  <div class="part"> <span class="part-id">(1) </span> Prove $L(W)=\|W\|_2=\sigma_{\max}(W)$. </div>
+  <div class="part"> <span class="part-id">(2) </span> If $W=\sigma Q$ with $Q$ square orthogonal, show $L(W)=\sigma$. More generally if $W^\top W=\sigma^2 I_n$. </div>
+  <div class="part"> <span class="part-id">(3) </span> Prove
+ $\max_j\|c_j\|_2\le\|W\|_2\le\|W\|_F$,
+ then $\max_i\|w_i\|_2\le\|W\|_2$, and the full chain with $\max|W_{ij}|$.
+  </div>
+  <div class="part"> <span class="part-id">(4) </span> For $W_{ij}\stackrel{\text{iid}}{\sim}\mathcal{N}(0,\sigma^2)$, show the high-probability Frobenius-style bound on $\|W\|_2$, the lower estimate on $\max_j\|c_j\|_2$, and the $\sqrt{n}$ gap when $m\asymp n$. </div>
+  </div>
+  </div>
+ </details>
+
+
+  <details class="fold solution-fold">
+  <summary> <span class="fold-label">Solution — (1) </span> <span class="fold-hint">click to expand </span> </summary>
+  <div class="fold-body solution-body">
+ <p class="teach-lead">Goal: identify the Lipschitz constant of the linear map $f_W(x)=Wx$ with Euclidean norms. </p>
+ <ol class="steps">
+ <li>
+Start from the definition
+$$L(W)=\sup_{x\neq y}\frac{\|Wx-Wy\|_2}{\|x-y\|_2}.$$
+Set $v=x-y$ (any nonzero vector arises this way). Linearity gives $Wx-Wy=Wv$, so
+$$L(W)=\sup_{v\neq 0}\frac{\|Wv\|_2}{\|v\|_2}.$$
+ <span class="why">Why this rewrite helps: it removes the two-point notation and matches the standard operator-norm definition. </span>
+ </li>
+ <li>
+By definition, that supremum  <em>is </em> the
+ <a class="concept" data-concept="spectral-norm" href="#concept-spectral-norm">spectral (operator) norm </a>
+$\|W\|_2$. So $L(W)=\|W\|_2$.
+ </li>
+ <li>
+To connect to singular values, form the Gram matrix $W^\top W$. It is symmetric PSD, so it has an orthonormal eigenbasis $v_i$ with eigenvalues $\sigma_i^2\ge 0$ (the $\sigma_i$ are the singular values of $W$).
+For $\|v\|_2=1$,
+$$\|Wv\|_2^2=v^\top W^\top W v=\sum_i\sigma_i^2 (v^\top v_i)^2\le\sigma_{\max}(W)^2,$$
+with equality at a top right singular vector. Therefore
+$\|W\|_2=\sigma_{\max}(W)$.
+ </li>
+ <li>
+Combining both identities: $L(W)=\|W\|_2=\sigma_{\max}(W)$.
+ </li>
+ </ol>
+ <div class="answer"> <p class="a-label">Final answer </p> <p>$L(W)=\|W\|_2=\sigma_{\max}(W)$. </p> </div>
+ </div>
+ </details>
+
+
+  <details class="fold solution-fold">
+  <summary> <span class="fold-label">Solution — (2) </span> <span class="fold-hint">click to expand </span> </summary>
+  <div class="fold-body solution-body">
+ <p class="teach-lead">Goal: evaluate $L(W)$ when $W$ is a scaled isometry (orthogonal up to scale). </p>
+ <ol class="steps">
+ <li>
+Recall: a square matrix $Q$ is
+ <a class="concept" data-concept="orthogonal" href="#concept-orthogonal">orthogonal </a>
+when $Q^\top Q=I$. Then for every $x$,
+$$\|Qx\|_2^2=x^\top Q^\top Q x=x^\top x=\|x\|_2^2,$$
+so $Q$ preserves Euclidean length exactly. In particular every singular value of $Q$ equals $1$, hence $L(Q)=\|Q\|_2=1$.
+ </li>
+ <li>
+Now set $W=\sigma Q$ with $\sigma \gt 0$. Then
+$$\|Wx\|_2=\|\sigma Qx\|_2=\sigma\|Qx\|_2=\sigma\|x\|_2.$$
+The ratio $\|Wx\|_2/\|x\|_2$ is constantly $\sigma$, so the supremum is $\sigma$: $L(W)=\sigma$. Orthogonal initialization with $\sigma=1$ therefore starts with Lipschitz constant $1$.
+ </li>
+ <li>
+More generally, assume only $W^\top W=\sigma^2 I_n$ (no need for $W$ to be square). The eigenvalues of $W^\top W$ are all $\sigma^2$, so every singular value of $W$ equals $\sigma$. By part (1),
+$L(W)=\sigma_{\max}(W)=\sigma$.
+ <span class="why">Why this is the right init language: you are fixing the entire singular spectrum, not just the average entry variance. </span>
+ </li>
+ </ol>
+ <div class="answer"> <p class="a-label">Final answer </p> <p>$L(W)=\sigma$ whenever $W^\top W=\sigma^2 I_n$ (includes $W=\sigma Q$). </p> </div>
+ </div>
+ </details>
+
+
+  <details class="fold solution-fold">
+  <summary> <span class="fold-label">Solution — (3) </span> <span class="fold-hint">click to expand </span> </summary>
+  <div class="fold-body solution-body">
+ <p class="teach-lead">Goal: prove a chain of norm comparisons from entries up to Frobenius, with $\|W\|_2$ in the middle. </p>
+ <ol class="steps">
+ <li>
+ <strong>Columns vs spectral. </strong>
+The standard basis vector $e_j$ has $\|e_j\|_2=1$, and $We_j=c_j$ (the $j$-th column). By definition of the operator norm,
+$$\|c_j\|_2=\|We_j\|_2\le\|W\|_2\|e_j\|_2=\|W\|_2.$$
+Taking the max over $j$ yields $\max_j\|c_j\|_2\le\|W\|_2$.
+ </li>
+ <li>
+ <strong>Spectral vs Frobenius. </strong>
+Using singular values,
+$\|W\|_F^2=\sum_k\sigma_k(W)^2\ge\sigma_{\max}(W)^2=\|W\|_2^2$,
+because every extra $\sigma_k^2$ is nonnegative. Hence $\|W\|_2\le\|W\|_F$.
+(See the
+ <a class="concept" data-concept="frobenius" href="#concept-frobenius">Frobenius </a>
+lesson for why this can be loose.)
+ </li>
+ <li>
+ <strong>Rows. </strong>
+Operator norms satisfy $\|W\|_2=\|W^\top\|_2$. Rows of $W$ are columns of $W^\top$, so the column bound applied to $W^\top$ gives $\max_i\|w_i\|_2\le\|W\|_2$.
+ </li>
+ <li>
+ <strong>Entries. </strong>
+A single entry is a coordinate of a row (or column) vector, so
+$|W_{ij}|\le\|w_i\|_2$ and $|W_{ij}|\le\|c_j\|_2$. Therefore
+$$\max_{i,j}|W_{ij}|\le\max\Big\{\max_i\|w_i\|_2,\ \max_j\|c_j\|_2\Big\}\le\|W\|_2.$$
+ </li>
+ <li>
+ <strong>Frobenius vs max entry. </strong>
+$$\|W\|_F^2=\sum_{i,j}W_{ij}^2\le\sum_{i,j}\max_{a,b}|W_{ab}|^2=mn\max|W_{ij}|^2,$$
+so $\|W\|_F\le\sqrt{mn}\,\max|W_{ij}|$.
+Chaining all pieces produces the handout’s inequality string.
+ </li>
+ </ol>
+ <div class="answer">
+ <p class="a-label">Final answer </p>
+$$\max|W_{ij}|\le\max\Big\{\max_i\|w_i\|_2,\max_j\|c_j\|_2\Big\}\le\|W\|_2\le\|W\|_F\le\sqrt{mn}\,\max|W_{ij}|.$$
+ </div>
+ </div>
+ </details>
+
+
+  <details class="fold solution-fold">
+  <summary> <span class="fold-label">Solution — (4) </span> <span class="fold-hint">click to expand </span> </summary>
+  <div class="fold-body solution-body">
+ <p class="teach-lead">Goal: turn the deterministic norm chain into high-probability statements for Gaussian weights, and explain the init gap. </p>
+ <ol class="steps">
+ <li>
+Write $W=\sigma G$ with $G_{ij}\stackrel{\mathrm{iid}}{\sim}\mathcal{N}(0,1)$. Then $\|W\|_2=\sigma\|G\|_2$ and $\|W\|_F=\sigma\|G\|_F$. From part (3), $\|G\|_2\le\|G\|_F$, so it is enough to control the Frobenius norm.
+ </li>
+ <li>
+Now $\|G\|_F^2=\sum_{i,j}G_{ij}^2\sim\chi^2_{mn}$ with mean $mn$.
+ <a class="concept" data-concept="gaussian-conc" href="#concept-gaussian-conc">Concentration </a>
+for $\chi^2$ / sub-exponential variables yields, for an absolute constant $c \gt 0$,
+$$\Pr\big(\|G\|_F \gt \sqrt{mn}\,(1+\varepsilon)\big)\le e^{-c\,mn\,\varepsilon^2}.$$
+ </li>
+ <li>
+Choose $\varepsilon\asymp\sqrt{\log(1/\delta)/(mn)}$ so the right-hand side is $\le\delta$. Then with probability at least $1-\delta$,
+$$\|W\|_2\le\|W\|_F\le\sigma\sqrt{mn}\,(1+\varepsilon).$$
+ </li>
+ <li>
+ <strong>Lower scale for the largest column. </strong>
+Each column $c_j\sim\mathcal{N}(0,\sigma^2 I_m)$ has $\|c_j\|_2/\sigma$ tightly concentrated near $\sqrt{m}$ (more precisely order $\sqrt{m}$). Among $n$ such columns, extreme-value theory / union bounds produce an extra $\sqrt{\log n}$ term: with probability $1-\delta$ (for $\delta$ not tiny),
+$$\max_j\|c_j\|_2\gt rsim\sigma\big(\sqrt{m}+\sqrt{\log n}\big).$$
+ </li>
+ <li>
+ <strong>The $\sqrt{n}$ gap when $m\asymp n$. </strong>
+Random matrix theory (Gordon / Marchenko–Pastur heuristics) says the  <em>true </em> typical scale is
+$\|W\|_2\sim\sigma(\sqrt{m}+\sqrt{n})\asymp\sigma\sqrt{n}$,
+while the simple bound above is $\sigma\sqrt{mn}\asymp\sigma n$. Their ratio is order $\sqrt{n}$.
+ <span class="why">Init moral: if you pick $\sigma$ so that a Frobenius/entry heuristic suggests $L(W)\approx 1$, the actual Lipschitz constant may be off by $\sim\sqrt{n}$, causing exploding or vanishing signals. Prefer spectral control (or orthogonal/scaled-isometry init). </span>
+ </li>
+ </ol>
+ <div class="answer">
+ <p class="a-label">Final answer </p>
+ <p>
+$\|W\|_2\le\sigma\sqrt{mn}(1+\varepsilon)$ w.p. $\ge 1-\delta$ for $\varepsilon\asymp\sqrt{\log(1/\delta)/(mn)}$;
+$\max_j\|c_j\|_2\gt rsim\sigma(\sqrt{m}+\sqrt{\log n})$;
+gap $\asymp\sqrt{n}$ when $m\asymp n$.
+ </p>
+ </div>
+ <p class="refs">Refs:  <em>slides/Lec2.pdf </em> ~p.29–35; Vershynin HDP Ch.&nbsp;3–4. </p>
+ </div>
+ </details>
+
+  </section>
+
+  <!-- ===================== PROBLEM 2 ===================== -->
+  <section class="problem" id="p2">
+  <h2>Problem 2. High-dimensional geometry  <span class="points">(20 points) </span> </h2>
+
+  <details class="fold question-fold" open>
+  <summary> <span class="fold-label">Question </span> <span class="fold-hint">click to collapse </span> </summary>
+  <div class="fold-body">
+ <div class="question-box">
+  <p class="q-label">Question </p>
+  <p>
+  <a class="concept" data-concept="lp-norms" href="#concept-lp-norms">$\ell_p$ norms </a> and unit balls $B_p^d=\{x:\|x\|_p\le 1\}$.
+  </p>
+  <div class="part"> <span class="part-id">(1) </span> Prove $B_p^d\subseteq B_q^d$ for $p \lt q$. </div>
+  <div class="part"> <span class="part-id">(2) </span> Sharp bounds on $\|x\|_2$ under $\|x\|_1=1$ and under $\|x\|_\infty=1$; interpret as regularizers. </div>
+  <div class="part"> <span class="part-id">(3) </span> Most volume of $B_2^d$ lies in a shell of thickness $1/d$. </div>
+  <div class="part"> <span class="part-id">(4) </span> Thickness $\varepsilon$ so the outer shell has $99\%$ of the volume. </div>
+  <div class="part"> <span class="part-id">(5) </span> For $x$ uniform on $B_2^d$, show $\mathbb{E}[\|x\|_2]=d/(d+1)$. </div>
+  </div>
+  </div>
+ </details>
+
+
+  <details class="fold solution-fold">
+  <summary> <span class="fold-label">Solution — (1) </span> <span class="fold-hint">click to expand </span> </summary>
+  <div class="fold-body solution-body">
+ <p class="teach-lead">Goal: show unit balls grow as $p$ increases: $p\lt q\Rightarrow B_p^d\subseteq B_q^d$. </p>
+ <ol class="steps">
+ <li>
+Take an arbitrary $x$ with $\|x\|_p\le 1$. If some coordinate satisfied $|x_k| \gt 1$, then
+$\|x\|_p\ge|x_k| \gt 1$, a contradiction. So every $|x_i|\le 1$.
+ </li>
+ <li>
+For $q\gt p$ and $|x_i|\le 1$, the map $t\mapsto t^{q/p}$ is $\le\mathrm{id}$ on $[0,1]$ in the sense $|x_i|^q\le|x_i|^p$.
+Summing,
+$\sum_i|x_i|^q\le\sum_i|x_i|^p=\|x\|_p^p\le 1$,
+hence $\|x\|_q\le 1$. Thus $x\in B_q^d$.
+ </li>
+ <li>
+Since $x\in B_p^d$ was arbitrary, $B_p^d\subseteq B_q^d$.
+ <span class="why">Picture: the $\ell_1$ diamond sits inside the $\ell_2$ disk, which sits inside the $\ell_\infty$ square (in 2D). </span>
+ </li>
+ </ol>
+ <div class="answer"> <p class="a-label">Final answer </p> <p>$p\lt q\Rightarrow B_p^d\subseteq B_q^d$. </p> </div>
+ </div>
+ </details>
+
+
+  <details class="fold solution-fold">
+  <summary> <span class="fold-label">Solution — (2) </span> <span class="fold-hint">click to expand </span> </summary>
+  <div class="fold-body solution-body">
+ <p class="teach-lead">Goal: sharp $\ell_2$ ranges on the $\ell_1$ and $\ell_\infty$ spheres, and regularizer intuition. </p>
+ <ol class="steps">
+ <li>
+ <strong>On $\|x\|_1=1$. </strong>
+Cauchy–Schwarz: $1=\|x\|_1=\sum|x_i|\le\sqrt{d}\,\|x\|_2$, so $\|x\|_2\ge d^{-1/2}$.
+Also $\|x\|_2\le\|x\|_1=1$ (because $\|x\|_2^2=\sum x_i^2\le(\sum|x_i|)^2$ is not the tightest wording — use $\|x\|_2\le\|x\|_1$ in $\mathbb{R}^d$? Actually for $p\le q$, $\|x\|_q\le\|x\|_p$, so $\|x\|_2\le\|x\|_1=1$).
+Equality cases: max $\|x\|_2=1$ at sparse $\pm e_i$; min $d^{-1/2}$ at equal-magnitude $\pm d^{-1}\mathbf{1}$ (up to signs).
+ </li>
+ <li>
+ <strong>On $\|x\|_\infty=1$. </strong>
+Clearly $\|x\|_2\ge\|x\|_\infty=1$ (one coordinate already contributes $1$). Upper bound: $\|x\|_2\le\sqrt{d}\,\|x\|_\infty=\sqrt{d}$, with equality when every $|x_i|=1$.
+ </li>
+ <li>
+ <strong>Regularizers. </strong>
+Penalizing $\|w\|_1$ favors the diamond’s corners $\Rightarrow$ sparse weights.
+Penalizing $\|w\|_\infty$ favors keeping all coordinates from becoming outliers $\Rightarrow$ equalized / bounded magnitudes.
+$\ell_2$ sits between them.
+ </li>
+ </ol>
+ <div class="answer">
+ <p class="a-label">Final answer </p>
+ <p>$\|x\|_1=1\Rightarrow\|x\|_2\in[d^{-1/2},1]$; $\|x\|_\infty=1\Rightarrow\|x\|_2\in[1,\sqrt{d}]$. </p>
+ </div>
+ </div>
+ </details>
+
+
+  <details class="fold solution-fold">
+  <summary> <span class="fold-label">Solution — (3) </span> <span class="fold-hint">click to expand </span> </summary>
+  <div class="fold-body solution-body">
+ <p class="teach-lead">Goal: show a thin outer shell already holds a constant fraction of the Euclidean ball’s volume. </p>
+ <ol class="steps">
+ <li>
+Euclidean volume scales as radius$^d$: $\mathrm{Vol}(r B_2^d)=r^d\,\mathrm{Vol}(B_2^d)$.
+ </li>
+ <li>
+Volume of the inner ball of radius $1-1/d$ is $(1-1/d)^d\mathrm{Vol}(B_2^d)$.
+As $d\to\infty$, $(1-1/d)^d\to e^{-1}$.
+ </li>
+ <li>
+Therefore the fraction of volume in the shell $\{1-1/d\le\|x\|_2\le 1\}$ tends to $1-e^{-1}\approx 0.63$.
+ <span class="why">“Most” here means a majority already sits near the boundary; high-$d$ balls are hollow orange peels, not solid potatoes. </span>
+ </li>
+ </ol>
+ <div class="answer"> <p class="a-label">Final answer </p> <p>Shell fraction $\to 1-1/e$ for thickness $1/d$. </p> </div>
+ </div>
+ </details>
+
+
+  <details class="fold solution-fold">
+  <summary> <span class="fold-label">Solution — (4) </span> <span class="fold-hint">click to expand </span> </summary>
+  <div class="fold-body solution-body">
+ <p class="teach-lead">Goal: how thick a shell must be to capture $99\%$ of $\mathrm{Vol}(B_2^d)$. </p>
+ <ol class="steps">
+ <li>
+Require $1-(1-\varepsilon)^d\ge 0.99$, i.e. $(1-\varepsilon)^d\le 0.01$.
+ </li>
+ <li>
+Exact solution: $\varepsilon\ge 1-0.01^{1/d}$.
+ </li>
+ <li>
+Large-$d$ expansion: $0.01^{1/d}=\exp(\frac{\ln 0.01}{d})\approx 1+\frac{\ln 0.01}{d}$, so
+$$\varepsilon\approx -\frac{\ln 0.01}{d}=\frac{\ln 100}{d}\approx\frac{4.605}{d}.$$
+Still $O(1/d)$, but a larger constant than the $1/d$ shell of part (3).
+ </li>
+ </ol>
+ <div class="answer"> <p class="a-label">Final answer </p> <p>$\varepsilon\ge 1-0.01^{1/d}\approx(\ln 100)/d$. </p> </div>
+ </div>
+ </details>
+
+
+  <details class="fold solution-fold">
+  <summary> <span class="fold-label">Solution — (5) </span> <span class="fold-hint">click to expand </span> </summary>
+  <div class="fold-body solution-body">
+ <p class="teach-lead">Goal: expected radius of a uniform point in the Euclidean unit ball. </p>
+ <ol class="steps">
+ <li>
+Let $R=\|x\|_2$. Uniform measure on the ball means the chance of lying in a thin shell of radius $r$ is proportional to the surface area times thickness, i.e. to $r^{d-1}\,dr$ for $r\in[0,1]$.
+ </li>
+ <li>
+Normalize: $\int_0^1 d\,r^{d-1}\,dr=1$, so the density is $f_R(r)=d r^{d-1}$.
+ </li>
+ <li>
+$$\mathbb{E}[R]=\int_0^1 r\cdot d r^{d-1}\,dr=d\int_0^1 r^d\,dr=\frac{d}{d+1}.$$
+ <span class="why">Consistent with concentration near the boundary: $\mathbb{E}[R]\to 1$ as $d\to\infty$. </span>
+ </li>
+ </ol>
+ <div class="answer"> <p class="a-label">Final answer </p> <p>$\mathbb{E}[\|x\|_2]=d/(d+1)$. </p> </div>
+ <p class="refs">Refs:  <em>slides/Lec3.pdf </em> $L_p$ norms; Ball’s convex geometry notes. </p>
+ </div>
+ </details>
+
+  </section>
+
+  <!-- ===================== PROBLEM 3 ===================== -->
+  <section class="problem" id="p3">
+  <h2>Problem 3. Adversarial attacks and robustness of linear models  <span class="points">(20 points) </span> </h2>
+
+  <details class="fold question-fold" open>
+  <summary> <span class="fold-label">Question </span> <span class="fold-hint">click to collapse </span> </summary>
+  <div class="fold-body">
+ <div class="question-box">
+  <p class="q-label">Question </p>
+  <p>
+ Score $s(z)=w^\top z+b$, label from $\mathrm{sign}(s)$. Signed margin $m=y(w^\top x+b) \gt 0$.
+  <a class="concept" data-concept="logistic" href="#concept-logistic">Logistic loss </a>
+ $L(z,y)=\log\bigl(1+\exp[-y(w^\top z+b)]\bigr)$, constraint $\|\delta\|_p\le\varepsilon$.
+  </p>
+  <div class="part"> <span class="part-id">(1) </span> Exact max loss for $p\in\{2,\infty\}$ via dual norms; show FGSM is exact for $L_\infty$; compute $r_p$ and discuss $\varepsilon\lessgtr r_p$. </div>
+  <div class="part"> <span class="part-id">(2) </span> Rescale $(cw,cb)$: predictions &amp; $r_p$ invariant, yet $\|\nabla_x L_c\|\to 0$ as $c\to 0^+$ and $c\to\infty$. </div>
+  <div class="part"> <span class="part-id">(3) </span> $F_\lambda(w)=\log(1+e^{-w})+\lambda w^2$: unique positive minimizer decreases in $\lambda$; effect on distance to the boundary. </div>
+  </div>
+  </div>
+ </details>
+
+
+  <details class="fold solution-fold">
+  <summary> <span class="fold-label">Solution — (1) </span> <span class="fold-hint">click to expand </span> </summary>
+  <div class="fold-body solution-body">
+ <p class="teach-lead">Goal: exact max logistic loss under an $\ell_p$ budget, FGSM optimality for $L_\infty$, and geometric flip thresholds. </p>
+ <ol class="steps">
+ <li>
+Write the signed margin $m(z)=y(w^\top z+b)$. The
+ <a class="concept" data-concept="logistic" href="#concept-logistic">logistic loss </a>
+$L=\log(1+e^{-m(z)})$ is strictly decreasing in $m(z)$. Maximizing loss $\Leftrightarrow$ minimizing $m(x+\delta)=m+y w^\top\delta$.
+ </li>
+ <li>
+By
+ <a class="concept" data-concept="dual-norm" href="#concept-dual-norm">Hölder / dual norms </a>
+with pairs $(p,q)\in\{(2,2),(\infty,1)\}$,
+$$\min_{\|\delta\|_p\le\varepsilon} y w^\top\delta=-\varepsilon\|w\|_q,$$
+attained by aligning $\delta$ with $-yw$ in the dual sense:
+$\delta^{(2)}=-\varepsilon y\frac{w}{\|w\|_2}$, $\delta^{(\infty)}=-\varepsilon y\,\mathrm{sign}(w)$.
+ </li>
+ <li>
+Substitute the minimized margin $m-\varepsilon\|w\|_q$ into the loss:
+$$\max_{\|\delta\|_p\le\varepsilon}L(x+\delta,y)=\log\bigl(1+\exp[-m+\varepsilon\|w\|_q]\bigr).$$
+ </li>
+ <li>
+Compute $\nabla_x L=-y\pi w$ with $\pi\in(0,1)$. Hence $\mathrm{sign}(\nabla_x L)=-y\,\mathrm{sign}(w)$, so
+ <a class="concept" data-concept="fgsm" href="#concept-fgsm">FGSM </a>
+$\delta=\varepsilon\mathrm{sign}(\nabla_x L)$ coincides with $\delta^{(\infty)}$: FGSM is exact for $L_\infty$ on linear models.
+ </li>
+ <li>
+ <a class="concept" data-concept="boundary-dist" href="#concept-boundary-dist">Distance to the hyperplane </a>
+in $\|\cdot\|_p$ is $r_p=m/\|w\|_q$. Then:
+$\varepsilon \lt r_p$ cannot reach score $0$ (label safe);
+$\varepsilon=r_p$ can reach the boundary;
+$\varepsilon \gt r_p$ can strictly flip the sign.
+</li>
+</ol>
+<div class="answer">
+<p class="a-label">Final answer</p>
+<p>$\max L=\log(1+e^{-m+\varepsilon\|w\|_q})$; FGSM $=L_\infty$-optimal; $r_p=m/\|w\|_q$. </p>
+ </div>
+ </div>
+ </details>
+
+
+  <details class="fold solution-fold">
+  <summary> <span class="fold-label">Solution — (2) </span> <span class="fold-hint">click to expand </span> </summary>
+  <div class="fold-body solution-body">
+ <p class="teach-lead">Goal: show gradient magnitude is not a robustness certificate because it depends on parameterization. </p>
+ <ol class="steps">
+ <li>
+Replace $(w,b)$ by $(cw,cb)$ with $c \gt 0$. Predictions use $\mathrm{sign}(cw^\top x+cb)=\mathrm{sign}(w^\top x+b)$, unchanged.
+ </li>
+ <li>
+New margin $m_c=c m$ and $\|cw\|_q=c\|w\|_q$, so the geometric distance $r_p=m_c/\|cw\|_q=m/\|w\|_q$ is invariant.
+ </li>
+ <li>
+The logistic gradient scales as $\nabla_x L_c=-y\cdot c\cdot\pi(c)\cdot w$. As $c\to 0^+$, the prefactor $c\pi(c)\to 0$. As $c\to\infty$ with $m \gt 0$, the model becomes extremely confident: $\pi(c)$ decays exponentially and again $c\pi(c)\to 0$.
+ </li>
+ <li>
+Conclusion: $\|\nabla_x L\|$ can be driven to $0$ by rescaling even though the decision boundary and $r_p$ never move. Gradient size is not geometric robustness.
+ </li>
+ </ol>
+ <div class="answer"> <p class="a-label">Final answer </p> <p>Predictions and $r_p$ invariant; $\|\nabla L\|\to 0$ at both $c\to 0^+$ and $c\to\infty$. </p> </div>
+ </div>
+ </details>
+
+
+  <details class="fold solution-fold">
+  <summary> <span class="fold-label">Solution — (3) </span> <span class="fold-hint">click to expand </span> </summary>
+  <div class="fold-body solution-body">
+ <p class="teach-lead">Goal: analyze $L_2$-regularized 1D logistic training and compare parameter shrinkage to geometric margin. </p>
+ <ol class="steps">
+ <li>
+$F_\lambda(w)=\log(1+e^{-w})+\lambda w^2$. Derivative:
+$F_\lambda'(w)=-\frac{1}{1+e^{w}}+2\lambda w$.
+Critical points satisfy $2\lambda w=\frac{1}{1+e^w} \gt 0$, so any critical point has $w \gt 0$.
+</li>
+<li>
+The left side $2\lambda w$ is strictly increasing from $0$; the right side is strictly decreasing from $1/2$. Exactly one intersection. Moreover $F_\lambda''(w) \gt 0$ (sum of a positive logistic second derivative and $2\lambda$), so $F_\lambda$ is strictly convex and the critical point is the unique global minimizer $w_\lambda \gt 0$.
+</li>
+<li>
+Implicit differentiation of $2\lambda w=\frac{1}{1+e^w}$ shows $w_\lambda$ decreases as $\lambda$ increases: stronger weight decay pulls $w$ toward $0$.
+ </li>
+ <li>
+For example $(x,y)=(1,1)$, margin $m=w$ and $r_2=m/|w|=1$ (similarly for the antipodal point). Shrinking $w$ does  <strong>not </strong> increase input-space distance to the boundary.
+ <span class="why">Weight decay changed the parameterization, not the geometry, for this homogeneous linear setup. </span>
+ </li>
+ </ol>
+ <div class="answer">
+ <p class="a-label">Final answer </p>
+ <p>Unique $w_\lambda\gt 0$ decreases in $\lambda$; geometric distances stay $1$ — $L_2$ weight decay $\neq$ automatic robustness. </p>
+ </div>
+ <p class="refs">Refs:  <em>slides/Lec3.pdf </em> ~p.18–29; Goodfellow et al. 2015. </p>
+ </div>
+ </details>
+
+  </section>
+
+  <!-- ===================== PROBLEM 4 ===================== -->
+  <section class="problem" id="p4">
+  <h2>Problem 4. Theoretical analysis of FGSM and PGD  <span class="points">(20 points) </span> </h2>
+
+  <details class="fold question-fold" open>
+  <summary> <span class="fold-label">Question </span> <span class="fold-hint">click to collapse </span> </summary>
+  <div class="fold-body">
+ <div class="question-box">
+  <p class="q-label">Question </p>
+  <p>
+ Untargeted loss $L(z)=\ell(f_\theta(z),y)$, feasible set
+ $C=B_\infty(x,\varepsilon)\cap[0,1]^d$, projection $\Pi_C$.
+  </p>
+  <div class="part"> <span class="part-id">(1) </span> With $\|\nabla^2 L\|_{2\to 2}\le M$, prove the FGSM increase / optimality-gap bounds; sufficient condition for a strict increase. </div>
+  <div class="part"> <span class="part-id">(2) </span> Scalar counterexample $L(z)=1+10z-8z^2$ on $[0,1]$, $x=\tfrac12$, $\alpha=\varepsilon=\tfrac12$: first three PGD iterates; true max; conclusions. </div>
+  <div class="part"> <span class="part-id">(3) </span> Best-iterate reporting; why nondecreasing reported loss $\neq$ global max; attack failure $\neq$ robustness proof. </div>
+  </div>
+  </div>
+ </details>
+
+
+  <details class="fold solution-fold">
+  <summary> <span class="fold-label">Solution — (1) </span> <span class="fold-hint">click to expand </span> </summary>
+  <div class="fold-body solution-body">
+ <p class="teach-lead">Goal: quantify how well the linear (FGSM) approximation tracks the true loss using a Hessian bound. </p>
+ <ol class="steps">
+ <li>
+ <a class="concept" data-concept="taylor" href="#concept-taylor">Taylor with Lagrange remainder </a>:
+$$L(x+\delta)=L(x)+\langle g,\delta\rangle+\tfrac12\delta^\top\nabla^2 L(\xi)\delta.$$
+If $\|\nabla^2 L\|_{2\to 2}\le M$ on the ball, the absolute remainder is $\le\tfrac{M}{2}\|\delta\|_2^2$.
+Under $\|\delta\|_\infty\le\varepsilon$ we have $\|\delta\|_2^2\le d\varepsilon^2$, so the remainder is $\le\tfrac{M}{2}d\varepsilon^2$.
+ </li>
+ <li>
+For FGSM, $\delta_F=\varepsilon\mathrm{sign}(g)$ and $\langle g,\delta_F\rangle=\varepsilon\|g\|_1$. Therefore
+$$L(x+\delta_F)-L(x)\ge\varepsilon\|g\|_1-\tfrac{M}{2}d\varepsilon^2.$$
+ </li>
+ <li>
+For any feasible $\delta$, $\langle g,\delta\rangle\le\varepsilon\|g\|_1$, hence
+$L(x+\delta)-L(x)\le\varepsilon\|g\|_1+\tfrac{M}{2}d\varepsilon^2$.
+Apply to a true maximizer $\delta^\star$ and subtract the FGSM lower bound to get
+$$0\le L(x+\delta^\star)-L(x+\delta_F)\le M d\varepsilon^2.$$
+ </li>
+ <li>
+A  <em>sufficient </em> condition for a strict increase under FGSM is $\varepsilon\|g\|_1\gt \tfrac{M}{2}d\varepsilon^2$, i.e. $\|g\|_1 \gt \tfrac{M}{2}d\varepsilon$.
+It is not necessary: the true increase can still be positive when this lower bound is nonpositive, because the remainder bound need not be tight.
+</li>
+</ol>
+<div class="answer">
+<p class="a-label">Final answer</p>
+<p>$L(x+\delta_F)-L(x)\ge\varepsilon\|g\|_1-\tfrac{M}{2}d\varepsilon^2$ and $0\le L(x+\delta^\star)-L(x+\delta_F)\le Md\varepsilon^2$; sufficient condition $\|g\|_1 \gt \tfrac{M}{2}d\varepsilon$.</p>
+</div>
+</div>
+</details>
+
+
+ <details class="fold solution-fold">
+ <summary><span class="fold-label">Solution — (2)</span><span class="fold-hint">click to expand</span></summary>
+ <div class="fold-body solution-body">
+<p class="teach-lead">Goal: a concrete scalar counterexample where FGSM decreases loss and PGD oscillates.</p>
+<ol class="steps">
+<li>
+$L(z)=1+10z-8z^2$ on $[0,1]$ is concave ($L''=-16$). Here $C=[0,1]$.
+ <a class="concept" data-concept="pgd" href="#concept-pgd">PGD </a> uses
+$x^{k+1}=\Pi_C(x^k+\alpha\mathrm{sign}(L'(x^k)))$ with $\alpha=\varepsilon=1/2$.
+ </li>
+ <li>
+$x^{(0)}=1/2$, $L'(1/2)=2 \gt 0$ $\Rightarrow$ $x^{(1)}=\Pi(1)=1$, and $L(1)=3$.
+Note $L(1/2)=4$, so the one-step FGSM move  <em>decreased </em> the loss.
+ </li>
+ <li>
+$L'(1)=-6\lt 0$ $\Rightarrow$ $x^{(2)}=\Pi(1/2)=1/2$, $L=4$. Then $x^{(3)}=1$ again. The trajectory oscillates.
+ </li>
+ <li>
+True maximizer: $L'=0\Rightarrow z=5/8$, $L(5/8)=33/8=4.125$, never visited.
+ </li>
+ <li>
+Moral: FGSM need not increase loss; more PGD steps need not improve the final iterate; step size interacting with concavity causes overshoot.
+ </li>
+ </ol>
+ <div class="answer">
+ <p class="a-label">Final answer </p>
+ <p>Iterates $1/2,1,1/2$ with losses $4,3,4$; global max $4.125$ at $5/8$. </p>
+ </div>
+ </div>
+ </details>
+
+
+  <details class="fold solution-fold">
+  <summary> <span class="fold-label">Solution — (3) </span> <span class="fold-hint">click to expand </span> </summary>
+  <div class="fold-body solution-body">
+ <p class="teach-lead">Goal: clarify what “best so far” guarantees — and what attack failure does  <em>not </em> prove. </p>
+ <ol class="steps">
+ <li>
+Define $L_{\mathrm{best}}^{(k)}=\max_{0\le j\le k} L(x^{(j)})$. Extending $k$ only enlarges the set of candidates, so $L_{\mathrm{best}}$ is monotonically nondecreasing along a fixed trajectory.
+ </li>
+ <li>
+In part (2), the best value seen is $4\lt 4.125$. Monotone reporting does not imply convergence to a global maximizer on $C$.
+ </li>
+ <li>
+If an attack fails to find a misclassification, that only means  <em>this adversary with these hyperparameters </em> failed. It is not a certificate that every point of $C$ is safe. Certificates need exhaustive search, convex relaxations, randomized smoothing, etc.
+ </li>
+ </ol>
+ <div class="answer"> <p class="a-label">Final answer </p> <p>Best-iterate loss is nondecreasing but incomplete; attack failure $\neq$ robustness proof. </p> </div>
+ <p class="refs">Refs:  <em>slides/Lec3.pdf </em> FGSM/PGD; Madry et al. 2018; Carlini &amp; Wagner 2017. </p>
+ </div>
+ </details>
+
+  </section>
+
+  <!-- ===================== PROBLEM 5 ===================== -->
+  <section class="problem" id="p5">
+  <h2>Problem 5. Second-order optimization  <span class="points">(15 points) </span> </h2>
+
+  <details class="fold question-fold" open>
+  <summary> <span class="fold-label">Question </span> <span class="fold-hint">click to collapse </span> </summary>
+  <div class="fold-body">
+ <div class="question-box">
+  <p class="q-label">Question </p>
+  <p>
+ Quadratic model
+ $f(x)\approx f(x_0)+(x-x_0)^\top\nabla f(x_0)+\tfrac12(x-x_0)^\top H(x-x_0)$,
+ $H=\nabla^2 f(x_0)$.
+  </p>
+  <div class="part"> <span class="part-id">(1) </span> Approximate $f(x_0-\varepsilon g)$ through the quadratic term, $g=\nabla f(x_0)$. </div>
+  <div class="part"> <span class="part-id">(2) </span> Behavior when $g^\top Hg\le 0$; why $\varepsilon$-tuning via this model fails. </div>
+  <div class="part"> <span class="part-id">(3) </span> If $g^\top Hg \gt 0$, find $\varepsilon^\star$. </div>
+  <div class="part"> <span class="part-id">(4) </span> When is $\varepsilon^\star$ large / small? (eigenview) </div>
+  </div>
+  </div>
+ </details>
+
+
+  <details class="fold solution-fold">
+  <summary> <span class="fold-label">Solution — (1) </span> <span class="fold-hint">click to expand </span> </summary>
+  <div class="fold-body solution-body">
+ <p class="teach-lead">Goal: plug a gradient step into the quadratic Taylor model. </p>
+ <ol class="steps">
+ <li>
+Let $g=\nabla f(x_0)$ and substitute $x-x_0=-\varepsilon g$ into
+$$f(x)\approx f(x_0)+(x-x_0)^\top g+\tfrac12(x-x_0)^\top H(x-x_0).$$
+ </li>
+ <li>
+This yields
+$$f(x_0-\varepsilon g)\approx f(x_0)-\varepsilon\|g\|_2^2+\tfrac12\varepsilon^2\,g^\top H g.$$
+Keep terms through order $\varepsilon^2$ as required.
+ </li>
+ </ol>
+ <div class="answer">
+ <p class="a-label">Final answer </p>
+$$f(x_0)-\varepsilon\|g\|_2^2+\tfrac12\varepsilon^2\,g^\top Hg.$$
+ </div>
+ </div>
+ </details>
+
+
+  <details class="fold solution-fold">
+  <summary> <span class="fold-label">Solution — (2) </span> <span class="fold-hint">click to expand </span> </summary>
+  <div class="fold-body solution-body">
+ <p class="teach-lead">Goal: explain why the quadratic model cannot pick a finite step when directional curvature is nonpositive. </p>
+ <ol class="steps">
+ <li>
+If $g^\top H g\lt 0$, the coefficient of $\varepsilon^2$ in the model is negative, so as $\varepsilon\to\infty$ the approximate value $\to-\infty$. If $g^\top Hg=0$, the model decreases linearly in $\varepsilon$ with no quadratic floor.
+ </li>
+ <li>
+In either case there is no finite minimizer over $\varepsilon\gt 0$. Choosing a learning rate by minimizing this local model is unsuitable along flat or concave directions — use damping, trust regions, or a different step rule.
+ </li>
+ </ol>
+ <div class="answer"> <p class="a-label">Final answer </p> <p>Approx. decreases without a finite $\varepsilon^\star$ when $g^\top Hg\le 0$. </p> </div>
+ </div>
+ </details>
+
+
+  <details class="fold solution-fold">
+  <summary> <span class="fold-label">Solution — (3) </span> <span class="fold-hint">click to expand </span> </summary>
+  <div class="fold-body solution-body">
+ <p class="teach-lead">Goal: optimize the quadratic model’s predicted function value over the step size. </p>
+ <ol class="steps">
+ <li>
+Let $\phi(\varepsilon)=f(x_0)-\varepsilon\|g\|_2^2+\tfrac12\varepsilon^2\,g^\top Hg$ with $g^\top Hg \gt 0$.
+</li>
+<li>
+Differentiate: $\phi'(\varepsilon)=-\|g\|_2^2+\varepsilon\,g^\top Hg$. Set to zero:
+$$\varepsilon^\star=\frac{\|g\|_2^2}{g^\top H g}.$$
+ </li>
+ <li>
+Second derivative $\phi''=g^\top Hg\gt 0$ confirms a minimum of the model.
+ </li>
+ </ol>
+ <div class="answer"> <p class="a-label">Final answer </p> <p>$\varepsilon^\star=\|g\|_2^2/(g^\top Hg)$. </p> </div>
+ </div>
+ </details>
+
+
+  <details class="fold solution-fold">
+  <summary> <span class="fold-label">Solution — (4) </span> <span class="fold-hint">click to expand </span> </summary>
+  <div class="fold-body solution-body">
+ <p class="teach-lead">Goal: read $\varepsilon^\star$ in the eigenbasis of the Hessian. </p>
+ <ol class="steps">
+ <li>
+Diagonalize $H=Q\Lambda Q^\top$ and expand $g=\sum_i\alpha_i q_i$. Then
+$g^\top Hg=\sum_i\lambda_i\alpha_i^2$ (sum over directions with $\alpha_i\neq 0$).
+ </li>
+ <li>
+Thus $\varepsilon^\star=\|g\|_2^2/\sum_i\lambda_i\alpha_i^2$. The denominator is a curvature-weighted energy of $g$.
+ </li>
+ <li>
+$\varepsilon^\star$ is  <strong>large </strong> when $g$ lives mostly in small-eigenvalue directions (gentle bowl) and  <strong>small </strong> when $g$ aligns with large positive eigenvalues (steep bowl). Same intuition as “take shorter steps where the landscape bends faster.”
+ </li>
+ </ol>
+ <div class="answer">
+ <p class="a-label">Final answer </p>
+ <p>Large $\varepsilon^\star\Leftrightarrow$ small directional curvature; small $\varepsilon^\star\Leftrightarrow$ large directional curvature. </p>
+ </div>
+ <p class="refs">Refs: Nocedal &amp; Wright; last-semester Lec3. </p>
+ </div>
+ </details>
+
+  </section>
+
+  <p class="note">
+ Click any dotted  <a class="concept" data-concept="spectral-norm" href="#concept-spectral-norm">concept link </a>
+ for a teaching card with a diagram, intuition, example, and sources. Reuse the page structure via
+  <a href="../assets/theory-hw-template.html">theory-hw-template.html </a>.
+  </p>
+ </div>
+
+ <!-- Concept mini-lessons: prerequisites → building blocks → intuition → worked examples -->
+
+ <template id="concept-lipschitz" data-tag="Analysis" data-title="Lipschitz constant">
+   <div class="prereq">
+     <h3>Prerequisites </h3>
+     <ul>
+       <li>Euclidean (or any) vector norm $\|\cdot\|$ and the idea of distance $\|x-y\|$. </li>
+       <li>What a function $f:\mathcal{X}\to\mathcal{Y}$ is; no calculus required for the definition. </li>
+       <li>Helpful: supremum / “least upper bound.” </li>
+     </ul>
+   </div>
+
+   <p class="lead">The Lipschitz constant is the  <em>worst-case stretch factor </em> of a map: how much distances can grow under $f$. </p>
+
+   <div class="viz" aria-hidden="true">
+     <svg viewBox="0 0 360 170" xmlns="http://www.w3.org/2000/svg">
+       <text x="18" y="22" fill="#a89f90" font-size="12">input gap </text>
+       <line x1="40" y1="50" x2="140" y2="50" stroke="#e0a090" stroke-width="3"/>
+       <circle cx="40" cy="50" r="5" fill="#f7f3ea"/> <circle cx="140" cy="50" r="5" fill="#f7f3ea"/>
+       <text x="70" y="42" fill="#f7f3ea" font-size="12">‖x−y‖ </text>
+       <text x="100" y="95" fill="#a89f90" font-size="12">f </text>
+       <text x="18" y="128" fill="#a89f90" font-size="12">output gap is at most L times larger </text>
+       <line x1="40" y1="145" x2="250" y2="145" stroke="#e0a090" stroke-width="3"/>
+       <circle cx="40" cy="145" r="5" fill="#f7f3ea"/> <circle cx="250" cy="145" r="5" fill="#f7f3ea"/>
+     </svg>
+     <div class="cap">If every pair of points is stretched by at most $L$, then $f$ is $L$-Lipschitz. </div>
+   </div>
+
+   <div class="build">
+     <h3>Building blocks </h3>
+     <ol class="build-list">
+       <li> <strong>Distance in, distance out. </strong> Compare $\|f(x)-f(y)\|$ to $\|x-y\|$. </li>
+       <li> <strong>Uniform control. </strong> The same $L$ must work for  <em>all </em> pairs $(x,y)$, not just nearby ones. </li>
+       <li> <strong>Best constant. </strong> The Lipschitz constant of $f$ is the smallest such $L$:
+      $$L(f)=\sup_{x\neq y}\frac{\|f(x)-f(y)\|}{\|x-y\|}.$$ </li>
+       <li> <strong>Linear case. </strong> For $f_W(x)=Wx$ with Euclidean norms, that supremum equals the operator (spectral) norm $\|W\|_2$. </li>
+     </ol>
+   </div>
+
+   <div class="intuition">
+     <h3>Intuition </h3>
+     <p>Imagine rubber bands between every pair of points. $L$ is how much the longest band can stretch when you apply $f$. In a neural net, each layer has its own $L_k$; stacked layers multiply: a product $\prod L_k\gg 1$ means a tiny input nudge can become a large change in logits — the geometric seed of adversarial examples on the slides. </p>
+   </div>
+
+   <div class="example">
+     <h3>Worked example </h3>
+     <p> <strong>1D. </strong> $f(x)=3x$. Then $|f(x)-f(y)|=3|x-y|$, so $L(f)=3$ exactly. </p>
+     <p> <strong>Composition. </strong> If $g$ is $2$-Lipschitz and $f$ is $3$-Lipschitz, then
+    $\|f(g(x))-f(g(y))\|\le 3\|g(x)-g(y)\|\le 6\|x-y\|$, so $L(f\circ g)\le 6$. Equality need not hold, but the product is always a valid upper bound. </p>
+   </div>
+
+   <div class="pitfalls">
+     <h3>Common pitfalls </h3>
+     <ul>
+       <li>Confusing “differentiable with $\|\nabla f\|\le L$” (local) with a global Lipschitz bound — they connect via MVT when the domain is convex, but the definition itself does not need derivatives. </li>
+       <li>Thinking a small training loss implies small $L$; it does not. </li>
+     </ul>
+   </div>
+
+   <div class="in-hw">
+     <h3>In this homework </h3>
+     <p>Problem 1 asks you to identify $L(W)$ for a linear layer and relate it to singular values — the first brick in “why init scale and adversarial sensitivity are linked.” </p>
+   </div>
+
+   <div class="sources">
+     <h3>Sources </h3>
+     <p> <em>slides/Lec2.pdf </em> ~p.29–34 · Wikipedia: Lipschitz continuity · Szegedy et al. 2014 (intriguing properties / spectral view of instability). </p>
+   </div>
+ </template>
+
+ <template id="concept-spectral-norm" data-tag="Linear algebra" data-title="Spectral norm / largest singular value">
+   <div class="prereq">
+     <h3>Prerequisites </h3>
+     <ul>
+       <li>Matrix–vector product $Wx$; Euclidean norm $\|x\|_2=\sqrt{\sum x_i^2}$. </li>
+       <li>Eigenvalues of symmetric matrices (at least: $A v=\lambda v$). </li>
+       <li>Ideal: SVD $W=U\Sigma V^\top$ with nonnegative singular values $\sigma_i$ on the diagonal of $\Sigma$. </li>
+     </ul>
+   </div>
+
+   <p class="lead">The spectral norm answers: “What is the maximum factor by which $W$ can lengthen a vector?” </p>
+
+   <div class="viz" aria-hidden="true">
+     <svg viewBox="0 0 360 180" xmlns="http://www.w3.org/2000/svg">
+       <circle cx="90" cy="95" r="48" fill="none" stroke="#5c564c" stroke-width="2"/>
+       <ellipse cx="250" cy="95" rx="70" ry="28" fill="none" stroke="#e0a090" stroke-width="3" transform="rotate(-25 250 95)"/>
+       <line x1="90" y1="95" x2="128" y2="60" stroke="#f7f3ea" stroke-width="2"/>
+       <line x1="250" y1="95" x2="310" y2="55" stroke="#e0a090" stroke-width="2"/>
+       <text x="55" y="30" fill="#a89f90" font-size="12">unit circle </text>
+       <text x="200" y="30" fill="#e0a090" font-size="12">image = ellipsoid </text>
+       <text x="180" y="165" fill="#f7f3ea" font-size="12">longest radius = σ_max = ‖W‖₂ </text>
+     </svg>
+     <div class="cap">$W$ deforms the unit sphere into an ellipsoid; $\|W\|_2$ is the longest radius. </div>
+   </div>
+
+   <div class="build">
+     <h3>Building blocks </h3>
+     <ol class="build-list">
+       <li>Define the  <strong>operator norm </strong> induced by $\|\cdot\|_2$:
+      $$\|W\|_2=\sup_{x\neq 0}\frac{\|Wx\|_2}{\|x\|_2}=\sup_{\|x\|_2=1}\|Wx\|_2.$$ </li>
+       <li>Compute $\|Wx\|_2^2=x^\top(W^\top W)x$. The symmetric PSD matrix $W^\top W$ has eigenvalues $\sigma_i^2$ (squares of singular values of $W$). </li>
+       <li>The maximum of $x^\top(W^\top W)x$ on the unit sphere is $\lambda_{\max}(W^\top W)=\sigma_{\max}(W)^2$. </li>
+       <li>Take square roots: $\|W\|_2=\sigma_{\max}(W)$. </li>
+     </ol>
+   </div>
+
+   <div class="intuition">
+     <h3>Intuition </h3>
+     <p>Every matrix stretches some directions and shrinks others. The spectral norm ignores the shrinks and reports only the  <em>strongest stretch </em>. That is exactly the Lipschitz constant of $x\mapsto Wx$ under Euclidean norms — so controlling $\|W\|_2$ controls worst-case sensitivity of a linear layer. </p>
+   </div>
+
+   <div class="example">
+     <h3>Worked example </h3>
+     <p>Let $W=\mathrm{diag}(2,0.5)$. For unit $x=(\cos\theta,\sin\theta)$,
+    $\|Wx\|_2=\sqrt{4\cos^2\theta+0.25\sin^2\theta}$, maximized at $\theta=0$ with value $2$. So $\|W\|_2=2=\sigma_{\max}$. </p>
+     <p>Check via Gram: $W^\top W=\mathrm{diag}(4,0.25)$, $\lambda_{\max}=4$, $\sqrt{4}=2$. </p>
+   </div>
+
+   <div class="pitfalls">
+     <h3>Common pitfalls </h3>
+     <ul>
+       <li>Mixing up $\|W\|_2$ (operator) with the entrywise or Frobenius norm. </li>
+       <li>Using $\lambda_{\max}(W)$ when $W$ is not symmetric — singular values use $W^\top W$ or $WW^\top$. </li>
+     </ul>
+   </div>
+
+   <div class="in-hw">
+     <h3>In this homework </h3>
+     <p>Problem 1(1)–(2): prove $L(W)=\|W\|_2=\sigma_{\max}(W)$, and evaluate it for scaled orthogonal matrices. </p>
+   </div>
+
+   <div class="sources">
+     <h3>Sources </h3>
+     <p> <em>slides/Lec2.pdf </em> spectral analysis ~p.29–35 · Trefethen &amp; Bau (SVD) ·  <a href="https://en.wikipedia.org/wiki/Matrix_norm" target="_blank" rel="noopener">Matrix norm </a>. </p>
+   </div>
+ </template>
+
+ <template id="concept-frobenius" data-tag="Linear algebra" data-title="Frobenius norm">
+   <div class="prereq">
+     <h3>Prerequisites </h3>
+     <ul>
+       <li>Euclidean norm on vectors; treating a matrix as a long vector of entries. </li>
+       <li>Trace $\mathrm{tr}(A)=\sum_i A_{ii}$ and the identity $\mathrm{tr}(W^\top W)=\sum_{i,j}W_{ij}^2$. </li>
+       <li>Singular values (from the spectral-norm lesson) help compare $\|W\|_2$ and $\|W\|_F$. </li>
+     </ul>
+   </div>
+
+   <p class="lead">Frobenius norm measures  <em>total </em> entry energy — easy to compute, but looser than the spectral norm for “worst stretch.” </p>
+
+   <div class="build">
+     <h3>Building blocks </h3>
+     <ol class="build-list">
+       <li>Definition: $\|W\|_F=\sqrt{\sum_{i,j}W_{ij}^2}=\sqrt{\mathrm{tr}(W^\top W)}$. </li>
+       <li>In the singular basis, $\|W\|_F^2=\sum_k\sigma_k(W)^2$. </li>
+       <li>Because each $\sigma_k^2\ge 0$, $\sum_k\sigma_k^2\ge\sigma_{\max}^2$, hence $\|W\|_F\ge\|W\|_2$. </li>
+       <li>If there are $r=\mathrm{rank}(W)$ nonzero singular values, $\|W\|_F\le\sqrt{r}\,\|W\|_2$. </li>
+     </ol>
+   </div>
+
+   <div class="intuition">
+     <h3>Intuition </h3>
+     <p>Spectral = “loudest singular direction.” Frobenius = “RMS of all singular directions.” If many singular values are moderate, Frobenius looks large even when no single direction stretches that much — so $\|W\|_2\le\|W\|_F$ is safe but can be pessimistic by about $\sqrt{n}$ for $n\times n$ matrices. </p>
+   </div>
+
+   <div class="example">
+     <h3>Worked example </h3>
+     <p>Identity $I_n$: every singular value is $1$, so $\|I_n\|_2=1$ but $\|I_n\|_F=\sqrt{n}$. The gap is exactly $\sqrt{n}$. This is the same dimensional gap Problem 1(4) warns about when you initialize using crude Frobenius/entry bounds. </p>
+   </div>
+
+   <div class="in-hw">
+     <h3>In this homework </h3>
+     <p>Problem 1(3)–(4): sandwich $\|W\|_2$ between column norms and $\|W\|_F$, then concentrate $\|W\|_F$ for Gaussians. </p>
+   </div>
+
+   <div class="sources">
+     <h3>Sources </h3>
+     <p>Vershynin HDP · handout Problem 1 norm chain. </p>
+   </div>
+ </template>
+
+ <template id="concept-orthogonal" data-tag="Linear algebra" data-title="Orthogonal matrices">
+   <div class="prereq">
+     <h3>Prerequisites </h3>
+     <ul>
+       <li>Dot product; orthonormal set: $q_i^\top q_j=\delta_{ij}$. </li>
+       <li>Matrix transpose and the meaning of $Q^\top Q=I$. </li>
+       <li>Spectral norm lesson: $\|Q\|_2=\sigma_{\max}(Q)$. </li>
+     </ul>
+   </div>
+
+   <p class="lead">Orthogonal matrices are pure rotations/reflections: they preserve every length and angle’s cosine structure, so they have Lipschitz constant $1$. </p>
+
+   <div class="build">
+     <h3>Building blocks </h3>
+     <ol class="build-list">
+       <li>$Q$ square is orthogonal if $Q^\top Q=I$ (equivalently $QQ^\top=I$). </li>
+       <li>Then $\|Qx\|_2^2=x^\top Q^\top Q x=x^\top x=\|x\|_2^2$, so lengths are preserved. </li>
+       <li>All singular values equal $1$, hence $\|Q\|_2=1=L(Q)$. </li>
+       <li>Scaled case $W=\sigma Q$: $\|Wx\|_2=\sigma\|x\|_2$, so $L(W)=\sigma$. More generally $W^\top W=\sigma^2 I_n$ means every right singular value is $\sigma$. </li>
+     </ol>
+   </div>
+
+   <div class="intuition">
+     <h3>Intuition </h3>
+     <p>If you initialize a square layer as orthogonal (or a scaled isometry), you start with a known, stable stretch factor instead of a random matrix whose $\|W\|_2$ fluctuates with dimension. Training can still change singular values later — init only sets the starting geometry. </p>
+   </div>
+
+   <div class="example">
+     <h3>Worked example </h3>
+     <p>Rotation $Q=\begin{pmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{pmatrix}$. Columns are orthonormal, $Q^\top Q=I$, and $\|Qx\|_2=\|x\|_2$ for every $x$. Scaling by $\sigma=0.5$ makes $L(W)=1/2$. </p>
+   </div>
+
+   <div class="in-hw">
+     <h3>In this homework </h3>
+     <p>Problem 1(2): prove $L(\sigma Q)=\sigma$ and the Gram condition $W^\top W=\sigma^2 I_n$. </p>
+   </div>
+
+   <div class="sources">
+     <h3>Sources </h3>
+     <p>Saxe et al. orthogonal init · last-semester Lec6 weight initialization. </p>
+   </div>
+ </template>
+
+ <template id="concept-gaussian-conc" data-tag="Probability" data-title="Gaussian / chi-squared concentration">
+   <div class="prereq">
+     <h3>Prerequisites </h3>
+     <ul>
+       <li>i.i.d. Gaussians $G_{ij}\sim\mathcal{N}(0,1)$; variance adds for independent sums. </li>
+       <li>$\chi^2_k$ law: sum of $k$ independent standard-normal squares. </li>
+       <li>Comfortable with “with probability $\ge 1-\delta$” statements and union bounds. </li>
+     </ul>
+   </div>
+
+   <p class="lead">In high dimension, random energies concentrate: a $\chi^2$ with many degrees of freedom sits tightly around its mean, with Gaussian-like tails. </p>
+
+   <div class="build">
+     <h3>Building blocks </h3>
+     <ol class="build-list">
+       <li>For $W=\sigma G$ with $G_{ij}\sim\mathcal{N}(0,1)$ iid, $\|G\|_F^2=\sum_{i,j}G_{ij}^2\sim\chi^2_{mn}$ with mean $mn$. </li>
+       <li>Concentration (Laurent–Massart / sub-exponential tails): deviations of relative size $\varepsilon$ have probability $\approx\exp(-c\,mn\,\varepsilon^2)$. </li>
+       <li>Invert the tail: to achieve failure $\le\delta$, take $\varepsilon\asymp\sqrt{\log(1/\delta)/(mn)}$. </li>
+       <li>Column norms: each $c_j\sim\mathcal{N}(0,\sigma^2 I_m)$ has $\|c_j\|_2$ typically $\approx\sigma\sqrt{m}$; the max over $n$ columns adds an extreme-value term $\sim\sigma\sqrt{\log n}$. </li>
+     </ol>
+   </div>
+
+   <div class="intuition">
+     <h3>Intuition </h3>
+     <p>Averaging many independent noise contributions cancels fluctuations (law of large numbers + stronger concentration). So “$\|G\|_F$ is about $\sqrt{mn}$” is not a vague heuristic — it is a high-probability fact. That lets you turn a deterministic inequality $\|W\|_2\le\|W\|_F$ into a probabilistic bound on the Lipschitz constant of a randomly initialized layer. </p>
+   </div>
+
+   <div class="example">
+     <h3>Worked example </h3>
+     <p>Want $\Pr(\|G\|_F\gt \sqrt{mn}(1+\varepsilon))\le\delta$. Roughly need $c\,mn\,\varepsilon^2\gt rsim\log(1/\delta)$, so $\varepsilon\sim\sqrt{\log(1/\delta)/(mn)}$. For a $1000\times 1000$ matrix and $\delta=10^{-6}$, $\varepsilon$ is only a few percent — extremely sharp. </p>
+   </div>
+
+   <div class="pitfalls">
+     <h3>Common pitfalls </h3>
+     <ul>
+       <li>Using the Frobenius bound as if it were sharp for $\|W\|_2$: typically $\|W\|_2\sim\sigma(\sqrt{m}+\sqrt{n})$, much smaller than $\sigma\sqrt{mn}$ when $m\asymp n$. </li>
+     </ul>
+   </div>
+
+   <div class="in-hw">
+     <h3>In this homework </h3>
+     <p>Problem 1(4): high-probability upper bound via $\|W\|_F$, lower scale for $\max_j\|c_j\|_2$, and the $\sqrt{n}$ gap for initialization. </p>
+   </div>
+
+   <div class="sources">
+     <h3>Sources </h3>
+     <p>Vershynin,  <em>High-Dimensional Probability </em> §§3.1, 4.2 · Laurent–Massart inequalities. </p>
+   </div>
+ </template>
+
+ <template id="concept-lp-norms" data-tag="Geometry" data-title="ℓp norms and unit balls">
+   <div class="prereq">
+     <h3>Prerequisites </h3>
+     <ul>
+       <li>Absolute values and sums; the idea of measuring vector “size.” </li>
+       <li>Comfortable comparing numbers raised to powers when $|x_i|\le 1$. </li>
+       <li>Optional: Cauchy–Schwarz for relating $\ell_1$ and $\ell_2$. </li>
+     </ul>
+   </div>
+
+   <p class="lead">Different $p$ change which vectors look “short.” Unit balls nest as $p$ grows, and that geometry decides both regularizers and adversarial budgets. </p>
+
+   <div class="viz" aria-hidden="true">
+     <svg viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg">
+       <polygon points="90,40 140,90 90,140 40,90" fill="none" stroke="#e0a090" stroke-width="2"/>
+       <circle cx="230" cy="90" r="50" fill="none" stroke="#f7f3ea" stroke-width="2"/>
+       <rect x="155" y="40" width="100" height="100" fill="none" stroke="#a89f90" stroke-width="2"/>
+       <text x="55" y="175" fill="#e0a090" font-size="12">ℓ₁ </text>
+       <text x="215" y="175" fill="#f7f3ea" font-size="12">ℓ₂ </text>
+       <text x="175" y="195" fill="#a89f90" font-size="12">B₁ ⊂ B₂ ⊂ B_∞ in 2D sketch </text>
+     </svg>
+     <div class="cap">Same “radius 1,” different shapes — corners vs faces. </div>
+   </div>
+
+   <div class="build">
+     <h3>Building blocks </h3>
+     <ol class="build-list">
+       <li>$\|x\|_p=(\sum_i|x_i|^p)^{1/p}$ for $1\le p \lt \infty$; $\|x\|_\infty=\max_i|x_i|$. </li>
+       <li>Unit ball $B_p^d=\{x:\|x\|_p\le 1\}$. </li>
+       <li>Proof idea for $p\lt q\Rightarrow B_p\subseteq B_q$: if $\|x\|_p\le 1$ then each $|x_i|\le 1$, so $|x_i|^q\le|x_i|^p$, hence $\|x\|_q\le 1$. </li>
+       <li>Extremals on $\|x\|_1=1$: $\ell_2$ is maximized at sparse $\pm e_i$ and minimized when mass is equal across coordinates (and vice versa patterns for $\|x\|_\infty=1$). </li>
+     </ol>
+   </div>
+
+   <div class="intuition">
+     <h3>Intuition </h3>
+     <p>$\ell_1$ balls are diamond-like: mass prefers axes (sparsity). $\ell_\infty$ balls are boxes: many coordinates can sit at the same magnitude. Adversarial $L_\infty$ budgets therefore allow changing every pixel a little; $L_2$ budgets prefer concentrating the perturbation energy. </p>
+   </div>
+
+   <div class="example">
+     <h3>Worked example </h3>
+     <p>Take $x=(1,0)$ and $y=(1/2,1/2)$ in $\mathbb{R}^2$. Then $\|x\|_1=\|y\|_1=1$, but $\|x\|_2=1$ while $\|y\|_2=1/\sqrt{2}$. So on the $\ell_1$ sphere, the sparsest vector is farthest from the origin in $\ell_2$. </p>
+   </div>
+
+   <div class="in-hw">
+     <h3>In this homework </h3>
+     <p>Problem 2 entirely; Problems 3–4 use $L_2$ / $L_\infty$ balls as attack constraints. </p>
+   </div>
+
+   <div class="sources">
+     <h3>Sources </h3>
+     <p> <em>slides/Lec3.pdf </em> ~p.8–13 · Ball’s convex geometry notes. </p>
+   </div>
+ </template>
+
+ <template id="concept-dual-norm" data-tag="Convex analysis" data-title="Dual norms and Hölder">
+   <div class="prereq">
+     <h3>Prerequisites </h3>
+     <ul>
+       <li>$\ell_p$ norms (previous card). </li>
+       <li>Dot product $w^\top\delta$; wanting to maximize a linear function over a norm ball. </li>
+       <li>Hölder’s inequality in the scalar form $|a^\top b|\le\|a\|_q\|b\|_p$. </li>
+     </ul>
+   </div>
+
+   <p class="lead">The dual norm tells you the strongest linear score $w^\top\delta$ you can achieve under a budget $\|\delta\|_p\le\varepsilon$ — the exact geometry of linear adversarial attacks. </p>
+
+   <div class="build">
+     <h3>Building blocks </h3>
+     <ol class="build-list">
+       <li>Dual: $\|w\|_*=\sup_{\|\delta\|\le 1}w^\top\delta$. For $\|\cdot\|_p$, the dual is $\|\cdot\|_q$ with $\frac1p+\frac1q=1$ ($1\leftrightarrow\infty$). </li>
+       <li>Hölder $\Rightarrow$ $w^\top\delta\le\|w\|_q\|\delta\|_p$, so on $\|\delta\|_p\le\varepsilon$ the max is $\varepsilon\|w\|_q$. </li>
+       <li>Equality cases: for $p=\infty$, $q=1$, take $\delta_i=\varepsilon\,\mathrm{sign}(w_i)$. For $p=2=q$, take $\delta=\varepsilon w/\|w\|_2$. </li>
+       <li>In classification, minimizing the signed margin $m+y w^\top\delta$ uses $\delta$ aligned against $yw$. </li>
+     </ol>
+   </div>
+
+   <div class="intuition">
+     <h3>Intuition </h3>
+     <p>You are playing a game: pick a perturbation inside a shape (box, ball, …) to push the logit as hard as possible. The dual norm is the “exchange rate” between that shape and the linear payoff $w^\top\delta$. FGSM’s $\mathrm{sign}$ pattern is exactly the dual optimizer for the $L_\infty$ box. </p>
+   </div>
+
+   <div class="example">
+     <h3>Worked example </h3>
+     <p>$w=(3,-1)$, $\varepsilon=0.1$, $p=\infty$. Then $\|w\|_1=4$, max gain $0.4$, achieved at $\delta=(0.1,-0.1)$. Check: $w^\top\delta=0.3+0.1=0.4$. Any other $\delta$ in the box scores $\le 0.4$. </p>
+   </div>
+
+   <div class="in-hw">
+     <h3>In this homework </h3>
+     <p>Problem 3(1): closed-form max logistic loss under $\|\delta\|_p\le\varepsilon$ via $\|w\|_q$. </p>
+   </div>
+
+   <div class="sources">
+     <h3>Sources </h3>
+     <p>Boyd &amp; Vandenberghe Appx.&nbsp;A · Goodfellow et al. 2015 linear explanation. </p>
+   </div>
+ </template>
+
+ <template id="concept-logistic" data-tag="ML" data-title="Logistic loss">
+   <div class="prereq">
+     <h3>Prerequisites </h3>
+     <ul>
+       <li>Binary labels $y\in\{-1,+1\}$ and a real score $s$ (logit). </li>
+       <li>Exponential and log; derivative of $\log(1+e^{u})$. </li>
+       <li>Chain rule if you differentiate through $s=w^\top x+b$. </li>
+     </ul>
+   </div>
+
+   <p class="lead">Logistic loss turns a signed margin into a smooth penalty that is large when the model is wrong or barely right, and near zero when the margin is large. </p>
+
+   <div class="build">
+     <h3>Building blocks </h3>
+     <ol class="build-list">
+       <li>Signed margin $m=ys=y(w^\top x+b)$. Positive means correct side of the boundary. </li>
+       <li>Loss $L=\log(1+e^{-ys})$. As $ys\to+\infty$, $L\to 0$; as $ys\to-\infty$, $L\sim -ys$ (linear growth). </li>
+       <li>Monotone: larger margin $\Rightarrow$ smaller loss, so maximizing $L$ over $x$ means attacking the margin. </li>
+       <li>Gradient w.r.t. $x$: $\nabla_x L=-y\cdot\pi\cdot w$ with $\pi=\frac{e^{-ys}}{1+e^{-ys}}\in(0,1)$. </li>
+     </ol>
+   </div>
+
+   <div class="intuition">
+     <h3>Intuition </h3>
+     <p>Unlike 0–1 error, logistic loss still pushes even after the point is correctly classified — but with vanishing gradients as confidence grows. That is why rescaling $(w,b)$ by a huge $c$ can make $\|\nabla_x L\|$ tiny without changing the geometric distance to the boundary (Problem 3(2)). </p>
+   </div>
+
+   <div class="example">
+     <h3>Worked example </h3>
+     <p>On the boundary $ys=0$: $L=\log 2\approx 0.69$. If $ys=2$, $L=\log(1+e^{-2})\approx 0.13$. If $ys=-2$, $L=\log(1+e^{2})\approx 2.13$. </p>
+   </div>
+
+   <div class="in-hw">
+     <h3>In this homework </h3>
+     <p>Problem 3 uses logistic loss as the attack objective on a linear classifier. </p>
+   </div>
+
+   <div class="sources">
+     <h3>Sources </h3>
+     <p>Standard logistic regression notes · last-semester Lec2–3. </p>
+   </div>
+ </template>
+
+ <template id="concept-fgsm" data-tag="Attack" data-title="Fast Gradient Sign Method (FGSM)">
+   <div class="prereq">
+     <h3>Prerequisites </h3>
+     <ul>
+       <li>Loss $L(x,y)$ differentiable w.r.t. the input $x$ (autograd). </li>
+       <li>$L_\infty$ ball: $\|\delta\|_\infty\le\varepsilon$ means each coordinate moves by at most $\varepsilon$. </li>
+       <li>Dual-norm lesson: maximizer of a linear function over an $L_\infty$ ball is a sign pattern. </li>
+     </ul>
+   </div>
+
+   <p class="lead">FGSM is one projected step of sign-gradient ascent on the loss inside an $L_\infty$ pixel budget — exact for linear models, approximate for deep nets. </p>
+
+   <div class="build">
+     <h3>Building blocks </h3>
+     <ol class="build-list">
+       <li>Linearize: $L(x+\delta,y)\approx L(x,y)+\nabla_x L\cdot\delta$. </li>
+       <li>Maximize $\nabla_x L\cdot\delta$ over $\|\delta\|_\infty\le\varepsilon$ $\Rightarrow$ $\delta=\varepsilon\,\mathrm{sign}(\nabla_x L)$. </li>
+       <li>Untargeted attack: $x'=x+\varepsilon\,\mathrm{sign}(\nabla_x L)$ (then clip to valid pixels if needed). </li>
+       <li>Targeted variant descends on loss toward a chosen class (minus sign / targeted loss). </li>
+     </ol>
+   </div>
+
+   <div class="intuition">
+     <h3>Intuition </h3>
+     <p>Each pixel is a knob with range $\pm\varepsilon$. FGSM turns every knob fully in the direction that locally increases loss. For a linear score, “locally” is “globally,” so FGSM is optimal. For deep nets, the loss bends — so one step may be imperfect, which is why PGD repeats the idea. </p>
+   </div>
+
+   <div class="example">
+     <h3>Worked example </h3>
+     <p>Linear model from the dual-norm card: $\nabla_x L\propto -y w$ (positive factor). Then $\mathrm{sign}(\nabla_x L)=-y\,\mathrm{sign}(w)$, matching the exact $L_\infty$ attack derived in Problem 3(1). </p>
+   </div>
+
+   <div class="in-hw">
+     <h3>In this homework </h3>
+     <p>Problem 3–4 theory; Practical P01 implements FGSM on CIFAR-10. </p>
+   </div>
+
+   <div class="sources">
+     <h3>Sources </h3>
+     <p> <em>slides/Lec3.pdf </em> ~p.14–29 · Goodfellow et al., ICLR 2015. </p>
+   </div>
+ </template>
+
+ <template id="concept-pgd" data-tag="Attack" data-title="Projected Gradient Descent (PGD)">
+   <div class="prereq">
+     <h3>Prerequisites </h3>
+     <ul>
+       <li>FGSM / sign gradients. </li>
+       <li>Projection onto a box: clamp each coordinate into an interval. </li>
+       <li>Idea of iterative optimization (take many small steps). </li>
+     </ul>
+   </div>
+
+   <p class="lead">PGD repeats short FGSM-like steps and projects back into the allowed set $C$, searching for a stronger adversarial example inside the same budget. </p>
+
+   <div class="build">
+     <h3>Building blocks </h3>
+     <ol class="build-list">
+       <li>Feasible set $C=B_\infty(x,\varepsilon)\cap[0,1]^d$ (budget and valid pixels). </li>
+       <li>Update $x^{k+1}=\Pi_C\bigl(x^k+\alpha\,\mathrm{sign}(\nabla L(x^k))\bigr)$. </li>
+       <li>$\Pi_C$ is coordinate-wise clipping to $[x_i-\varepsilon,x_i+\varepsilon]\cap[0,1]$. </li>
+       <li>Best-iterate tracking records $\max_{j\le k}L(x^j)$ because the last point need not be the best (Problem 4(3)). </li>
+     </ol>
+   </div>
+
+   <div class="intuition">
+     <h3>Intuition </h3>
+     <p>If the loss were perfectly linear, one big FGSM step would suffice. Curvature and ReLU kinks change the gradient as you move, so re-measuring $\nabla L$ and walking carefully can climb higher — unless the step size is so large you bounce between walls (the scalar counterexample in Problem 4(2)). </p>
+   </div>
+
+   <div class="example">
+     <h3>Worked example </h3>
+     <p>$L(z)=1+10z-8z^2$ on $[0,1]$, $x=1/2$, $\alpha=\varepsilon=1/2$: iterates $1/2\to 1\to 1/2\to\cdots$ with losses $4,3,4,\ldots$ while the true max is $4.125$ at $z=5/8$. More steps do not help; $\alpha$ overshoots the peak. </p>
+   </div>
+
+   <div class="in-hw">
+     <h3>In this homework </h3>
+     <p>Problem 4; Practical P02 implements PGD and compares paths to FGSM. </p>
+   </div>
+
+   <div class="sources">
+     <h3>Sources </h3>
+     <p> <em>slides/Lec3.pdf </em> ~p.32–36 · Madry et al., ICLR 2018. </p>
+   </div>
+ </template>
+
+ <template id="concept-boundary-dist" data-tag="Geometry" data-title="Distance to a linear decision boundary">
+   <div class="prereq">
+     <h3>Prerequisites </h3>
+     <ul>
+       <li>Hyperplane $\{z:w^\top z+b=0\}$. </li>
+       <li>Dual norms (to express $\ell_p$ distance). </li>
+       <li>Signed margin $m=y(w^\top x+b)$. </li>
+     </ul>
+   </div>
+
+   <p class="lead">Input-space distance to the decision wall is the geometric notion of robustness for a linear classifier — unlike gradient magnitude, it is invariant to positive rescaling of $(w,b)$. </p>
+
+   <div class="build">
+     <h3>Building blocks </h3>
+     <ol class="build-list">
+       <li>Euclidean distance from $x$ to the plane is $|w^\top x+b|/\|w\|_2$. </li>
+       <li>In general $\ell_p$ distance: $r_p=|w^\top x+b|/\|w\|_q$ with dual exponent $q$. </li>
+       <li>With correct label and margin $m\gt 0$, $r_p=m/\|w\|_q$. </li>
+       <li>Attack budget comparison: $\varepsilon\lt r_p$ cannot reach the plane; $\varepsilon \gt r_p$ can flip.</li>
+    </ol>
+  </div>
+
+  <div class="intuition">
+    <h3>Intuition</h3>
+    <p>Picture standing a distance $r$ from a wall. An $L_p$ “reach” of length $\varepsilon$ flips you to the other side only if $\varepsilon\ge r$. Shrinking $w$ and $b$ together moves the numerical margin and the dual norm equally, so $r$ stays put — weight decay can shrink $\|w\|$ without buying geometric robustness (Problem 3(3)). </p>
+   </div>
+
+   <div class="example">
+     <h3>Worked example </h3>
+     <p>$w=(0,2)$, $b=0$, $x=(0,1)$, $y=+1$: $m=2$, $r_2=2/2=1$. Any Euclidean perturbation shorter than $1$ keeps $w^\top(x+\delta) \gt 0$.</p>
+  </div>
+
+  <div class="in-hw">
+    <h3>In this homework</h3>
+    <p>Problem 3(1)–(3); Practical P02 visualizes boundaries in pixel slices.</p>
+  </div>
+
+  <div class="sources">
+    <h3>Sources</h3>
+    <p>last-semester Lec13 · handout Problem 3.</p>
+  </div>
+</template>
+
+<template id="concept-taylor" data-tag="Calculus" data-title="Second-order Taylor expansion">
+  <div class="prereq">
+    <h3>Prerequisites</h3>
+    <ul>
+      <li>Gradient $\nabla f$ and Hessian $H=\nabla^2 f$ (matrix of second partials). </li>
+       <li>Dot products and quadratic forms $v^\top H v$. </li>
+       <li>Single-variable Taylor expansion as warm-up. </li>
+     </ul>
+   </div>
+
+   <p class="lead">A second-order Taylor model replaces a smooth function locally by a parabola defined by the gradient and Hessian — the tool behind FGSM error bounds and optimal GD step sizes. </p>
+
+   <div class="build">
+     <h3>Building blocks </h3>
+     <ol class="build-list">
+       <li>Expansion: $f(x_0+\delta)=f(x_0)+\langle\nabla f(x_0),\delta\rangle+\tfrac12\delta^\top\nabla^2 f(\xi)\delta$ for some $\xi$ on the segment. </li>
+       <li>If $\|\nabla^2 f\|_{2\to 2}\le M$, the remainder is at most $\tfrac{M}{2}\|\delta\|_2^2$. </li>
+       <li>Along GD direction $\delta=-\varepsilon g$, $g=\nabla f(x_0)$:
+      $$f(x_0-\varepsilon g)\approx f-\varepsilon\|g\|^2+\tfrac12\varepsilon^2 g^\top H g.$$ </li>
+       <li>If $g^\top H g\gt 0$, minimizing in $\varepsilon$ gives $\varepsilon^\star=\|g\|^2/(g^\top H g)$. If $g^\top H g\le 0$, the model predicts “larger $\varepsilon$ is always better” — trust region / other methods needed. </li>
+     </ol>
+   </div>
+
+   <div class="intuition">
+     <h3>Intuition </h3>
+     <p>First order says which way is uphill. Second order says how quickly the slope itself changes. FGSM’s guarantee in Problem 4(1) is “linear gain minus a curvature penalty.” Choosing learning rates from $g^\top H g$ is “match step size to curvature along the path you walk.” </p>
+   </div>
+
+   <div class="example">
+     <h3>Worked example </h3>
+     <p>Take $f(t)=\tfrac12 a t^2$ with $a \gt 0$, start at $t_0\neq 0$. Then $g=f'(t_0)=a t_0$ and $H=f''(t_0)=a$.
+    The 1D formula $\varepsilon^\star=g/(H g)=1/a$ jumps to $t_0-(1/a)(a t_0)=0$ in one step — exact because $f$ is quadratic.</p>
+  </div>
+
+  <div class="in-hw">
+    <h3>In this homework</h3>
+    <p>Problem 4(1) remainder bounds; Problem 5 optimal step size.</p>
+  </div>
+
+  <div class="sources">
+    <h3>Sources</h3>
+    <p>Nocedal &amp; Wright · last-semester Lec3 optimization.</p>
+  </div>
+</template>
+
+
+<script src="../assets/theory-solution.js"></script>
+</body>
+</html>
+

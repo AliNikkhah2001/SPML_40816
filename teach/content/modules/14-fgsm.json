@@ -1,0 +1,42 @@
+{
+  "id": "14-fgsm",
+  "title": "FGSM",
+  "slides": [
+    {
+      "title": "One-step L∞ attack",
+      "lead": "Linearize the loss, then take the optimal L∞ step.",
+      "html": "\n$$x'=x+\\varepsilon\\,\\mathrm{sign}(\\nabla_x L(x,y)).$$\n<p>Exact for linear models under $\\|\\delta\\|_\\infty\\le\\varepsilon$. For deep nets it is a fast first-order heuristic.</p>\n",
+      "plots": [
+        {
+          "type": "fgsm-box",
+          "caption": "FGSM jumps to a corner of the L∞ box indicated by the sign pattern of ∇L."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Course Lec3 — FGSM",
+          "path": "resources/slides/current/Lec3.pdf",
+          "pages": "≈14–29"
+        },
+        {
+          "label": "Goodfellow et al. 2015 (local)",
+          "path": "resources/papers/goodfellow2015-explaining-harnessing.pdf"
+        }
+      ]
+    },
+    {
+      "title": "Targeted vs untargeted",
+      "html": "\n<ul>\n<li><strong>Untargeted:</strong> increase loss on the true class (any wrong class OK).</li>\n<li><strong>Targeted:</strong> push toward a chosen class (descend a targeted loss / use opposite sign conventions).</li>\n</ul>\n<p>Practical P01 asks you to implement both flavors and compare to a robust model.</p>\n",
+      "sources": [
+        {
+          "label": "P01 notebook",
+          "path": "../hw1/practicals/P01_FGSM_CW.ipynb"
+        }
+      ]
+    },
+    {
+      "title": "When the linear approximation fails",
+      "html": "\n<p>With Hessian bound $M$, FGSM’s loss increase is at least $\\varepsilon\\|g\\|_1-\\tfrac{M}{2}d\\varepsilon^2$ (HW1 Problem 4(1)). If curvature is large or $\\varepsilon$ is huge, one step may not help — motivating multi-step PGD.</p>\n"
+    }
+  ]
+}

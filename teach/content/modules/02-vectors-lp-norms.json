@@ -1,0 +1,49 @@
+{
+  "id": "02-vectors-lp-norms",
+  "title": "Vectors & ℓp norms",
+  "slides": [
+    {
+      "title": "Measuring size: norms",
+      "lead": "A norm $\\|\\cdot\\|$ turns “how big is this vector?” into a number, with axioms that match geometric length.",
+      "html": "\n<div class=\"box prereq\"><strong>Prerequisites.</strong> Vectors in $\\mathbb{R}^d$, absolute value, sums and roots.</div>\n<p>The family used constantly in adversarial ML:</p>\n$$\\|x\\|_p=\\Big(\\sum_{i=1}^d |x_i|^p\\Big)^{1/p},\\qquad \\|x\\|_\\infty=\\max_i|x_i|.$$\n<ul>\n<li>$p=1$: sum of absolute coordinates (diamond ball).</li>\n<li>$p=2$: Euclidean length (circle/sphere).</li>\n<li>$p=\\infty$: largest coordinate (box ball) — natural for pixel budgets.</li>\n</ul>\n",
+      "plots": [
+        {
+          "type": "lp-balls-2d",
+          "caption": "Unit balls in 2D: ℓ₁ diamond ⊂ ℓ₂ disk ⊂ ℓ∞ square (nesting for p < q)."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Course Lec3 — Lp norms",
+          "path": "resources/slides/current/Lec3.pdf",
+          "pages": "≈8–13"
+        },
+        {
+          "label": "Boyd book — norms & balls",
+          "path": "resources/books/boyd-vandenberghe-convex-optimization.pdf",
+          "pages": "A.1"
+        }
+      ],
+      "videos": [
+        {
+          "label": "3Blue1Brown — Vectors, what even are they?",
+          "url": "https://www.youtube.com/watch?v=fNk_zzaMoSs"
+        }
+      ]
+    },
+    {
+      "title": "Nesting of unit balls",
+      "html": "\n<p>For $1\\le p<q\\le\\infty$, $$B_p^d\\subseteq B_q^d.$$</p>\n<p><strong>Why (proof idea).</strong> If $\\|x\\|_p\\le 1$, then each $|x_i|\\le 1$. Raising to a higher power shrinks further: $|x_i|^q\\le|x_i|^p$, so $\\|x\\|_q\\le 1$.</p>\n<div class=\"box idea\">\n<p><strong>Homework link.</strong> HW1 Problem 2 asks exactly this nesting, plus extremal $\\ell_2$ sizes on $\\ell_1$ and $\\ell_\\infty$ spheres (sparsity vs equal coordinates).</p>\n</div>\n",
+      "sources": [
+        {
+          "label": "HW1 theoretical PDF",
+          "path": "../hw1/SPML-HW1-Theoretical.pdf"
+        }
+      ]
+    },
+    {
+      "title": "Which norm as a regularizer?",
+      "html": "\n<ul>\n<li>$\\ell_1$ balls have corners on axes → favors <strong>sparse</strong> vectors.</li>\n<li>$\\ell_\\infty$ balls are boxes → favors <strong>bounded equalized</strong> coordinates.</li>\n<li>$\\ell_2$ is rotationally symmetric → favors spreading energy without hard sparsity.</li>\n</ul>\n<p>Attack budgets pick a geometry for allowed perturbations $\\delta$: $L_\\infty$ lets every pixel move a little; $L_2$ prefers concentrating the budget.</p>\n"
+    }
+  ]
+}

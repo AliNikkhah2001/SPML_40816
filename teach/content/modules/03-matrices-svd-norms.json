@@ -1,0 +1,68 @@
+{
+  "id": "03-matrices-svd-norms",
+  "title": "Matrices, SVD, spectral & Frobenius",
+  "slides": [
+    {
+      "title": "Matrices as linear maps",
+      "lead": "$W\\in\\mathbb{R}^{m\\times n}$ sends $x\\in\\mathbb{R}^n$ to $Wx\\in\\mathbb{R}^m$. Columns tell you where basis vectors go.",
+      "html": "\n<div class=\"box prereq\"><strong>Prerequisites.</strong> Matrix–vector multiply; transpose $W^\\top$; idea of eigenvalues for symmetric matrices.</div>\n<p>Write columns $c_1,\\dots,c_n$. Then $We_j=c_j$. Rows $w_i^\\top$ are linear functionals of $x$.</p>\n<p>Stability of a linear layer = “how much can $\\|Wx\\|$ grow relative to $\\|x\\|$?”</p>\n",
+      "videos": [
+        {
+          "label": "3Blue1Brown — Linear transformations and matrices",
+          "url": "https://www.youtube.com/watch?v=kYB8IZa5AuE"
+        },
+        {
+          "label": "3Blue1Brown — Dot products and duality",
+          "url": "https://www.youtube.com/watch?v=LyGKycYT2v0"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Matrix Cookbook (local)",
+          "path": "resources/books/matrix-cookbook.pdf",
+          "note": "derivatives & identities cheat sheet"
+        }
+      ]
+    },
+    {
+      "title": "SVD and singular values",
+      "html": "\n<p>Every real matrix admits an SVD $$W=U\\Sigma V^\\top$$ with orthogonal $U,V$ and nonnegative diagonal singular values $\\sigma_1\\ge\\sigma_2\\ge\\cdots$.</p>\n<p>Intuition: rotate input ($V^\\top$), stretch axes by $\\sigma_i$ ($\\Sigma$), rotate output ($U$).</p>\n<div class=\"box idea\">\n<p>The <strong>largest stretch</strong> is $\\sigma_{\\max}(W)=\\sigma_1$. That is the spectral norm.</p>\n</div>\n",
+      "videos": [
+        {
+          "label": "3Blue1Brown — Singular Value Decomposition",
+          "url": "https://www.youtube.com/watch?v=vX3v2ubp5OE"
+        },
+        {
+          "label": "MIT OCW — Singular Value Decomposition (Strang)",
+          "url": "https://www.youtube.com/watch?v=mBcLRGuAFUk"
+        }
+      ]
+    },
+    {
+      "title": "Spectral norm ‖W‖₂",
+      "html": "\n$$\\|W\\|_2=\\sup_{x\\neq 0}\\frac{\\|Wx\\|_2}{\\|x\\|_2}=\\sigma_{\\max}(W)=\\sqrt{\\lambda_{\\max}(W^\\top W)}.$$\n<p>This equals the Lipschitz constant of $x\\mapsto Wx$ under Euclidean norms.</p>\n<p><strong>Example.</strong> $W=\\mathrm{diag}(2,0.5)$: $\\|W\\|_2=2$.</p>\n",
+      "sources": [
+        {
+          "label": "Course Lec2 — spectral analysis of instability",
+          "path": "resources/slides/current/Lec2.pdf",
+          "pages": "≈29–35"
+        }
+      ]
+    },
+    {
+      "title": "Frobenius norm ‖W‖_F",
+      "html": "\n$$\\|W\\|_F=\\sqrt{\\sum_{i,j}W_{ij}^2}=\\sqrt{\\sum_k\\sigma_k(W)^2}.$$\n<p>Always $\\|W\\|_2\\le\\|W\\|_F\\le\\sqrt{\\mathrm{rank}(W)}\\,\\|W\\|_2$.</p>\n<div class=\"box warn\">\n<p><strong>Init trap.</strong> For $n\\times n$ identity, $\\|I\\|_2=1$ but $\\|I\\|_F=\\sqrt{n}$. Crude Frobenius/entry bounds can mis-scale Lipschitz by $\\sim\\sqrt{n}$ (HW1 Problem 1).</p>\n</div>\n",
+      "sources": [
+        {
+          "label": "Vershynin HDP (if downloaded)",
+          "path": "resources/books/vershynin-high-dimensional-probability.pdf",
+          "note": "matrix concentration chapters"
+        }
+      ]
+    },
+    {
+      "title": "Orthogonal matrices",
+      "html": "\n<p>$Q^\\top Q=I$ ⇒ $\\|Qx\\|_2=\\|x\\|_2$ for all $x$. All singular values are $1$, so $L(Q)=1$.</p>\n<p>Scaled isometry $W=\\sigma Q$ has $L(W)=\\sigma$. More generally $W^\\top W=\\sigma^2 I_n$ forces every singular value to equal $\\sigma$.</p>\n"
+    }
+  ]
+}

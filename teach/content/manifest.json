@@ -1,0 +1,60 @@
+{
+  "title": "SPML 40816 Teaching Deck",
+  "subtitle": "Bottom-up path for Homework 1 and course foundations",
+  "version": 1,
+  "sections": [
+    {
+      "id": "foundations",
+      "title": "1 · Mathematical foundations",
+      "modules": [
+        { "id": "00-how-to-use" },
+        { "id": "01-sets-functions-sup" },
+        { "id": "02-vectors-lp-norms" },
+        { "id": "03-matrices-svd-norms" }
+      ]
+    },
+    {
+      "id": "calculus",
+      "title": "2 · Calculus for ML",
+      "modules": [
+        { "id": "04-gradients-chain-rule" },
+        { "id": "05-hessian-taylor" }
+      ]
+    },
+    {
+      "id": "probability",
+      "title": "3 · Probability & concentration",
+      "modules": [
+        { "id": "06-gaussians-concentration" },
+        { "id": "07-high-dim-geometry" }
+      ]
+    },
+    {
+      "id": "optimization",
+      "title": "4 · Convex optimization toolkit",
+      "modules": [
+        { "id": "08-convexity-basics" },
+        { "id": "09-dual-norms-projection" },
+        { "id": "10-gradient-descent-steps" }
+      ]
+    },
+    {
+      "id": "ml",
+      "title": "5 · ML theory for this course",
+      "modules": [
+        { "id": "11-linear-classifiers-logistic" },
+        { "id": "12-regularization-margins" }
+      ]
+    },
+    {
+      "id": "adversarial",
+      "title": "6 · Adversarial examples (HW1 core)",
+      "modules": [
+        { "id": "13-lipschitz-stability" },
+        { "id": "14-fgsm" },
+        { "id": "15-pgd-evaluation" },
+        { "id": "16-patches-roadmap" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "id": "07-high-dim-geometry",
+  "title": "High-dimensional geometry",
+  "slides": [
+    {
+      "title": "Volume concentrates near the shell",
+      "lead": "High-d balls are like hollow peels: most volume sits near the boundary.",
+      "html": "\n<p>$\\mathrm{Vol}(r B_2^d)=r^d\\mathrm{Vol}(B_2^d)$. Fraction inside radius $1-1/d$ is $(1-1/d)^d\\to e^{-1}$.</p>\n<p>So a shell of thickness $1/d$ already holds about $1-1/e\\approx 63\\%$ of the volume (HW1 Problem 2).</p>\n",
+      "plots": [
+        {
+          "type": "volume-shell",
+          "d": 20,
+          "caption": "CDF of radius for uniform points in the unit ball (d=20): mass piles near r=1."
+        }
+      ]
+    },
+    {
+      "title": "Expected radius",
+      "html": "\n<p>For $x$ uniform in $B_2^d$, density of $R=\\|x\\|_2$ is $f_R(r)=d r^{d-1}$ on $[0,1]$, hence $\\mathbb{E}[R]=d/(d+1)\\to 1$.</p>\n",
+      "sources": [
+        {
+          "label": "Course Lec3 — high-dimensional intuition",
+          "path": "resources/slides/current/Lec3.pdf",
+          "pages": "≈30"
+        }
+      ]
+    },
+    {
+      "title": "Why this matters for adversarial examples",
+      "html": "\n<p>Goodfellow’s linear explanation: in high-$d$, many tiny coordinated pixel changes add up. Even with per-coordinate budget $\\varepsilon$, the effective shift of a logit can be order $\\varepsilon\\|w\\|_1$, which grows with dimension.</p>\n",
+      "sources": [
+        {
+          "label": "Goodfellow et al. 2015 (local PDF)",
+          "path": "resources/papers/goodfellow2015-explaining-harnessing.pdf"
+        }
+      ],
+      "videos": [
+        {
+          "label": "Two Minute Papers — Adversarial examples (popular overview)",
+          "url": "https://www.youtube.com/watch?v=4BhPAm_Z1rw"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPML Teaching — Resource catalog</title>
+<link rel="stylesheet" href="../css/teach.css">
+<style>
+  body { height: auto; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 28px 20px 60px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+  .nav { margin-bottom: 18px; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="nav"><a href="../index.html">← Teaching deck</a> · <a href="../../">Course home</a></p>
+  <h1>Resource catalog</h1>
+  <p class="lead">Local copies kept under <code>teach/resources/</code> for offline reading. Only openly licensed / author-hosted / arXiv materials are downloaded. Copyrighted commercial textbooks are linked, not mirrored.</p>
+
+  <h2>Books (open / author-hosted)</h2>
+  <table>
+    <tr><th>File</th><th>Source</th><th>Use in deck</th></tr>
+    <tr>
+      <td><a href="books/boyd-vandenberghe-convex-optimization.pdf">boyd-vandenberghe-convex-optimization.pdf</a></td>
+      <td><a href="https://web.stanford.edu/~boyd/cvxbook/">Stanford / CUP permission page</a></td>
+      <td>Convex sets/functions, dual norms, appendices</td>
+    </tr>
+    <tr>
+      <td><a href="books/matrix-cookbook.pdf">matrix-cookbook.pdf</a> (verify page count; if stub, use link →)</td>
+      <td><a href="https://www.math.uwaterloo.ca/~hwolkowi/matrixcookbook.pdf">Waterloo hosting</a> · <a href="http://www2.imm.dtu.dk/pubdb/pubs/3274-full.html">DTU pubdb</a></td>
+      <td>Matrix calculus identities</td>
+    </tr>
+    <tr>
+      <td><a href="books/vershynin-high-dimensional-probability.pdf">vershynin-high-dimensional-probability.pdf</a></td>
+      <td><a href="https://www.math.uci.edu/~rvershyn/papers/HDP-book/HDP-book.html">Vershynin HDP page</a> (re-download if missing)</td>
+      <td>Concentration, high-d geometry</td>
+    </tr>
+  </table>
+
+  <h2>Papers (arXiv PDFs)</h2>
+  <table>
+    <tr><th>File</th><th>arXiv</th><th>Topics</th></tr>
+    <tr><td><a href="papers/szegedy2014-intriguing-properties.pdf">szegedy2014…</a></td><td>1312.6199</td><td>Adversarial examples discovery / L-BFGS</td></tr>
+    <tr><td><a href="papers/goodfellow2015-explaining-harnessing.pdf">goodfellow2015…</a></td><td>1412.6572</td><td>FGSM, linear explanation</td></tr>
+    <tr><td><a href="papers/madry2018-towards-deep-learning-resistant.pdf">madry2018…</a></td><td>1706.06083</td><td>PGD adversary, adversarial training</td></tr>
+    <tr><td><a href="papers/carlini2017-towards-evaluating-robustness.pdf">carlini2017…</a></td><td>1608.04644</td><td>CW attack, evaluation pitfalls</td></tr>
+    <tr><td><a href="papers/brown2017-adversarial-patch.pdf">brown2017…</a></td><td>1712.09665</td><td>Adversarial patches</td></tr>
+  </table>
+
+  <h2>Course slides</h2>
+  <table>
+    <tr><th>Folder</th><th>Contents</th></tr>
+    <tr><td><a href="slides/current/">slides/current/</a></td><td>Fall 2026 Lec1–3 (Lec2 Lipschitz, Lec3 FGSM/PGD)</td></tr>
+    <tr><td><a href="slides/last-semester/">slides/last-semester/</a></td><td>Selected older lectures (ML basics, adv. deep dive, patches)</td></tr>
+  </table>
+
+  <h2>Re-download script</h2>
+  <pre style="background:#11100e;color:#f3ebe3;padding:14px;border-radius:10px;overflow:auto;font-size:13px">cd teach/resources
+curl -L -o books/boyd-vandenberghe-convex-optimization.pdf \\
+  https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf
+curl -L -o books/vershynin-high-dimensional-probability.pdf \\
+  https://www.math.uci.edu/~rvershyn/papers/HDP-book/HDP-book.pdf
+curl -L -o books/matrix-cookbook.pdf \\
+  https://www.math.uwaterloo.ca/~hwolkowi/matrixcookbook.pdf
+# papers: https://arxiv.org/pdf/&lt;id&gt;.pdf
+</pre>
+</div>
+</body>
+</html>
