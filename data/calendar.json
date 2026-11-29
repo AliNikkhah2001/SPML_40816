@@ -1,0 +1,14 @@
+{
+  "course": "SPML_40816",
+  "title": "Security and Privacy in Machine Learning",
+  "events": [
+    {
+      "date": "2026-11-27",
+      "title": "Homework 1 due (6 Azar)",
+      "type": "deadline",
+      "href": "../hw1/",
+      "note": "Theory + practicals",
+      "course": "SPML_40816"
+    }
+  ]
+}

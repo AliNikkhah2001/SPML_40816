@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendar — Security and Privacy in Machine Learning</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="wrap wide">
+  <div class="masthead">
+    <a class="brand" href="https://alinikkhah2001.github.io/AI_MSc/">AI MSc</a>
+  </div>
+  <nav class="site" aria-label="Site">
+    <a href="../">Course</a>
+    <a href="../calendar/" aria-current="page">Calendar</a>
+    <a href="../worklog/">Work log</a>
+    <a href="../teach/">Teach</a>
+    <a href="../homeworks/">Homeworks</a>
+    <a href="../homeworks/prep/">Prep</a>
+    <a href="../study/">Study</a>
+    <a href="../hw1/">Homework 1</a>
+  </nav>
+  <p class="crumb">Security and Privacy in Machine Learning</p>
+  <h1>Calendar</h1>
+  <p class="ornament">academic · classic · minimal</p>
+  <p class="lede dropcap">Deadlines, lectures, and personal work-log sessions for this course.</p>
+  <div id="academic-calendar" class="cal-shell" data-src="../data/calendar.json" data-work-key="ai-msc-worklog-SPML_40816">
+    <div class="cal-toolbar">
+      <h2 data-cal-month>Loading…</h2>
+      <div class="cal-nav">
+        <button type="button" data-cal-prev>Prev</button>
+        <button type="button" data-cal-today>Today</button>
+        <button type="button" data-cal-next>Next</button>
+      </div>
+    </div>
+    <div class="cal-grid" data-cal-grid></div>
+    <div class="cal-legend">
+      <span style="color:var(--thm)">Deadline</span>
+      <span style="color:var(--ok)">Lecture</span>
+      <span style="color:var(--warn)">Exam</span>
+      <span style="color:#3a4a6b">Work log</span>
+    </div>
+    <h2>Upcoming</h2>
+    <ul class="event-list" data-cal-list></ul>
+  </div>
+  <p class="note" style="margin-top:14px">Work sessions logged under <a href="../worklog/">Work log</a> appear on this calendar in this browser.</p>
+
+</div>
+<script src="../assets/calendar.js" defer></script>
+</body>
+</html>

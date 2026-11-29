@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work log — Security and Privacy in Machine Learning</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="masthead">
+    <a class="brand" href="https://alinikkhah2001.github.io/AI_MSc/">AI MSc</a>
+  </div>
+  <nav class="site" aria-label="Site">
+    <a href="../">Course</a>
+    <a href="../calendar/">Calendar</a>
+    <a href="../worklog/" aria-current="page">Work log</a>
+    <a href="../teach/">Teach</a>
+    <a href="../homeworks/">Homeworks</a>
+    <a href="../homeworks/prep/">Prep</a>
+    <a href="../study/">Study</a>
+    <a href="../hw1/">Homework 1</a>
+  </nav>
+  <p class="crumb">Security and Privacy in Machine Learning</p>
+  <h1>Work log</h1>
+  <p class="ornament">academic · classic · minimal</p>
+  <p class="lede dropcap">Record study sessions. Hours stay in this browser and surface on the course calendar.</p>
+  <div class="worklog-summary" data-worklog-summary></div>
+  <form id="worklog-form" class="worklog-form" data-storage-key="ai-msc-worklog-SPML_40816" data-course="SPML_40816">
+    <label>Date <input type="date" name="date" required></label>
+    <label>Hours <input type="number" name="hours" min="0" step="0.25" value="1" required></label>
+    <label>Course <input type="text" name="course" value="SPML_40816"></label>
+    <label>Title <input type="text" name="title" placeholder="Proofs / notebooks / reading" required></label>
+    <label class="full">Notes <textarea name="notes" placeholder="What did you finish?"></textarea></label>
+    <div class="worklog-actions">
+      <button class="btn primary" type="submit">Log session</button>
+      <button class="btn" type="button" data-worklog-export>Export JSON</button>
+      <button class="btn" type="button" data-worklog-clear>Clear</button>
+    </div>
+  </form>
+  <table class="data worklog-table">
+    <thead><tr><th>Date</th><th>Course</th><th>Title</th><th>Hours</th><th>Notes</th><th></th></tr></thead>
+    <tbody data-worklog-body></tbody>
+  </table>
+
+</div>
+<script src="../assets/worklog.js" defer></script>
+</body>
+</html>
