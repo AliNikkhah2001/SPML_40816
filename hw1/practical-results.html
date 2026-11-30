@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homework 1 — Practical results · SPML 40816</title>
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+  table.metrics { width: 100%; border-collapse: collapse; font-size: 0.95rem; margin: 0.8rem 0 1.2rem; }
+  table.metrics th, table.metrics td { border-bottom: 1px solid var(--line); padding: 0.45rem 0.55rem; text-align: left; }
+  table.metrics th { font-family: var(--sans); font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+  table.metrics td.num { font-family: var(--mono); font-size: 0.88rem; text-align: right; }
+  .critique { border-left: 3px solid var(--accent); padding: 0.2rem 0 0.2rem 1rem; margin: 0.6rem 0 1.4rem; color: var(--muted); }
+  .critique strong { color: var(--ink); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="masthead">
+    <a class="brand" href="https://alinikkhah2001.github.io/AI_MSc/">AI MSc</a>
+  </div>
+  <nav class="site" aria-label="Site">
+    <a href="../">Course</a>
+    <a href="../teach/">Teach</a>
+    <a href="../homeworks/">Homeworks</a>
+    <a href="./">Homework 1</a>
+    <a href="./practical-results.html" aria-current="page">Practical results</a>
+  </nav>
+  <p class="crumb">Homework 1 · measured metrics from notebook outputs</p>
+  <h1>Practical results summary</h1>
+  <p class="lede">Concise numbers pulled from completed P01–P03 notebooks, with a short numerical sanity critique. Full audit: <a href="critique.md">critique.md</a>.</p>
+
+  <article>
+    <h2>P01 · FGSM and CW (CIFAR-10)</h2>
+    <p>PreActResNet-18 trained ~10 epochs (~96.6% train acc). RobustBench = pretrained robust baseline.</p>
+    <table class="metrics">
+      <thead><tr><th>Setting</th><th>Accuracy / rate</th></tr></thead>
+      <tbody>
+        <tr><td>Clean test</td><td class="num">80.53%</td></tr>
+        <tr><td>Uniform noise</td><td class="num">78.24%</td></tr>
+        <tr><td>FGSM (ε = 8/255)</td><td class="num">1.54%</td></tr>
+        <tr><td>Carlini–Wagner</td><td class="num">0.06%</td></tr>
+        <tr><td>Targeted FGSM success</td><td class="num">53.54%</td></tr>
+        <tr><td>RobustBench clean / noise</td><td class="num">87.35% / 87.23%</td></tr>
+        <tr><td>RobustBench FGSM / CW</td><td class="num">66.37% / 76.72%</td></tr>
+      </tbody>
+    </table>
+    <p>FGSM sweep (standard model): 80.53% → 42.20% → … → 1.54% as ε goes 0 → 8/255.</p>
+    <div class="critique">
+      <strong>Sanity.</strong> Noise barely moves accuracy; one-step FGSM nearly destroys the standard net. CW (0.06%) beats FGSM (1.54%) as an untargeted adversary — expected for iterative optimization.
+      RobustBench keeps 66% under the same FGSM budget because adversarial training flattens the loss in the L∞ ball; residual drop at larger ε (66% → 26% by 32/255) shows robustness is budget-relative.
+    </div>
+  </article>
+
+  <article>
+    <h2>P02 · PGD vs FGSM (decision boundary)</h2>
+    <p>Evaluation on a 256-image subset with 237 clean-correct examples.</p>
+    <table class="metrics">
+      <thead><tr><th>Metric</th><th>Value</th></tr></thead>
+      <tbody>
+        <tr><td>Clean on subset</td><td class="num">92.6% (237/256)</td></tr>
+        <tr><td>FGSM success</td><td class="num">84.8%</td></tr>
+        <tr><td>PGD success (final / any step)</td><td class="num">100% / 100%</td></tr>
+        <tr><td>Both succeed / PGD-only / FGSM-only</td><td class="num">201 / 36 / 0</td></tr>
+        <tr><td>One-step PGD vs FGSM</td><td class="num">max |diff| = 0</td></tr>
+        <tr><td>Median margin (clean → FGSM)</td><td class="num">10.21 → −6.01</td></tr>
+      </tbody>
+    </table>
+    <div class="critique">
+      <strong>Sanity.</strong> PGD success ≥ FGSM is required whenever PGD’s trajectory can revisit the FGSM endpoint and continue climbing: measured FGSM-only = 0 and PGD-only = 36 matches that inclusion.
+      Zero one-step difference validates the PGD projection against FGSM. Margin sign flip under FGSM aligns with high attack success.
+    </div>
+  </article>
+
+  <article>
+    <h2>P03 · Patch attacks (MNIST)</h2>
+    <table class="metrics">
+      <thead>
+        <tr><th>Model</th><th>Clean</th><th>Center</th><th>Upper-left</th><th>Lower-right</th><th>All 3</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Fixed-position defense</td>
+          <td class="num">98.7</td><td class="num">94.7</td><td class="num">55.0</td><td class="num">34.8</td><td class="num">26.0</td>
+        </tr>
+        <tr>
+          <td>Random-position defense</td>
+          <td class="num">99.2</td><td class="num">73.2</td><td class="num">94.5</td><td class="num">86.9</td><td class="num">65.2</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="critique">
+      <strong>Sanity.</strong> Fixed training memorizes the training location (strong at center, weak at corners; combined 26%).
+      Random-position training generalizes because the defense never assumes a single hotspot — combined robustness rises to 65.2% while clean accuracy stays ~99%. Slightly weaker center (73% vs 95%) is the expected invariance trade-off.
+    </div>
+  </article>
+
+  <p class="muted">Source notebooks: <a href="practicals/P01_FGSM_CW.ipynb">P01</a> · <a href="practicals/P02_PGD_Decision_Boundary.ipynb">P02</a> · <a href="practicals/P03_Patch_Attacks.ipynb">P03</a>.</p>
+</div>
+</body>
+</html>

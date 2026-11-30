@@ -1,0 +1,221 @@
+\documentclass[11pt,a4paper]{article}
+\input{../../../_shared/latex/hw-qa-template}
+\hwmeta{SPML 40816 · Security and Privacy in Machine Learning}{Homework 1 · Theory Q/A}{Fall 2026 · due 6 Azar}
+\begin{document}
+\maketitle
+\noindent\textit{Distilled from} \texttt{theory-solutions.html}. Answers reviewed in place; not rewritten from scratch.
+
+\section{Problem 1. Lipschitz constants and weight initialization (25)}
+\begin{question}
+$W\in\R^{m\times n}$, $f_W(x)=Wx$ with Euclidean norms. Rows $w_i^\top$, columns $c_j$.
+$L(W)=\sup_{x\neq y}\norm{Wx-Wy}_2/\norm{x-y}_2$.
+\end{question}
+
+\begin{partq}[1]
+Prove $L(W)=\norm{W}_2=\sigma_{\max}(W)$.
+\end{partq}
+\begin{solution}
+Set $v=x-y$: $L(W)=\sup_{v\neq 0}\norm{Wv}_2/\norm{v}_2=\norm{W}_2$ by definition of the operator norm.
+For $\norm{v}_2=1$, $\norm{Wv}_2^2=v^\top W^\top Wv\le\sigma_{\max}(W)^2$, with equality at a top right singular vector. Hence $L(W)=\norm{W}_2=\sigma_{\max}(W)$.
+\finalans{$L(W)=\norm{W}_2=\sigma_{\max}(W)$.}
+\end{solution}
+
+\begin{partq}[2]
+If $W=\sigma Q$ with $Q$ square orthogonal, show $L(W)=\sigma$. More generally if $W^\top W=\sigma^2 I_n$.
+\end{partq}
+\begin{solution}
+Orthogonal $Q$ preserves Euclidean length, so every singular value is $1$ and $L(Q)=1$.
+For $W=\sigma Q$, $\norm{Wx}_2=\sigma\norm{x}_2$, hence $L(W)=\sigma$.
+If $W^\top W=\sigma^2 I_n$, all singular values equal $\sigma$, so $L(W)=\sigma$.
+\finalans{$L(W)=\sigma$ whenever $W^\top W=\sigma^2 I_n$.}
+\end{solution}
+
+\begin{partq}[3]
+Prove $\max_j\norm{c_j}_2\le\norm{W}_2\le\norm{W}_F$, then $\max_i\norm{w_i}_2\le\norm{W}_2$, and the full entry/Frobenius chain.
+\end{partq}
+\begin{solution}
+$We_j=c_j$ and $\norm{e_j}_2=1$ give $\max_j\norm{c_j}_2\le\norm{W}_2$.
+Singular values: $\norm{W}_F^2=\sum_k\sigma_k^2\ge\sigma_{\max}^2$, so $\norm{W}_2\le\norm{W}_F$.
+$\norm{W}_2=\norm{W^\top}_2$ yields the row bound. Entries satisfy $|W_{ij}|\le\norm{w_i}_2$ and $|W_{ij}|\le\norm{c_j}_2$.
+Finally $\norm{W}_F\le\sqrt{mn}\,\max|W_{ij}|$.
+\finalans{$\max|W_{ij}|\le\max\{\max_i\norm{w_i}_2,\max_j\norm{c_j}_2\}\le\norm{W}_2\le\norm{W}_F\le\sqrt{mn}\max|W_{ij}|$.}
+\end{solution}
+
+\begin{partq}[4]
+For $W_{ij}\stackrel{\mathrm{iid}}{\sim}\mathcal{N}(0,\sigma^2)$, high-probability bound on $\norm{W}_2$ via part~(c); lower scale of $\max_j\norm{c_j}_2$; $\sqrt{n}$ gap when $m\asymp n$.
+\end{partq}
+\begin{solution}
+Write $W=\sigma G$ with standard Gaussians. Part~(c) gives $\norm{W}_2\le\norm{W}_F=\sigma\norm{G}_F$.
+$\norm{G}_F^2\sim\chi^2_{mn}$; concentration yields
+$\Pr(\norm{G}_F>\sqrt{mn}(1+\eps))\le e^{-c\,mn\eps^2}$.
+Choosing $\eps\asymp\sqrt{\log(1/\delta)/(mn)}$ gives, w.p.\ $\ge 1-\delta$,
+$\norm{W}_2\le\sigma\sqrt{mn}(1+\eps)$.
+Column extremes: $\max_j\norm{c_j}_2\gtrsim\sigma(\sqrt{m}+\sqrt{\log n})$ w.p.\ $1-\delta$ (for $\delta$ not tiny).
+When $m\asymp n$, true scale $\norm{W}_2\sim\sigma(\sqrt{m}+\sqrt{n})\asymp\sigma\sqrt{n}$ while the crude bound is $\asymp\sigma n$, a multiplicative gap $\asymp\sqrt{n}$. Prefer spectral / orthogonal init over Frobenius heuristics.
+\finalans{Upper: $\sigma\sqrt{mn}(1+\eps)$; column lower $\gtrsim\sigma(\sqrt{m}+\sqrt{\log n})$; gap $\asymp\sqrt{n}$.}
+\end{solution}
+
+\section{Problem 2. High-dimensional geometry (20)}
+\begin{question}
+$\ell_p$ norms and unit balls $B_p^d=\{x:\norm{x}_p\le 1\}$.
+\end{question}
+
+\begin{partq}[1]
+Prove $B_p^d\subseteq B_q^d$ for $p<q$.
+\end{partq}
+\begin{solution}
+If $\norm{x}_p\le 1$ then every $|x_i|\le 1$. For $q>p$, $|x_i|^q\le|x_i|^p$, so $\sum|x_i|^q\le\sum|x_i|^p\le 1$, hence $\norm{x}_q\le 1$.
+\finalans{$p<q\Rightarrow B_p^d\subseteq B_q^d$.}
+\end{solution}
+
+\begin{partq}[2]
+Sharp bounds on $\norm{x}_2$ under $\norm{x}_1=1$ and $\norm{x}_\infty=1$; regularizer interpretation.
+\end{partq}
+\begin{solution}
+On $\norm{x}_1=1$: Cauchy--Schwarz gives $\norm{x}_2\ge d^{-1/2}$; $\norm{x}_2\le\norm{x}_1=1$ (since $p\le q\Rightarrow\norm{\cdot}_q\le\norm{\cdot}_p$).
+Max at sparse $\pm e_i$; min at equal-magnitude vectors.
+On $\norm{x}_\infty=1$: $\norm{x}_2\in[1,\sqrt{d}]$, max when all $|x_i|=1$.
+$\ell_1$ regularization favors sparsity; $\ell_\infty$ equalizes magnitudes.
+\finalans{$\norm{x}_1=1\Rightarrow\norm{x}_2\in[d^{-1/2},1]$; $\norm{x}_\infty=1\Rightarrow\norm{x}_2\in[1,\sqrt{d}]$.}
+\end{solution}
+
+\begin{partq}[3]
+Most volume of $B_2^d$ lies in a shell of thickness $1/d$.
+\end{partq}
+\begin{solution}
+$\mathrm{Vol}(rB_2^d)=r^d\mathrm{Vol}(B_2^d)$. Inner fraction $(1-1/d)^d\to e^{-1}$, so shell fraction $\to 1-1/e$.
+\finalans{Shell fraction $\to 1-1/e$.}
+\end{solution}
+
+\begin{partq}[4]
+Thickness $\eps$ so the outer shell holds $99\%$ of the volume.
+\end{partq}
+\begin{solution}
+Need $(1-\eps)^d\le 0.01$, i.e.\ $\eps\ge 1-0.01^{1/d}\approx(\ln 100)/d$.
+\finalans{$\eps\ge 1-0.01^{1/d}\approx(\ln 100)/d$.}
+\end{solution}
+
+\begin{partq}[5]
+For $x$ uniform on $B_2^d$, show $\E[\norm{x}_2]=d/(d+1)$.
+\end{partq}
+\begin{solution}
+Radius density $f_R(r)=d r^{d-1}$ on $[0,1]$. Then $\E[R]=d\int_0^1 r^d\,dr=d/(d+1)$.
+\finalans{$\E[\norm{x}_2]=d/(d+1)$.}
+\end{solution}
+
+\section{Problem 3. Adversarial attacks on linear models (20)}
+\begin{question}
+Score $s(z)=w^\top z+b$, signed margin $m=y(w^\top x+b)>0$, logistic loss
+$L(z,y)=\log(1+\exp[-y(w^\top z+b)])$, constraint $\norm{\delta}_p\le\eps$.
+\end{question}
+
+\begin{partq}[1]
+Exact max loss for $p\in\{2,\infty\}$; FGSM exact for $L_\infty$; distance $r_p$; label flip vs $\eps\lessgtr r_p$.
+\end{partq}
+\begin{solution}
+Maximizing loss $\Leftrightarrow$ minimizing margin $m+yw^\top\delta$. Dual norms:
+$\min_{\norm{\delta}_p\le\eps} yw^\top\delta=-\eps\norm{w}_q$, with
+$\delta^{(2)}=-\eps y\,w/\norm{w}_2$, $\delta^{(\infty)}=-\eps y\,\mathrm{sign}(w)$.
+Thus $\max L=\log(1+\exp[-m+\eps\norm{w}_q])$.
+$\nabla_x L=-y\pi w$ yields $\mathrm{sign}(\nabla_x L)=-y\,\mathrm{sign}(w)$, so FGSM $=\delta^{(\infty)}$.
+Distance $r_p=m/\norm{w}_q$: $\eps<r_p$ safe, $\eps=r_p$ reaches boundary, $\eps>r_p$ can flip.
+\finalans{$\max L=\log(1+e^{-m+\eps\norm{w}_q})$; FGSM $L_\infty$-optimal; $r_p=m/\norm{w}_q$.}
+\end{solution}
+
+\begin{partq}[2]
+Rescale $(cw,cb)$: predictions and $r_p$ invariant; $\norm{\nabla_x L_c}\to 0$ as $c\to 0^+$ and $c\to\infty$.
+\end{partq}
+\begin{solution}
+$\mathrm{sign}(cw^\top x+cb)$ unchanged; $r_p=cm/(c\norm{w}_q)$ invariant.
+Gradient factor $c\pi(c)\to 0$ at both extremes. Gradient magnitude is not geometric robustness.
+\finalans{Predictions/$r_p$ fixed; $\norm{\nabla L}\to 0$ at both ends.}
+\end{solution}
+
+\begin{partq}[3]
+$F_\lambda(w)=\log(1+e^{-w})+\lambda w^2$: unique positive minimizer decreases in $\lambda$; effect on boundary distance.
+\end{partq}
+\begin{solution}
+$F_\lambda'(w)=-1/(1+e^w)+2\lambda w=0$ forces $w>0$. Strict convexity $\Rightarrow$ unique minimizer $w_\lambda>0$, decreasing in $\lambda$.
+For $(x,y)=(1,1)$, $r_2=m/|w|=1$ independent of $w$. Weight decay shrinks parameters without increasing geometric distance.
+\finalans{Unique $w_\lambda>0\downarrow$ in $\lambda$; geometric distances stay $1$.}
+\end{solution}
+
+\section{Problem 4. Theoretical analysis of FGSM and PGD (20)}
+\begin{question}
+Untargeted loss $L(z)=\ell(f_\theta(z),y)$, $C=B_\infty(x,\eps)\cap[0,1]^d$.
+\end{question}
+
+\begin{partq}[1]
+With $\norm{\nabla^2 L}_{2\to 2}\le M$, prove FGSM increase / optimality-gap bounds; sufficient condition for a strict increase.
+\end{partq}
+\begin{solution}
+Taylor: $L(x+\delta)=L(x)+\langle g,\delta\rangle+\tfrac12\delta^\top\nabla^2 L(\xi)\delta$, remainder $\le\tfrac{M}{2}\norm{\delta}_2^2\le\tfrac{M}{2}d\eps^2$.
+FGSM $\delta_F=\eps\,\mathrm{sign}(g)$ gives $\langle g,\delta_F\rangle=\eps\norm{g}_1$, hence
+$L(x+\delta_F)-L(x)\ge\eps\norm{g}_1-\tfrac{M}{2}d\eps^2$.
+Any $\delta$ satisfies $\langle g,\delta\rangle\le\eps\norm{g}_1$, so
+$0\le L(x+\delta^\star)-L(x+\delta_F)\le Md\eps^2$.
+Sufficient (not necessary) for a strict increase: $\norm{g}_1>\tfrac{M}{2}d\eps$.
+\finalans{Lower $\eps\norm{g}_1-\tfrac{M}{2}d\eps^2$; gap $\le Md\eps^2$; suff.\ $\norm{g}_1>\tfrac{M}{2}d\eps$.}
+\end{solution}
+
+\begin{partq}[2]
+Scalar $L(z)=1+10z-8z^2$ on $[0,1]$, $x=\tfrac12$, $\alpha=\eps=\tfrac12$: first three iterates; true max; conclusions.
+\end{partq}
+\begin{solution}
+$L''=-16$ (concave). $x^{(0)}=1/2$, $L'=2>0\Rightarrow x^{(1)}=1$, $L(1)=3<L(1/2)=4$ (FGSM decreases loss).
+$L'(1)=-6\Rightarrow x^{(2)}=1/2$, then $x^{(3)}=1$ (oscillation).
+Global max at $z=5/8$, $L=33/8=4.125$, never visited.
+FGSM need not increase loss; more PGD steps need not improve the final iterate.
+\finalans{Iterates $\tfrac12,1,\tfrac12$ with losses $4,3,4$; global max $4.125$ at $5/8$.}
+\end{solution}
+
+\begin{partq}[3]
+Best-iterate reporting; why nondecreasing reported loss $\neq$ global max; attack failure $\neq$ robustness.
+\end{partq}
+\begin{solution}
+$L_{\mathrm{best}}^{(k)}=\max_{j\le k}L(x^{(j)})$ is nondecreasing as $k$ grows.
+Part~(b) best value $4<4.125$: monotone reporting $\neq$ global optimality.
+Attack failure only means \emph{this} adversary failed; not a certificate over all of $C$.
+\finalans{Best-iterate monotone but incomplete; attack failure $\neq$ robustness proof.}
+\end{solution}
+
+\section{Problem 5. Second-order optimization (15)}
+\begin{question}
+Quadratic model $f(x)\approx f(x_0)+(x-x_0)^\top g+\tfrac12(x-x_0)^\top H(x-x_0)$.
+\end{question}
+
+\begin{partq}[1]
+Approximate $f(x_0-\eps g)$ through the quadratic term.
+\end{partq}
+\begin{solution}
+Substitute $x-x_0=-\eps g$:
+$f(x_0-\eps g)\approx f(x_0)-\eps\norm{g}_2^2+\tfrac12\eps^2\,g^\top Hg$.
+\finalans{$f(x_0)-\eps\norm{g}_2^2+\tfrac12\eps^2\,g^\top Hg$.}
+\end{solution}
+
+\begin{partq}[2]
+Behavior when $g^\top Hg\le 0$; why $\eps$-tuning via this model fails.
+\end{partq}
+\begin{solution}
+If $g^\top Hg<0$ the model $\to-\infty$ as $\eps\to\infty$; if $=0$ it decreases linearly. No finite minimizer---use damping / trust regions.
+\finalans{No finite $\eps^\star$ when $g^\top Hg\le 0$.}
+\end{solution}
+
+\begin{partq}[3]
+If $g^\top Hg>0$, find $\eps^\star$.
+\end{partq}
+\begin{solution}
+$\phi(\eps)=f(x_0)-\eps\norm{g}_2^2+\tfrac12\eps^2 g^\top Hg$; $\phi'=0$ gives $\eps^\star=\norm{g}_2^2/(g^\top Hg)$.
+\finalans{$\eps^\star=\norm{g}_2^2/(g^\top Hg)$.}
+\end{solution}
+
+\begin{partq}[4]
+When is $\eps^\star$ large / small? (eigenview)
+\end{partq}
+\begin{solution}
+$g^\top Hg=\sum_i\lambda_i\alpha_i^2$ in the eigenbasis of $H$.
+$\eps^\star$ large when $g$ lies in small-eigenvalue directions; small when aligned with large positive eigenvalues.
+\finalans{Large in flat directions; small in steep positive-curvature directions.}
+\end{solution}
+
+\end{document}

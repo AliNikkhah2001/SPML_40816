@@ -3,3 +3,7 @@ __MACOSX/
 __pycache__/
 *.pyc
 last semester slides/
+.ipynb_checkpoints/
+hw1/practicals/data/
+hw1/practicals/model.pth
+hw1/practicals/models/

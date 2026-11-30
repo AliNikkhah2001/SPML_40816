@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HW1 practical results — SPML 40816</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="masthead">
+    <a class="brand" href="https://alinikkhah2001.github.io/AI_MSc/">AI MSc</a>
+  </div>
+  <nav class="site" aria-label="Site">
+    <a href="../../">Course</a>
+    <a href="../">Homework 1</a>
+    <a href="./results.html" aria-current="page">Practical results</a>
+  </nav>
+  <p class="crumb">Homework 1 · practicals · P01–P03</p>
+  <h1>Practical simulation results</h1>
+  <p class="lede">Measured numbers taken from executed notebook cell outputs for P01 (FGSM/CW), P02 (PGD), and P03 (patch attacks).</p>
+
+  <div class="grid">
+    <article class="wide">
+      <h2>P01 · FGSM and Carlini–Wagner</h2>
+      <p>Notebook: <a href="P01_FGSM_CW.ipynb">P01_FGSM_CW.ipynb</a></p>
+      <ul>
+        <li>Own PreActResNet-18 training reached ~96.6% train accuracy by epoch 10.</li>
+        <li>Standard (non-robust) model under FGSM: clean <b>80.53%</b> → ε=8/255 <b>1.54%</b>.</li>
+        <li>Targeted FGSM success rate: <b>53.54%</b>.</li>
+        <li>RobustBench model at ε=8/255: Clean <b>87.35%</b> | Noise <b>87.23%</b> | FGSM <b>66.37%</b> | CW <b>76.72%</b>.</li>
+        <li>RobustBench FGSM sweep: 87.35% (0/255) → 66.37% (8/255) → 26.44% (32/255).</li>
+      </ul>
+    </article>
+
+    <article class="wide">
+      <h2>P02 · PGD and the decision boundary</h2>
+      <p>Notebook: <a href="P02_PGD_Decision_Boundary.ipynb">P02_PGD_Decision_Boundary.ipynb</a></p>
+      <ul>
+        <li>Clean accuracy on evaluated batch: <b>92.6%</b> (237/256).</li>
+        <li>FGSM success among initially correct: <b>84.8%</b>; PGD final-step success: <b>100%</b>.</li>
+        <li>Only PGD succeeds: <b>36 / 237</b>; only FGSM: 0 / 237.</li>
+        <li>One-step PGD matches FGSM (max abs diff 0).</li>
+        <li>Example image 8214: FGSM ray may miss a crossing inside ε=8/255 while PGD crosses (~3.04/255 on that case).</li>
+      </ul>
+    </article>
+
+    <article class="wide">
+      <h2>P03 · Patch attacks</h2>
+      <p>Notebook: <a href="P03_Patch_Attacks.ipynb">P03_Patch_Attacks.ipynb</a></p>
+      <p>Test accuracy (%) under patches after fine-tuning:</p>
+      <table class="data">
+        <thead>
+          <tr><th>Model</th><th>Clean</th><th>Center</th><th>Upper-left</th><th>Lower-right</th><th>All 3</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>clean</td><td>99.7</td><td>6.7</td><td>37.7</td><td>20.2</td><td>1.7</td></tr>
+          <tr><td>fixed position</td><td>98.7</td><td>94.7</td><td>55.0</td><td>34.8</td><td>26.0</td></tr>
+          <tr><td>random position</td><td>99.2</td><td>73.2</td><td>94.5</td><td>86.9</td><td><b>65.2</b></td></tr>
+        </tbody>
+      </table>
+      <p>Fixed-position defense memorizes the training location (strong at center, weak elsewhere). Random-position training generalizes across corners and retains the best joint accuracy.</p>
+    </article>
+  </div>
+</div>
+</body>
+</html>
