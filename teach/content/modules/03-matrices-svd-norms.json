@@ -1,68 +1,190 @@
 {
   "id": "03-matrices-svd-norms",
-  "title": "Matrices, SVD, spectral & Frobenius",
+  "title": "Matrices, SVD, spectral norms",
   "slides": [
     {
-      "title": "Matrices as linear maps",
-      "lead": "$W\\in\\mathbb{R}^{m\\times n}$ sends $x\\in\\mathbb{R}^n$ to $Wx\\in\\mathbb{R}^m$. Columns tell you where basis vectors go.",
-      "html": "\n<div class=\"box prereq\"><strong>Prerequisites.</strong> Matrix–vector multiply; transpose $W^\\top$; idea of eigenvalues for symmetric matrices.</div>\n<p>Write columns $c_1,\\dots,c_n$. Then $We_j=c_j$. Rows $w_i^\\top$ are linear functionals of $x$.</p>\n<p>Stability of a linear layer = “how much can $\\|Wx\\|$ grow relative to $\\|x\\|$?”</p>\n",
-      "videos": [
+      "title": "What are we trying to understand?",
+      "lead": "A matrix is a linear map; its spectral norm is the worst stretch — equal to the top singular value.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">What is this asking?</p>\n<p>Module 01 defined L(W)=sup<sub>x≠y</sub> ‖Wx−Wy‖₂/‖x−y‖₂. For linear maps that collapses to sup<sub>‖v‖₂=1</sub> ‖Wv‖₂. What single number is that — and how do we compute it? Answer: the <dfn>operator (spectral) norm</dfn> ‖W‖₂, equal to the largest <dfn>singular value</dfn> σ_max(W) from the <dfn>SVD</dfn>.</p></aside>\n<aside class=\"box def\"><p class=\"box-title\">Glossary (first pass)</p>\n<ul>\n<li><strong>Matrix as map</strong>: W∈ℝ^{m×n} sends v∈ℝⁿ to Wv∈ℝᵐ.</li>\n<li><strong>SVD</strong>: W=UΣVᵀ with U,V orthogonal and Σ diagonal nonnegative (singular values).</li>\n<li><strong>Spectral / operator norm</strong> ‖W‖₂ = σ_max(W) = max<sub>‖v‖₂=1</sub> ‖Wv‖₂.</li>\n<li><strong>Frobenius norm</strong> ‖W‖_F = (∑_{ij} W_{ij}²)^{1/2} = (∑_i σ_i²)^{1/2}.</li>\n</ul></aside>\n<aside class=\"box prereq\"><p class=\"box-title\">Two-hop roadmap</p>\n<p>Hop&nbsp;1: matrix-vector product as a map, singular values / SVD, operator norm = σ_max. Hop&nbsp;2: orthogonal rotations preserve ‖·‖₂, Frobenius as entrywise ℓ₂, and why Lipschitz of a linear map equals the operator norm. Teach hop-2 before claiming “by SVD.”</p></aside>\n<p>Course bridge: HW1 Problem 1’s three-way equality L(W)=‖W‖₂=σ_max(W). Lec2 spectral pages; Strang’s SVD lecture for geometric intuition.</p>\n\n<aside class=\"box example\"><p class=\"box-title\">Matrices as maps, not spreadsheets</p>\n<p>W∈ℝ^{m×n} sends x∈ℝⁿ to Wx∈ℝᵐ. The operator norm ‖W‖₂=sup_{‖x‖₂≤1}‖Wx‖₂ is exactly the Lipschitz constant of that map\nin Euclidean metrics. SVD is the computational/spectral door to that number.</p>\n<p>Warm-up: W=diag(3,1) stretches e₁ by 3 and e₂ by 1, so ‖W‖₂=3. What if I only look at entrywise sizes? I might quote\nFrobenius √(9+1)=√10≈3.16, a valid upper bound, not always tight.</p>\n</aside>\n",
+      "sources": [
         {
-          "label": "3Blue1Brown — Linear transformations and matrices",
-          "url": "https://www.youtube.com/watch?v=kYB8IZa5AuE"
+          "label": "Course Lec2",
+          "path": "resources/slides/current/Lec2.pdf"
         },
         {
-          "label": "3Blue1Brown — Dot products and duality",
-          "url": "https://www.youtube.com/watch?v=LyGKycYT2v0"
+          "label": "Strang SVD video",
+          "url": "https://www.youtube.com/watch?v=rYz83XPxiZo"
+        },
+        {
+          "label": "Matrix Cookbook (local)",
+          "path": "resources/books/matrix-cookbook.pdf"
+        }
+      ]
+    },
+    {
+      "title": "Hop 2 · Orthogonal maps preserve Euclidean length",
+      "lead": "SVD factors use rotations/reflections — they do not change ‖·‖₂.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Orientation</p>\n<p>A square matrix Q is <dfn>orthogonal</dfn> if QᵀQ=I. Then ‖Qv‖₂²=vᵀQᵀQv=vᵀv=‖v‖₂², so ‖Qv‖₂=‖v‖₂ for every v. Orthogonal maps are pure rotations/reflections of the coordinate frame.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up 2D</p>\n<p>Q=[[0,-1],[1,0]] rotates by 90°. v=(3,4) has length 5; Qv=(-4,3) also has length 5. No stretching — only turning.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why this is hop 2 for SVD</p>\n<p><em>In W=UΣVᵀ, the U and V factors are orthogonal. All stretching is concentrated in the diagonal Σ. That is why the operator norm depends only on the largest diagonal entry of Σ.</em></p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if Q is merely invertible?</p>\n<p>Invertible is weaker: shears change lengths. Orthogonality is the length-preserving constraint. Do not confuse “full rank” with “norm-preserving.”</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>When we peel U and V off in SVD arguments, Euclidean lengths of the vectors we care about stay put.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Orthogonal length lock</p>\n<p>If QᵀQ=I, then ‖Qx‖₂²=xᵀQᵀQx=‖x‖₂². Rotations/reflections do not change Euclidean length.\nIn SVD, U and V being orthogonal means all stretching lives in Σ.</p>\n<p>Warm-up: Q reflection diag(1,−1), x=(3,4), ‖Qx‖=5=‖x‖. What if Q is merely invertible, not orthogonal? Lengths can change —\nthat is the general operator-norm story.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 2 · Frobenius norm as entrywise ℓ₂",
+      "lead": "Another matrix size: root-sum-square of entries — equals root-sum-square of singular values.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Definition</p>\n<p>‖W‖_F = (∑_{i,j} W_{ij}²)^{1/2}. Flatten W into a long vector and take the ordinary Euclidean norm. It is rotationally invariant in a strong sense: ‖W‖_F² = ∑_k σ_k² when σ_k are the singular values.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>W=diag(2,0.5): ‖W‖_F=√(4+0.25)=√4.25≈2.06, while ‖W‖₂=σ_max=2. Frobenius sees all singular values; spectral sees only the largest.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why mention Frobenius in an adversarial course?</p>\n<p><em>It is a common regularizer and a convenient upper bound: ‖W‖₂ ≤ ‖W‖_F. Useful sanity checks — but attack Lipschitz for ℓ₂→ℓ₂ cares about ‖W‖₂, not Frobenius.</em></p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Corner</p>\n<p>For rank-1 matrices with a single singular value σ, ‖W‖₂=‖W‖_F=σ. They coincide; otherwise Frobenius is strictly larger when multiple σ_k&gt;0.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Frobenius = entry energy; spectral = worst-direction stretch. Do not swap them in Problem 1.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Frobenius as flattened ℓ₂</p>\n<p>‖W‖_F²=∑_{ij} W_{ij}². For W=diag(2,0.5), ‖W‖_F=√4.25≈2.06 while ‖W‖₂=2.\nAlways ‖W‖₂≤‖W‖_F≤√rank·‖W‖₂ style bounds — F is easier to compute, looser for Lip.</p>\n<p>What if someone uses ‖W‖_F as the Lip constant in a certificate? Sound but possibly pessimistic.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 2 · Lipschitz of a linear map = operator norm",
+      "lead": "Derive L(W)=sup_{‖v‖₂=1} ‖Wv‖₂ without naming a theorem.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">From pairs to one vector</p>\n<p>L(W)=sup_{x≠y} ‖W(x−y)‖₂/‖x−y‖₂. Set v=x−y≠0, or equivalently restrict to ‖v‖₂=1 by homogeneity: ‖W(αu)‖₂/‖αu‖₂=‖Wu‖₂/‖u‖₂. So</p>\n$$L(W)=\\sup_{\\|v\\|_2=1}\\|Wv\\|_2.$$\n<p>That supremum is the definition of the operator norm ‖W‖₂ induced by the vector ℓ₂ norms.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up 1×1</p>\n<p>W=(3). Then ‖Wv‖₂=|3v|, and on ‖v‖₂=1 we get 3. Matches Module 01’s L=3.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why linearity was essential</p>\n<p><em>Wx−Wy=W(x−y) lets two points collapse to one direction. Nonlinear maps do not get this free reduction — Lipschitz stays a two-point supremum.</em></p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if we used ℓ∞ on inputs?</p>\n<p>Then the induced operator norm changes (max row ℓ₁ for maps ℝⁿ→ℝ with absolute value on output, etc.). Problem 1’s Euclidean story is specific to ‖·‖₂.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>For linear f_W, Lipschitz constant (ℓ₂→ℓ₂) ≡ operator norm. SVD will evaluate it.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Lip = operator norm, with linearity</p>\n<p>‖Wx−Wy‖₂=‖W(x−y)‖₂, so pair-suprema reduce to one-vector suprema over v=x−y≠0, then homogenize to ‖v‖₂=1.\nThat is why L(W)=‖W‖₂. Warm-up with W=[2,0;0,0]: only the first coordinate matters, L=2.</p>\n<p>What if the map were affine Wx+b? The b cancels in differences; Lip still equals ‖W‖₂.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 1 · Matrix-vector product as a linear map",
+      "lead": "Columns are images of basis vectors; W stitches them together.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Orientation</p>\n<p>If W has columns w₁,…,wₙ, then Wv = ∑_j v_j w_j. The map is linear: W(αu+βv)=αWu+βWv. Geometry: each input direction gets sent to some output vector; some directions stretch more than others.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>W=[[2,0],[0,0.5]], v=(1,0) → Wv=(2,0) stretch 2; v=(0,1) → (0,0.5) stretch 0.5; v=(1/√2,1/√2) → stretch √((2/√2)²+(0.5/√2)²)=√(2+0.125)=√2.125≈1.46. The worst unit stretch will be 2 along e₁.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why columns matter</p>\n<p><em>Attack Jacobians are matrices. Reading “this layer’s Lipschitz ≤ ‖W‖₂” means “worst input direction through this linear map.”</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Always ask which input direction is stretched most — that is the operator-norm question.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Matrix-vector product sit-down</p>\n<p>Compute W=[[1,2],[0,1]], x=(1,1), Wx=(3,1). Another vector y=(1,0), Wy=(1,0). Difference v=x−y=(0,1), Wv=(2,1),\nratio ‖Wv‖/‖v‖=√5≈2.236. Later SVD will confirm σ_max.</p>\n<p><em>Why hand multiply:</em> index bugs in code show up here. What if x is a row by accident? Shape errors invent fake math.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 1 · SVD: W=UΣVᵀ and singular values",
+      "lead": "Factor into rotate → axis-aligned stretch → rotate.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">SVD (real case, compact statement)</p>\n<p>Any W∈ℝ^{m×n} admits W=UΣVᵀ where U∈ℝ^{m×m}, V∈ℝ^{n×n} are orthogonal and Σ is rectangular diagonal with entries σ₁≥σ₂≥…≥0, the <dfn>singular values</dfn>. Geometrically: apply Vᵀ (rotate input), stretch axes by σ_i, apply U (rotate output).</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up diag</p>\n<p>If W is already diagonal with nonnegative entries, those entries are the singular values and U=V=I works. For W=diag(2,0.5), σ_max=2, σ_min=0.5.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why SVD is the right tool</p>\n<p><em>Because U,V preserve ℓ₂ length, ‖Wv‖₂=‖Σ(Vᵀv)‖₂, and as u=Vᵀv runs over the unit sphere, ‖Σu‖₂ = (∑ σ_i² u_i²)^{1/2} ≤ σ_max. Equality at the first standard basis vector. So max stretch = σ_max.</em></p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Corner</p>\n<p>Singular values are not eigenvalues when W is nonsquare or nonsymmetric. For symmetric PSD matrices they relate, but HW1’s W is general m×n — use SVD language.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">SVD story with numbers</p>\n<p>W=UΣVᵀ, Σ=diag(σ₁≥σ₂≥…). σ_i are lengths of the semi-axes of the ellipsoid W(sphere).\nFor diag(2,0.5), U=V=I, σ=(2,0.5). For a shear, U,V rotate; still read σ_max off Σ.</p>\n<p>What if a σ is repeated? Whole subspaces share the same stretch; maximizers of ‖Wx‖ are non-unique on that subspace.</p>\n</aside>\n",
+      "videos": [
+        {
+          "label": "Gilbert Strang — SVD",
+          "url": "https://www.youtube.com/embed/rYz83XPxiZo"
         }
       ],
       "sources": [
         {
-          "label": "Matrix Cookbook (local)",
-          "path": "resources/books/matrix-cookbook.pdf",
-          "note": "derivatives & identities cheat sheet"
+          "label": "Vershynin HDP — operator norms",
+          "url": "https://www.math.uci.edu/~rvershyn/papers/HDP-book/HDP-book.pdf"
         }
       ]
     },
     {
-      "title": "SVD and singular values",
-      "html": "\n<p>Every real matrix admits an SVD $$W=U\\Sigma V^\\top$$ with orthogonal $U,V$ and nonnegative diagonal singular values $\\sigma_1\\ge\\sigma_2\\ge\\cdots$.</p>\n<p>Intuition: rotate input ($V^\\top$), stretch axes by $\\sigma_i$ ($\\Sigma$), rotate output ($U$).</p>\n<div class=\"box idea\">\n<p>The <strong>largest stretch</strong> is $\\sigma_{\\max}(W)=\\sigma_1$. That is the spectral norm.</p>\n</div>\n",
-      "videos": [
+      "title": "Derivation: ‖W‖₂ = σ_max(W) = L(W)",
+      "lead": "Glue hop-2 length preservation to hop-1 SVD.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Putting hops together</p>\n<p>We already have L(W)=sup<sub>‖v‖₂=1</sub> ‖Wv‖₂ ≕ ‖W‖₂. Write W=UΣVᵀ. For ‖v‖₂=1, set u=Vᵀv (also unit). Then ‖Wv‖₂=‖UΣu‖₂=‖Σu‖₂=(∑_i σ_i² u_i²)^{1/2} ≤ σ₁ (∑ u_i²)^{1/2}=σ₁, using σ_i≤σ₁. Taking v=V e₁ gives equality. Hence ‖W‖₂=σ_max(W)=L(W).</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Sanity</p>\n<p>W=diag(2,0.5): σ_max=2=L(W). Frobenius ≈2.06 &gt; 2 — consistent with ‖W‖₂≤‖W‖_F.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why this is HW1 Problem 1</p>\n<p><em>Three names, one number: Lipschitz constant of the linear map, operator norm, top singular value. The proof is the display above — no black-box citation needed.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Boxed takeaway</p>\n<p>L(W)=‖W‖₂=σ_max(W) for Euclidean norms.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Derivation checklist</p>\n<p>(1) L(W)=sup_{x≠y}‖W(x−y)‖/‖x−y‖=sup_{‖v‖=1}‖Wv‖. (2) Write v=Vα with ‖α‖₂=1 using orthogonal V.\n(3) ‖Wv‖₂=‖Σα‖₂≤σ_max. (4) Equality at the top right singular vector. Hence L=σ_max=‖W‖₂.</p>\n<p>Warm-up equality case: v=e₁ for diag(2,0.5). What if W=0? σ_max=0=L, boring but consistent.</p>\n</aside>\n",
+      "sources": [
         {
-          "label": "3Blue1Brown — Singular Value Decomposition",
-          "url": "https://www.youtube.com/watch?v=vX3v2ubp5OE"
+          "label": "HW1 theory solutions",
+          "path": "../hw1/theory-solutions.html"
         },
         {
-          "label": "MIT OCW — Singular Value Decomposition (Strang)",
-          "url": "https://www.youtube.com/watch?v=mBcLRGuAFUk"
+          "label": "Course Lec2",
+          "path": "resources/slides/current/Lec2.pdf"
         }
       ]
     },
     {
-      "title": "Spectral norm ‖W‖₂",
-      "html": "\n$$\\|W\\|_2=\\sup_{x\\neq 0}\\frac{\\|Wx\\|_2}{\\|x\\|_2}=\\sigma_{\\max}(W)=\\sqrt{\\lambda_{\\max}(W^\\top W)}.$$\n<p>This equals the Lipschitz constant of $x\\mapsto Wx$ under Euclidean norms.</p>\n<p><strong>Example.</strong> $W=\\mathrm{diag}(2,0.5)$: $\\|W\\|_2=2$.</p>\n",
+      "title": "Diagram: unit circle → ellipse under a 2×2 map",
+      "lead": "SVD stretches the circle into an ellipse; longest radius is σ_max.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">How to read the figure</p>\n<p>Left: unit circle of inputs. Right: image under a diagonal stretch diag(2,0.5) — an axis-aligned ellipse with semi-axes 2 and 0.5. For a general W, rotate first (Vᵀ), stretch, rotate again (U); the longest radius of the ellipse is still σ_max.</p></aside>\n<figure class=\"media\" aria-label=\"circle to ellipse\">\n<svg viewBox=\"0 0 480 240\" width=\"100%\" style=\"max-width:560px;background:#fffdf9;border:1px solid #ddd4c6;border-radius:8px\">\n  <circle cx=\"110\" cy=\"120\" r=\"70\" fill=\"none\" stroke=\"#2f5d3a\" stroke-width=\"2\"/>\n  <line x1=\"40\" y1=\"120\" x2=\"180\" y2=\"120\" stroke=\"#ccc\"/><line x1=\"110\" y1=\"50\" x2=\"110\" y2=\"190\" stroke=\"#ccc\"/>\n  <text x=\"70\" y=\"30\" font-size=\"12\" fill=\"#5a5348\">‖v‖₂=1</text>\n  <path d=\"M200 120 H260\" stroke=\"#5a5348\" stroke-width=\"2\"/>\n  <polygon points=\"260,120 248,114 248,126\" fill=\"#5a5348\"/>\n  <text x=\"210\" y=\"108\" font-size=\"12\" fill=\"#5a5348\">W</text>\n  <ellipse cx=\"360\" cy=\"120\" rx=\"100\" ry=\"35\" fill=\"none\" stroke=\"#8b3a2b\" stroke-width=\"2\"/>\n  <line x1=\"260\" y1=\"120\" x2=\"460\" y2=\"120\" stroke=\"#ccc\"/><line x1=\"360\" y1=\"50\" x2=\"360\" y2=\"190\" stroke=\"#ccc\"/>\n  <text x=\"320\" y=\"30\" font-size=\"12\" fill=\"#8b3a2b\">ellipse; longest radius σ_max</text>\n</svg>\n<figcaption class=\"plot-cap\">Inline SVG: unit circle mapped to an ellipse; spectral norm = longest radius.</figcaption>\n</figure>\n<aside class=\"box whatif\"><p class=\"box-title\">What if σ_min=0?</p>\n<p>The ellipse collapses on an axis — W is singular / not injective. Operator norm can still be positive (σ_max&gt;0) while some directions die.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Ellipse picture</p>\n<p>Unit circle maps to an ellipse; longest radius is σ_max. I sketch before trusting numpy.linalg.svd.\nIf my sketch’s long axis disagrees with σ_max printout, I have swapped U/V or transposed W.</p>\n<p>What if m≠n? Ellipse lives in the output space; thin SVDs still expose σ_max.</p>\n</aside>\n"
+    },
+    {
+      "title": "History / applications",
+      "lead": "SVD as a workhorse; spectral norms in deep nets and attacks.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">History sketch</p>\n<p>Singular value decomposition is a 19th–20th century linear algebra cornerstone (Beltrami/Jordan/Eckart–Young lore in textbooks). Gilbert Strang’s teaching popularized the “rotate–stretch–rotate” picture for engineers. In deep learning, layerwise spectral norms bound Lipschitz constants and appear in regularization / stability analyses; adversarial theory uses them as worst-case stretch of linearizations.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Applications</p>\n<ul>\n<li>HW1 Problem 1 equality chain.</li>\n<li>Crude network Lipschitz ≤ product of layer ‖Wℓ‖₂ (ignoring activations’ own Lip).</li>\n<li>PCA / low-rank approximation via truncated SVD (bonus culture).</li>\n</ul></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why Strang’s video is linked</p>\n<p><em>Geometry first beats symbol soup. Watch the ellipse once; the algebra sticks.</em></p></aside>\n\n<aside class=\"box think\"><p class=\"box-title\">History / applications</p>\n<p>SVD is 19th–20th century linear algebra (Beltrami/Jordan/Eckart–Young lineage). In ML: PCA, low-rank approx,\ninitialization lore, and here Lipschitz of linear layers. HW1 Problem 1 is the course’s concrete hook.</p>\n<p>What if a paper quotes “spectral norm regularization”? They are penalizing σ_max to control Lip.</p>\n</aside>\n",
+      "videos": [
+        {
+          "label": "Strang SVD",
+          "url": "https://www.youtube.com/embed/rYz83XPxiZo"
+        }
+      ],
       "sources": [
         {
-          "label": "Course Lec2 — spectral analysis of instability",
-          "path": "resources/slides/current/Lec2.pdf",
-          "pages": "≈29–35"
+          "label": "Matrix Cookbook",
+          "path": "resources/books/matrix-cookbook.pdf"
         }
       ]
     },
     {
-      "title": "Frobenius norm ‖W‖_F",
-      "html": "\n$$\\|W\\|_F=\\sqrt{\\sum_{i,j}W_{ij}^2}=\\sqrt{\\sum_k\\sigma_k(W)^2}.$$\n<p>Always $\\|W\\|_2\\le\\|W\\|_F\\le\\sqrt{\\mathrm{rank}(W)}\\,\\|W\\|_2$.</p>\n<div class=\"box warn\">\n<p><strong>Init trap.</strong> For $n\\times n$ identity, $\\|I\\|_2=1$ but $\\|I\\|_F=\\sqrt{n}$. Crude Frobenius/entry bounds can mis-scale Lipschitz by $\\sim\\sqrt{n}$ (HW1 Problem 1).</p>\n</div>\n",
+      "title": "Corners: W=0, repeated σ, Frobenius vs spectral",
+      "lead": "Edge cases that show up on problem sets.",
+      "html": "\n<aside class=\"box corner\"><p class=\"box-title\">Corners</p>\n<ul>\n<li><strong>W=0:</strong> all σ_i=0, L(W)=0.</li>\n<li><strong>Multiple σ_max:</strong> a whole subspace of maximizing inputs.</li>\n<li><strong>‖W‖₂ ≤ ‖W‖_F ≤ √r ‖W‖₂</strong> with r=rank(W) — useful bounds; derive from ∑σ_i².</li>\n<li><strong>What if activations are ReLU?</strong> Piecewise linear maps need care; spectral bound per linear piece is a starting point, not the whole story.</li>\n</ul></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Spectral norm tracks worst direction; Frobenius tracks total energy.</p></aside>\n\n<aside class=\"box corner\"><p class=\"box-title\">Corners</p>\n<p>W=0 trivial. Repeated singular values → nonunique maximizers. Frobenius vs spectral gap can be large when many σ_i≈σ_max.\nNon-square W: σ_max still defined. Ill-conditioned Σ: σ_max/σ_min huge — stretches some directions, crushes others.</p>\n<p>What if I compute eigenvalues of W instead of singular values for a nonsymmetric W? Wrong object for ‖W‖₂.</p>\n</aside>\n\n<aside class=\"box corner\"><p class=\"box-title\">Corner drills with matrices</p>\n<p>Try W=0: every σ=0, L=0, attacks through that linear layer do nothing to the pre-activation from x’s view of that map.\nRepeated σ: the maximizing subspace is a whole plane — any unit vector in it attains ‖W‖₂.\nFrobenius vs spectral: W=I_n has ‖W‖₂=1 but ‖W‖_F=√n — gap grows with n.</p>\n<p><em>Why care:</em> certificates that use ‖W‖_F stay valid but get loose in wide layers.\nWhat if I diagonalize a nonsymmetric W via eigenvalues? Complex angles appear; singular values stay the right Lip object.</p>\n</aside>\n"
+    },
+    {
+      "title": "Code playground: SVD of diag(2,0.5) and a shear",
+      "lead": "NumPy-free tiny SVD check via known facts + power iteration sketch.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">What to do</p>\n<p>Without full NumPy SVD in restricted environments, we still verify operator norms on diagonal matrices and run a few power-iteration steps on A=WᵀW to approximate σ_max=√λ_max.</p></aside>\n<pre class=\"playground\">\n# Diagonal case\nsigmas = [2.0, 0.5]\nop = max(sigmas)\nfrob = sum(s*s for s in sigmas) ** 0.5\nprint(\"diag(2,0.5): ||W||2 =\", op, \" ||W||F =\", round(frob, 4))\n\n# Power iteration on A = W^T W for W = [[1,1],[0,1]] (shear)\n# W^T W = [[1,1],[1,2]]\nA = [[1.0,1.0],[1.0,2.0]]\nv = [1.0, 0.0]\nfor _ in range(12):\n    x = A[0][0]*v[0] + A[0][1]*v[1]\n    y = A[1][0]*v[0] + A[1][1]*v[1]\n    n = (x*x + y*y) ** 0.5\n    v = [x/n, y/n]\nlam = (A[0][0]*v[0] + A[0][1]*v[1])*v[0] + (A[1][0]*v[0] + A[1][1]*v[1])*v[1]\nprint(\"power-iter λ_max(W^T W)≈\", round(lam, 5), \" σ_max≈\", round(lam**0.5, 5))\nprint(\"exact σ_max for this shear is golden-ratio-ish: ((1+5**0.5)/2)**0.5 * something — compare to ≈1.618\")\n</pre>\n<aside class=\"box practice\"><p class=\"box-title\">Practice</p>\n<p>Change the shear to [[2,1],[0,2]] and rerun. Does σ_max increase?</p></aside>\n\n<aside class=\"box intuition\"><p class=\"box-title\">Playground SVD checks</p>\n<p>Confirm σ(diag(2,0.5))=(2,0.5). For a shear [[1,c],[0,1]], watch σ_max grow with |c|.\nChecksum: ‖W‖₂ ≤ ‖W‖_F always on the prints. What if svd returns ascending σ? Sort or use the package’s convention carefully.</p>\n</aside>\n"
+    },
+    {
+      "title": "Practice + HW1 Problem 1 sample",
+      "lead": "Drill the three-way equality.",
+      "html": "\n<aside class=\"box practice\"><p class=\"box-title\">Practice</p>\n<ol>\n<li>For W=diag(4,1), give L(W), ‖W‖₂, σ_max, ‖W‖_F.</li>\n<li>Why do U,V not change the operator norm?</li>\n<li>True/false: ‖W‖_F ≤ ‖W‖₂ always.</li>\n</ol></aside>\n<aside class=\"box hwsol\"><p class=\"box-title\">Answers</p>\n<p>(1) 4,4,4, √17. (2) Orthogonal factors preserve ℓ₂ lengths. (3) False — opposite inequality ‖W‖₂≤‖W‖_F.</p></aside>\n<aside class=\"box hwq\"><p class=\"box-title\">HW1 Problem 1</p>\n<p>Show L(W)=‖W‖₂=σ_max(W). Use the reduction to ‖v‖₂=1 and the SVD argument from this module — write it in your own words.</p></aside>\n\n<aside class=\"box practice\"><p class=\"box-title\">Practice / HW1 P1</p>\n<p>State L(W)=sup…; reduce by linearity; equate to σ_max with a singular vector attaining it.\nNumeric sample: W=diag(2,0.5) ⇒ L=2. Write the attaining pair x=0,y=e₁ or unit v=e₁.</p>\n<p>What if the problem asks only for an upper bound? σ_max works; Frobenius also works but say so.</p>\n</aside>\n\n<aside class=\"box hwsol\"><p class=\"box-title\">HW1 Problem 1 walk-through sketch</p>\n<p>Write L(W)=sup_{x≠y}‖Wx−Wy‖₂/‖x−y‖₂. Set v=x−y, reduce to sup_{‖v‖₂=1}‖Wv‖₂. Invoke SVD W=UΣVᵀ,\n‖Wv‖₂=‖Σα‖₂≤σ_max for α=Vᵀv on the unit sphere, equality at the top right singular vector.\nNumeric: W=diag(2,0.5) ⇒ L=2 with v=e₁. What if the grader asks only ≤σ_max? Still show attaining direction for sharpness.</p>\n</aside>\n",
       "sources": [
         {
-          "label": "Vershynin HDP (if downloaded)",
-          "path": "resources/books/vershynin-high-dimensional-probability.pdf",
-          "note": "matrix concentration chapters"
+          "label": "HW1 theoretical PDF",
+          "path": "../hw1/SPML-HW1-Theoretical.pdf"
+        },
+        {
+          "label": "HW1 theory solutions",
+          "path": "../hw1/theory-solutions.html"
         }
       ]
     },
     {
-      "title": "Orthogonal matrices",
-      "html": "\n<p>$Q^\\top Q=I$ ⇒ $\\|Qx\\|_2=\\|x\\|_2$ for all $x$. All singular values are $1$, so $L(Q)=1$.</p>\n<p>Scaled isometry $W=\\sigma Q$ has $L(W)=\\sigma$. More generally $W^\\top W=\\sigma^2 I_n$ forces every singular value to equal $\\sigma$.</p>\n"
+      "title": "Micro-quiz",
+      "lead": "Conceptual + numeric + what-breaks-if.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Check yourself</p>\n<p>Answer without scrolling if you can. If an item feels unfair, a hop-2 piece is still fuzzy: what SVD factors do, why linearity collapses the pair-sup to a unit-vector max, or why ‖W‖_F is a convenient but loose stand-in for the operator norm. Revisit that slide rather than memorizing “spectral = largest singular value” as a slogan.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up before you click</p>\n<p>Quick mental check: for W=diag(2,0.5), the singular values are 2 and 0.5, so ‖W‖₂=σ_max=2 while ‖W‖_F=√(4+0.25)=√4.25≈2.06. Linearity of x↦Wx lets HW1 replace a two-point Lip ratio with a single ‖Wv‖₂ over ‖v‖₂=1. Keep that toy matrix in mind — several quiz traps swap those two numbers or claim orthogonal U itself stretches lengths.</p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">What breaks if…</p>\n<p>One item asks what fails if you treat ‖W‖_F as the Lipschitz constant for ℓ₂→ℓ₂. Nothing “explodes,” but your certificate is strictly larger than needed whenever W is not a scaled isometry: you overstate the worst-case stretch, and later dual-norm / attack budgets look more pessimistic than the true σ_max story.</p></aside>\n<aside class=\"box practice\"><p class=\"box-title\">Quiz mindset</p>\n<p>Answer from the diag toy and the SVD factorization W=UΣVᵀ, not from vibe. Stretching lives in Σ; U and V are orthogonal rotations/reflections. If two choices feel familiar, recompute ‖W‖₂ and ‖W‖_F for diag(2,0.5) before clicking. What if a choice says Frobenius can be smaller than spectral? Impossible — ‖W‖₂≤‖W‖_F always, with equality only in rank-1-ish extremes you already saw.</p>\n</aside>\n",
+      "quiz": [
+        {
+          "q": "For W=diag(2,0.5), ‖W‖₂ equals…",
+          "choices": [
+            "0.5",
+            "2",
+            "2.5",
+            "√4.25"
+          ],
+          "answer": "2",
+          "why": "σ_max=2. √4.25 is Frobenius."
+        },
+        {
+          "q": "Why does L(W)=sup_{‖v‖₂=1}‖Wv‖₂ for linear maps?",
+          "choices": [
+            "Because SVD always has U=I",
+            "Because Wx−Wy=W(x−y) reduces pairs to one direction, then homogenize",
+            "Because Frobenius equals spectral",
+            "Because orthogonal matrices stretch lengths"
+          ],
+          "answer": "Because Wx−Wy=W(x−y) reduces pairs to one direction, then homogenize",
+          "why": "Linearity collapses the two-point Lipschitz ratio to a one-vector Rayleigh-style quotient."
+        },
+        {
+          "q": "What breaks if you use ‖W‖_F as the Lipschitz constant for x↦Wx (ℓ₂→ℓ₂)?",
+          "choices": [
+            "Nothing — they are always equal",
+            "It is always too small",
+            "It is a valid upper bound but can be loose vs σ_max",
+            "Orthogonal matrices become undefined"
+          ],
+          "answer": "It is a valid upper bound but can be loose vs σ_max",
+          "why": "‖W‖₂≤‖W‖_F, so Frobenius upper-bounds Lip but is not tight when multiple singular values are large."
+        },
+        {
+          "q": "In W=UΣVᵀ, where does stretching live?",
+          "choices": [
+            "Only in U",
+            "Only in V",
+            "In the diagonal Σ (singular values)",
+            "In the determinant of W only"
+          ],
+          "answer": "In the diagonal Σ (singular values)",
+          "why": "U and V are orthogonal length-preservers; Σ scales axes."
+        }
+      ]
+    },
+    {
+      "title": "Glossary, further study, next bridge",
+      "lead": "Term sweep → gradients.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Glossary</p>\n<ul>\n<li><strong>Operator/spectral norm ‖W‖₂</strong> — max unit-input stretch.</li>\n<li><strong>Singular values / SVD</strong> — rotate–stretch–rotate factorization.</li>\n<li><strong>Frobenius ‖W‖_F</strong> — root-sum-square of entries / of σ_i.</li>\n<li><strong>Orthogonal Q</strong> — QᵀQ=I, preserves ‖·‖₂.</li>\n</ul></aside>\n<aside class=\"box result\"><p class=\"box-title\">Final takeaway</p>\n<p>L(W)=‖W‖₂=σ_max(W). Ellipse picture + SVD proof.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Next</p>\n<p>Module 04 — gradients and chain rule (input gradients for attacks). Optional: Strang SVD video if the ellipse is still fuzzy.</p></aside>\n\n<aside class=\"box result\"><p class=\"box-title\">Glossary</p>\n<p>Linear map, operator/spectral norm, Frobenius, SVD, singular values, Lipschitz of Wx.\nNext: gradients/chain rule so we differentiate losses through such maps.</p>\n</aside>\n\n<aside class=\"box result\"><p class=\"box-title\">Exit into gradients</p>\n<p>Carry forward: linear maps, σ_max=Lip, F as a loose cousin, SVD as the stretch diagnostic.\nNext module differentiates losses through Wx — keep Wᵀ∇_s in your pocket.\nFurther: Matrix Cookbook identities for ∂(Wx); Trefethen/Bau for SVD intuition.</p>\n</aside>\n",
+      "sources": [
+        {
+          "label": "Strang SVD",
+          "url": "https://www.youtube.com/watch?v=rYz83XPxiZo"
+        },
+        {
+          "label": "Vershynin HDP",
+          "url": "https://www.math.uci.edu/~rvershyn/papers/HDP-book/HDP-book.pdf"
+        }
+      ]
     }
   ]
 }

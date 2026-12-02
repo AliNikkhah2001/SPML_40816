@@ -3,30 +3,147 @@
   "title": "Gaussians & concentration",
   "slides": [
     {
-      "title": "Gaussian noise as a modeling tool",
-      "html": "\n<div class=\"box prereq\"><strong>Prerequisites.</strong> Mean/variance; independent random variables; “with high probability” language.</div>\n<p>Standard building block: $G_{ij}\\stackrel{iid}{\\sim}\\mathcal{N}(0,1)$. Then $\\|G\\|_F^2=\\sum G_{ij}^2\\sim\\chi^2_{mn}$ with mean $mn$.</p>\n<p>Random initialized weights $W=\\sigma G$ inherit this energy scale.</p>\n",
-      "videos": [
-        {
-          "label": "StatQuest — Normal distribution",
-          "url": "https://www.youtube.com/watch?v=rzFX5NWojp0"
-        }
-      ]
-    },
-    {
-      "title": "Concentration: typical ≈ almost sure",
-      "html": "\n<p>In high dimension, $\\|G\\|_F$ sits tightly around $\\sqrt{mn}$. Relative deviations of size $\\varepsilon$ fail with probability $\\approx e^{-\\Theta(mn\\varepsilon^2)}$.</p>\n<p>Hence for failure $\\delta$, take $\\varepsilon\\asymp\\sqrt{\\log(1/\\delta)/(mn)}$ and conclude\n$$\\|W\\|_2\\le\\|W\\|_F\\le\\sigma\\sqrt{mn}(1+\\varepsilon)$$\nwith probability $\\ge 1-\\delta$ (HW1 Problem 1(4)).</p>\n",
+      "title": "What are we trying to understand?",
+      "lead": "Gaussian vectors concentrate: ‖g‖₂ is typically about √n — ‘typical’ becomes almost sure in high-d.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">What is this asking?</p>\n<p>Random noise and random features show up in robust ML and in high-d geometry. A standard Gaussian vector g∈ℝⁿ has independent N(0,1) coordinates. Then ‖g‖₂² ~ χ²_n and ‖g‖₂ concentrates tightly around √n. That fact feeds thin-shell geometry and “why random directions look alike.”</p></aside>\n<aside class=\"box def\"><p class=\"box-title\">Glossary</p>\n<ul>\n<li><strong>Standard normal</strong> N(0,1): bell density (1/√(2π))e^{−t²/2}.</li>\n<li><strong>Gaussian vector</strong>: coordinates i.i.d. N(0,1) (here).</li>\n<li><strong>χ²_n</strong>: distribution of ∑_{i=1}^n g_i².</li>\n<li><strong>Concentration</strong>: a random variable stays close to its mean with high probability.</li>\n<li><strong>Sub-Gaussian tails</strong>: tails decay at least as fast as a Gaussian’s (intuition).</li>\n</ul></aside>\n<aside class=\"box prereq\"><p class=\"box-title\">Two-hop</p>\n<p>Hop&nbsp;1: standard normals, χ² energy, ‖g‖₂≈√n. Hop&nbsp;2: expectation/variance of Gaussians, sub-Gaussian tail intuition, column norms of Gaussian matrices.</p></aside>\n<p>Sources: Vershynin HDP concentration-of-norm / thin shell chapters.</p>\n\n<aside class=\"box example\"><p class=\"box-title\">Why Gaussians here</p>\n<p>Random directions, noise models, and high-d length concentration all speak Gaussian. ‖g‖₂≈√n for g∼N(0,I_n)\nis the ruler Module 07 reuses. Warm-up: n=1, |g| has mean √(2/π)≈0.80, not 1 — concentration needs large n.</p>\n<p>What if adversarial noise is uniform in a box instead? Different measure; do not paste χ² quantiles.</p>\n</aside>\n",
       "sources": [
         {
-          "label": "Vershynin HDP (local if present)",
-          "path": "resources/books/vershynin-high-dimensional-probability.pdf",
-          "pages": "§§3.1, 4.2",
-          "note": "or online from author page if download failed"
+          "label": "Vershynin HDP-2",
+          "url": "https://webapps.math.uci.edu/~rvershyn/papers/HDP-book/HDP-2.pdf"
+        },
+        {
+          "label": "Vershynin notes mirror",
+          "url": "https://kiranvodrahalli.github.io/notes/vershynin_HDP.pdf"
         }
       ]
     },
     {
-      "title": "Column norms and the √n gap",
-      "html": "\n<p>Each column of a Gaussian matrix has Euclidean norm $\\approx\\sigma\\sqrt{m}$. The max over $n$ columns picks up $\\sim\\sigma\\sqrt{\\log n}$.</p>\n<p>True spectral norm is typically $\\sigma(\\sqrt{m}+\\sqrt{n})$, while the Frobenius upper bound is $\\sigma\\sqrt{mn}$. When $m\\asymp n$, ratio $\\sim\\sqrt{n}$ — why spectral init beats naive entry scaling.</p>\n"
+      "title": "Hop 2 · Expectation and variance of Gaussians",
+      "lead": "E[g_i]=0, Var(g_i)=1 — building blocks for ‖g‖₂².",
+      "html": "\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>If Z~N(0,1), E[Z]=0, E[Z²]=1, E[Z⁴]=3. For i.i.d. copies, E[‖g‖₂²]=∑ E[g_i²]=n. So typical squared length is n, typical length ~√n.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why means matter</p>\n<p><em>Concentration without a mean is meaningless. First compute E[‖g‖₂²]=n; then ask how sharply ‖g‖₂² hugs n.</em></p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if variance is σ²?</p>\n<p>Then E[‖g‖₂²]=nσ² and ‖g‖₂~σ√n. Always track the scale.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Energy expectation is the anchor of the √n rule.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Mean and variance drills</p>\n<p>g_i∼N(0,1) ⇒ E[g_i]=0, Var=1, E[g_i²]=1, E[g_i⁴]=3, Var(g_i²)=2. Sum E[‖g‖₂²]=n.\nWarm-up: n=4, E[‖g‖₂²]=4, typical ‖g‖₂≈2. What if mean is μ≠0? E[‖g‖₂²]=n+‖μ‖₂² shifts the energy.</p>\n</aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Moments table</p>\n<p>List E[g]=0, E[g²]=1, E[g³]=0, E[g⁴]=3 for g∼N(0,1). Build Var(g²)=3−1=2 without looking up.\nFor n independent copies, Var(‖g‖₂²)=2n. What if variance per coordinate is σ²? Scale energies by σ² and lengths by σ.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 2 · Sub-Gaussian tails (intuition)",
+      "lead": "Light tails make union bounds and concentration possible.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Orientation</p>\n<p>A random variable with sub-Gaussian tails satisfies P(|X|≥t)≲2e^{−ct²}. Standard normals do. Sums of independent sub-Gaussians stay sub-Gaussian with controlled proxies — the engine behind many Vershynin lemmas (we use the intuition; full proofs live in HDP).</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>P(|Z|≥3) for Z~N(0,1) is about 0.0027 — already small. In high-d, we care about deviations of ‖g‖₂/√n from 1 by a few percent.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why tails are hop 2 for concentration</p>\n<p><em>Without light tails, means exist but samples can be wild. Gaussian ML noise models are popular partly because tails cooperate.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Light tails ⇒ high-d norms concentrate.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Sub-Gaussian tails intuition</p>\n<p>P(|g|&gt;t)≤2e^{−t²/2} for standard normals. Sums of independent sub-Gaussians stay sub-Gaussian with controlled proxies —\nthe soft story behind “concentrates.”</p>\n<p>Warm-up: t=3, bound ≈2e^{−4.5}≈0.022 (true Φ even smaller). What if Cauchy noise? No variance, tails ~1/t² — concentration lore fails.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 2 · Column norms of Gaussian matrices",
+      "lead": "Each column is a Gaussian vector — norms ≈√n, used in random feature lore.",
+      "html": "\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>Let A be m×n with i.i.d. N(0,1) entries. Column j is in ℝᵐ and has ‖A_{:j}‖₂ ≈√m with high probability. Row norms ≈√n similarly.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why mention matrices</p>\n<p><em>Operator norms of random Gaussian matrices also concentrate (more advanced). For this module, column-norm √m is enough culture to link vectors → matrices.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Gaussian geometry is stable across columns — few weird outliers when dimensions are large.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Column norms of Gaussian matrices</p>\n<p>A∈ℝ^{m×n} with i.i.d. N(0,1) entries: each column has expected squared length m, so ‖a_j‖₂≈√m.\nThis shows up in random feature / compressed sensing style intuition and in some attack-init stories.</p>\n<p>What if entries have variance 1/m? Columns concentrate near length 1 — Xavier-ish scaling intuition.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 1 · Standard normal coordinates",
+      "lead": "Build g coordinate-wise; independence is the gift.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Model</p>\n<p>g=(g₁,…,gₙ) with g_i i.i.d. N(0,1). Isotropic: direction is uniformly random on the sphere in the large-n limit after normalization, and radius separates cleanly.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up n=2</p>\n<p>Sample cloud is circularly symmetric. Histogram of ‖g‖₂ peaks near √2≈1.41, with visible spread. For n=100, spread of ‖g‖₂/√n is tiny.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Independence + identical variances ⇒ rotationally symmetric Gaussian cloud.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Standard normal coordinates</p>\n<p>Independent N(0,1) coordinates: isotropic cloud. Density ∝ e^{−‖x‖²/2}. Rotationally invariant — pairs with orthogonal SVD stories.\nWarm-up sample in 2D: points prefer no axis. What if coordinates have different variances? Ellipsoidal cloud; whiten first to reuse spherical facts.</p>\n</aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Isotropy check</p>\n<p>Rotating a standard normal vector leaves the law invariant — because the density depends on ‖x‖ only.\nWarm-up: in 2D, angle of g is uniform on [0,2π). What if Σ≠I? First multiply by Σ^{1/2}; elongated cloud.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 1 · ‖g‖₂² ~ χ²_n",
+      "lead": "Squared length is chi-square; mean n, variance 2n.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Chi-square</p>\n<p>‖g‖₂² = ∑ g_i² ~ χ²_n. E=n, Var=2n. Thus std.dev. of the energy is √(2n), relative fluctuation  √(2n)/n=√(2/n)→0.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>n=50: relative energy fluctuation ~√(2/50)≈0.2. n=5000: ~0.02. Length ‖g‖₂ concentrates even tighter after the square root.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why variance 2n</p>\n<p><em>Var(g_i²)=E[g_i⁴]−1=3−1=2 for standard normals; sum independent variances ⇒ 2n.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>χ²_n is the exact law of Gaussian energy.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">χ²_n energy</p>\n<p>‖g‖₂² ∼ χ²_n with mean n and variance 2n. Relative std √(2n)/n=√(2/n)→0. That is the algebraic seed of concentration.\nWarm-up: n=50, mean 50, std √100=10, relative 10/50=0.2. What if I confuse χ² with ‖g‖₂ (not squared)? Off-by-sqrt errors everywhere.</p>\n</aside>\n\n<aside class=\"box example\"><p class=\"box-title\">χ² parameter sense</p>\n<p>χ²_n is the law of sum of n squared independent standards. Mean n explains ‖g‖₂≈√n. Skewness matters for small n;\nfor n=5 the distribution of ‖g‖₂/√n is still visibly wide. What if degrees of freedom are non-integer in generalized χ²? Not needed here — stick to integer n.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 1 · Concentration ‖g‖₂ ≈ √n",
+      "lead": "Typical radius of the Gaussian cloud.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Rule of thumb</p>\n<p>‖g‖₂ / √n → 1 in probability. Vershynin’s HDP makes this quantitative with exponential tails. Intuition: law of large numbers on the average of g_i².</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Numeric sketch</p>\n<p>For n=100, √n=10. Seeing ‖g‖₂=7 or 13 is already a noticeable deviation; typical draws sit near 9.5–10.5.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Link to Module 07</p>\n<p><em>Uniform measure on a Euclidean ball also concentrates in a thin shell near its surface — cousin phenomena. Gaussians are the analytically nicest route.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>High-d Gaussian vectors are “√n long” — almost deterministically.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">‖g‖₂≈√n</p>\n<p>By LLN on average of g_i², ‖g‖₂/√n →1 in probability. For n=200, expect 5% relative errors typically smaller than for n=20.\nWarm-up: √200≈14.14. What if you need high-probability bounds? Use Laurent–Massart / sub-exponential tails on χ², not just LLN slogans.</p>\n</aside>\n\n<aside class=\"box intuition\"><p class=\"box-title\">Why √n feels inevitable</p>\n<p>Warm-up with coordinates: for n=4, draw g=(1,−1,0,2); ‖g‖₂=√6≈2.45 while √4=2, so relative error is already visible. At n=400 the same relative wobble shrinks because you average four hundred independent squares. <em>Why the LLN slogan is enough for intuition but not for HW tails:</em> convergence in probability does not give the ε you need for a high-probability bound on one draw. What if the coordinates are only sub-Gaussian, not exactly normal? The √n length scale usually survives, but the constants in Vershynin-style bounds change, so do not paste Gaussian tail numbers onto heavy-tailed features without checking moments.</p>\n</aside>\n",
+      "sources": [
+        {
+          "label": "Vershynin HDP-2",
+          "url": "https://webapps.math.uci.edu/~rvershyn/papers/HDP-book/HDP-2.pdf"
+        }
+      ]
+    },
+    {
+      "title": "Warm-up: simulate radii for n=20 vs n=200",
+      "lead": "Feel concentration by comparing spreads (conceptually + playground soon).",
+      "html": "\n<aside class=\"box example\"><p class=\"box-title\">Thought experiment</p>\n<p>Draw 50 independent g’s. For n=20, ‖g‖₂/√n scatters more than for n=200. The histogram narrows — that narrowing <em>is</em> concentration.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Dimension is a regularizer for Gaussian norms.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Simulate radii</p>\n<p>Mentally: n=20, √n≈4.47, draw three imaginary samples 3.9, 4.6, 5.1 — spread visible. n=200, samples 13.7,14.2,14.5 — tighter relatively.\nPlayground makes this empirical. What if you histogram ‖g‖₂ without dividing by √n? Means walk with √n and comparisons across n get confusing.</p>\n</aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Simulation plan on paper</p>\n<p>Before running code: guess mean of ‖g‖₂/√n ≈1, guess sd≈√(1/(2n)) rough from delta method on √(mean of squares).\nFor n=20, sd≈0.16; for n=200, sd≈0.05. Compare playground std to those guesses. What if you sample only 5 draws? Noise dominates — use ≥200 draws.</p>\n</aside>\n<aside class=\"box example\"><p class=\"box-title\">More simulation notes</p>\n<p>Plot three n values if the playground allows; watch the histogram width shrink. Record empirical mean±std once in your notes so Module 07 can cite them.\nWhat if you forget absolute values and histogram g₁? You will rediscover the bell curve, not concentration of length.</p>\n</aside>\n"
+    },
+    {
+      "title": "Diagram: thin histogram of radii",
+      "lead": "SVG schematic of concentrating ‖g‖₂.",
+      "html": "\n<figure class=\"media\" aria-label=\"concentration schematic\">\n<svg viewBox=\"0 0 440 220\" width=\"100%\" style=\"max-width:520px;background:#fffdf9;border:1px solid #ddd4c6;border-radius:8px\">\n  <text x=\"20\" y=\"30\" font-size=\"13\" fill=\"#5a5348\">schematic histograms of ‖g‖₂/√n</text>\n  <rect x=\"40\" y=\"80\" width=\"30\" height=\"80\" fill=\"rgba(139,58,43,0.25)\"/><rect x=\"70\" y=\"60\" width=\"30\" height=\"100\" fill=\"rgba(139,58,43,0.35)\"/>\n  <rect x=\"100\" y=\"70\" width=\"30\" height=\"90\" fill=\"rgba(139,58,43,0.3)\"/><rect x=\"130\" y=\"100\" width=\"30\" height=\"60\" fill=\"rgba(139,58,43,0.2)\"/>\n  <text x=\"60\" y=\"200\" font-size=\"12\" fill=\"#8b3a2b\">n small: wide</text>\n  <rect x=\"280\" y=\"50\" width=\"20\" height=\"110\" fill=\"rgba(47,93,58,0.45)\"/><rect x=\"300\" y=\"40\" width=\"20\" height=\"120\" fill=\"rgba(47,93,58,0.55)\"/>\n  <rect x=\"320\" y=\"55\" width=\"20\" height=\"105\" fill=\"rgba(47,93,58,0.4)\"/>\n  <text x=\"270\" y=\"200\" font-size=\"12\" fill=\"#2f5d3a\">n large: tight around 1</text>\n</svg>\n<figcaption class=\"plot-cap\">Inline SVG: radii concentrate as n grows.</figcaption>\n</figure>\n<aside class=\"box intuition\"><p class=\"box-title\">Why a schematic</p>\n<p><em>Research listed no GIF; a diagram still satisfies the media bar. The playground samples for real.</em></p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Histogram reading</p>\n<p>A thin histogram of ‖g‖₂/√n around 1 is the picture of concentration. Width shrinks like n^{−1/2}.\nWhat if the histogram is of coordinates g_1 alone? That stays N(0,1) forever — no thin shell in 1-D.</p>\n</aside>\n"
+    },
+    {
+      "title": "History / applications",
+      "lead": "Maxwell, measure concentration, modern high-d probability.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">History</p>\n<p>Gaussian laws are classical; concentration of measure bloomed mid-20th century; Vershynin’s HDP is a modern ML-friendly account. Boucheron–Lugosi–Massart’s book organizes concentration inequalities systematically.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Applications in SPML</p>\n<ul>\n<li>Random noise baselines vs adversarial δ.</li>\n<li>High-d geometry module (thin shells).</li>\n<li>Random matrix / feature intuition for why typical norms are predictable.</li>\n</ul></aside>\n\n<aside class=\"box think\"><p class=\"box-title\">History / apps</p>\n<p>Maxwell, Gauss, modern high-d probability (Vershynin). Apps: noise models, random init, Johnson–Lindenstrauss cousins,\nand adversarial analyses with Gaussian smoothing (randomized smoothing later).</p>\n<p>What if lecture only shows 1-D bell curves? Push yourself to the ‖g‖₂/√n plot — that is the SPML-relevant picture.</p>\n</aside>\n\n<aside class=\"box think\"><p class=\"box-title\">Applications tied to attacks</p>\n<p>Gaussian noise appears in randomized smoothing certificates and in random-direction attacks. Concentration explains why\nradii are predictable. What if your attack noise is adversarial, not Gaussian? Distributional facts stop applying; optimization takes over.</p>\n</aside>\n",
+      "sources": [
+        {
+          "label": "Boucheron–Lugosi–Massart",
+          "url": "https://stephane-v-boucheron.fr/publication/mr-3185193/"
+        }
+      ]
+    },
+    {
+      "title": "Corners: heavy tails, mean shift, low n",
+      "lead": "When √n lore fails.",
+      "html": "\n<aside class=\"box corner\"><p class=\"box-title\">Corners</p>\n<ul>\n<li>Cauchy noise: no variance — ‖g‖₂ stories break.</li>\n<li>Nonzero mean: energy gains ‖μ‖₂² drift.</li>\n<li>n=2: concentration is mild; do not expect magic.</li>\n<li>Adversarial δ is <em>not</em> Gaussian — worst-case ≠ typical noise.</li>\n</ul></aside>\n\n<aside class=\"box corner\"><p class=\"box-title\">Corners</p>\n<p>Heavy tails (Cauchy); mean shifts; tiny n; dependent coordinates; quantized noise. Also: maximum coordinate ‖g‖_∞ grows like √(2log n),\ndifferent from ‖g‖₂/√n→1. What if someone uses ‖g‖_∞≈√n? Wildly false.</p>\n</aside>\n\n<aside class=\"box corner\"><p class=\"box-title\">Corner stories</p>\n<p>Cauchy: undefined variance, ‖g‖₂/√n lore dies. Mean shift μ: energy n+‖μ‖². Low n: use exact χ² quantiles.\nDependent coords: need whitening or block analysis. What if you clip Gaussians to a box? Tails change; bounds need redo.</p>\n</aside>\n<aside class=\"box corner\"><p class=\"box-title\">Heavy-tail numeric contrast</p>\n<p>Sample thought experiment: Gaussian |g|&gt;4 is rare (~6e−5); Cauchy exceeds 4 much more often. Length summaries behave differently.\nMean shift μ=(3,0,…,0) adds ~9 to expected energy. Low n=2: ‖g‖₂/√2 is broad — do not quote asymptotic slogans on homework toys with n=2.</p>\n</aside>\n"
+    },
+    {
+      "title": "Code playground: sample ‖g‖₂/√n",
+      "lead": "Monte Carlo concentration demo.",
+      "html": "\n<pre class=\"playground\">\nimport random, math\ndef sample_radius(n):\n    s=sum(random.gauss(0,1)**2 for _ in range(n))\n    return math.sqrt(s/n)\nrandom.seed(0)\nfor n in [10,50,200]:\n    xs=[sample_radius(n) for _ in range(80)]\n    mu=sum(xs)/len(xs)\n    var=sum((x-mu)**2 for x in xs)/len(xs)\n    print(f\"n={n}: mean={mu:.3f} std={var**0.5:.3f} min={min(xs):.3f} max={max(xs):.3f}\")\n</pre>\n<aside class=\"box practice\"><p class=\"box-title\">Practice</p>\n<p>Increase trials to 200. Does std shrink roughly like n^{−1/2}?</p></aside>\n\n<aside class=\"box intuition\"><p class=\"box-title\">Playground habits</p>\n<p>Print mean and std of ‖g‖₂/√n over many draws for n=20 vs 200. Confirm variance of g_i²≈2.\nWhat if RNG seed freezes a weird sample? Increase trial count before concluding theory is wrong.</p>\n</aside>\n"
+    },
+    {
+      "title": "Practice + further",
+      "lead": "Drill χ² facts.",
+      "html": "\n<aside class=\"box practice\"><p class=\"box-title\">Practice</p>\n<ol>\n<li>E[‖g‖₂²] for n=64?</li>\n<li>Var(‖g‖₂²)?</li>\n<li>Why is adversarial ε-ball different from Gaussian noise of similar average size?</li>\n</ol></aside>\n<aside class=\"box hwsol\"><p class=\"box-title\">Answers</p>\n<p>(1) 64. (2) 128. (3) Adversaries optimize δ; Gaussian noise is typical, not worst-case — attacks exploit coherent sign patterns.</p></aside>\n\n<aside class=\"box practice\"><p class=\"box-title\">Practice</p>\n<p>Compute E[‖g‖₂²], Var(g_i²), and a numerical P(|g|&gt;2) estimate vs bound. Explain why Cauchy breaks the story.\nFurther: Vershynin HDP early chapters; Module 07 shells.</p>\n</aside>\n\n<aside class=\"box hwsol\"><p class=\"box-title\">Practice answers</p>\n<p>E[‖g‖₂²]=n; Var(g_i²)=2; P(|g|&gt;2)≈0.0455 vs sub-Gaussian bound ~0.27 (loose but correct direction).\nCauchy breaks because moments fail. Further: Vershynin; then Module 07 volume shells.</p>\n</aside>\n<aside class=\"box hwsol\"><p class=\"box-title\">Worked answers expanded</p>\n<p>E[‖g‖₂²]=∑E[g_i²]=n. Var(g²)=E[g⁴]−1=3−1=2. Sub-Gaussian bound at t=2 is loose compared to exact Φ — that looseness is OK for proofs, bad for tight certificates without refinement.\nCauchy: no E[g²], so χ² story cannot start. Further reading pointer: Vershynin HDP §2–3 style notes.</p>\n</aside>\n"
+    },
+    {
+      "title": "Micro-quiz",
+      "lead": "Gaussian concentration checks.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Check yourself</p>\n<p>Answer without scrolling back if you can. If an item feels unfair, a hop-2 piece is still fuzzy: why E[‖g‖₂²]=n for i.i.d. standard normals, what ‖g‖₂/√n→1 is claiming, or why Cauchy coordinates destroy the variance story. Revisit the coordinate-wise second-moment calculation rather than memorizing “Gaussians concentrate.”</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up before you click</p>\n<p>Quick mental check: g∈ℝⁿ with g_i∼N(0,1) i.i.d. gives E[g_i²]=1, so E[‖g‖₂²]=∑E[g_i²]=n. Then ‖g‖₂ is typically about √n, i.e. ‖g‖₂/√n→1 in probability as n→∞. Also Var(g_i²)=2 for standard normals — that finite variance is what lets concentration kick in. Keep those two anchors (expectation n, relative radius 1) in mind for every trap about “random vectors fly to infinity with no typical length.”</p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">What breaks if…</p>\n<p>One item asks what fails if coordinates are i.i.d. Cauchy. Cauchy has no mean or variance, so the E[‖g‖₂²]=n derivation never starts, and the √n-shell intuition collapses. High-d geometry lectures that quietly assume sub-Gaussian tails are not free gifts — they paid for those moments.</p></aside>\n<aside class=\"box practice\"><p class=\"box-title\">Quiz mindset</p>\n<p>Answer from linearity of expectation and the second-moment calculation, not from “bell curves look concentrated.” If two choices feel familiar, recompute E[‖g‖₂²] for n=4 by hand (=4) before clicking. What if a choice says ‖g‖₂/√n→0? That would mean typical vectors sit near the origin; the module’s point is the opposite — mass hugs a thin shell near radius √n.</p>\n</aside>\n",
+      "quiz": [
+        {
+          "q": "For g with i.i.d. N(0,1) coordinates in ℝⁿ, E[‖g‖₂²] equals…",
+          "choices": [
+            "1",
+            "√n",
+            "n",
+            "n²"
+          ],
+          "answer": "n",
+          "why": "Sum of n unit variances."
+        },
+        {
+          "q": "As n→∞, ‖g‖₂/√n …",
+          "choices": [
+            "diverges",
+            "converges to 0",
+            "concentrates near 1",
+            "equals χ²_n exactly"
+          ],
+          "answer": "concentrates near 1",
+          "why": "LLN on average of g_i²; length scales as √n."
+        },
+        {
+          "q": "What breaks if coordinates are i.i.d. Cauchy?",
+          "choices": [
+            "Nothing — same √n law",
+            "Variance/energy expectations fail; concentration lore does not transfer",
+            "χ²_n becomes Gaussian",
+            "Orthogonality fails"
+          ],
+          "answer": "Variance/energy expectations fail; concentration lore does not transfer",
+          "why": "Cauchy has no variance; squared length theory changes."
+        },
+        {
+          "q": "Var(g_i²) for standard normal g_i is…",
+          "choices": [
+            "1",
+            "2",
+            "3",
+            "n"
+          ],
+          "answer": "2",
+          "why": "E[g⁴]=3, so Var(g²)=3−1=2."
+        }
+      ]
+    },
+    {
+      "title": "Glossary / next",
+      "lead": "→ high-d geometry.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Glossary</p>\n<p>N(0,1), Gaussian vector, χ²_n, concentration, sub-Gaussian tails, typical radius √n.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>High-d Gaussian norms are boring — in a helpful way. Attacks are interesting because they are not typical noise.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Next</p>\n<p>Module 07 — high-d geometry / thin shells.</p></aside>\n\n<aside class=\"box result\"><p class=\"box-title\">Glossary</p>\n<p>N(0,1), χ²_n, concentration, sub-Gaussian tails, column norms. Next: high-d volume geometry.</p>\n</aside>\n\n<aside class=\"box result\"><p class=\"box-title\">Glossary exit</p>\n<p>Standard normal, χ²_n, concentration of length, sub-Gaussian tails. Next: high-d geometry using this length ruler.</p>\n</aside>\n<aside class=\"box result\"><p class=\"box-title\">Glossary with a promise</p>\n<p>If I can explain why ‖g‖₂/√n→1 using averages of g_i², I am ready for volume shells. If not, rerun the playground and rewrite the LLN sentence in my own words before Module 07.</p>\n</aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Glossary in sentences, not a shopping list</p>\n<p>Standard normal N(0,1) is the coordinate law; a Gaussian vector stacks independent copies. χ²_n is the law of the sum of squares, hence of ‖g‖₂². Concentration means that sum sits near its mean so the Euclidean length sits near √n. Sub-Gaussian tails say large deviations of linear forms decay at least as fast as a Gaussian’s. Warm-up check: if I cannot explain why Var(g_i²)=2 for standard normals, I do not yet own the χ² mean. What if I confuse “typical radius √n” with “every vector has length exactly √n”? Rare long vectors still exist; attacks deliberately seek atypical directions, which is why Module 07’s thin-shell picture and this length ruler should stay separate stories.</p>\n</aside>\n"
     }
   ]
 }

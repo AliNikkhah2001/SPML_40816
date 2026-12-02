@@ -3,10 +3,18 @@
   "title": "How to use this deck",
   "slides": [
     {
-      "title": "What this platform is",
-      "lead": "An interactive, bottom-up course for the math and ML you need for SPML Homework 1 — and a template for adding later topics.",
-      "html": "\n<div class=\"box idea\">\n<p><strong>Navigation.</strong> Use <em>Next / Previous</em>, arrow keys, or Space. The left TOC jumps by module.</p>\n<p><strong>Further reading.</strong> Each slide can link to <em>local PDFs</em> under <code>resources/</code> (course slides, Boyd’s book, arXiv papers) and to videos.</p>\n<p><strong>Extend it.</strong> Add a JSON file in <code>content/modules/</code> and register it in <code>content/manifest.json</code>. No build step.</p>\n</div>\n<ol>\n<li>Work modules in order the first time (foundations → adversarial).</li>\n<li>When a homework notion appears, open the linked local source pages.</li>\n<li>Revisit modules 13–15 while solving HW1 theory + P01/P02.</li>\n</ol>\n",
+      "title": "What are we trying to understand?",
+      "lead": "This deck is a student walkthrough — not a dump of lemmas. We learn how to study with it before touching math.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">What is this asking?</p>\n<p>If I open a slide and feel lost, <em>what should I do next</em> — reread the warm-up, jump to a hop-2 prerequisite, open a homework link, or run the playground? This first module is meta on purpose: before Lipschitz constants and FGSM, we need a shared study protocol so later modules do not feel like a random formula dump.</p></aside>\n<aside class=\"box def\"><p class=\"box-title\">Glossary (first pass)</p>\n<ul>\n<li><strong>Interactive module</strong>: a JSON deck of slides with HTML boxes, optional plots, quizzes, and playgrounds.</li>\n<li><strong>Student walkthrough</strong>: a writing style that orients, warms up with toy numbers, derives with italic <em>why</em>, then checks corners — like a slightly behind Master’s student thinking on paper.</li>\n<li><strong>Two-hop teaching</strong>: for a core idea I, teach I, then its direct prerequisites (hop&nbsp;1), then the prerequisites of those (hop&nbsp;2) as full slide clusters, not name-drops.</li>\n<li><strong>Micro-quiz</strong>: three or more end-of-module questions (conceptual + numeric + what-breaks-if).</li>\n</ul></aside>\n<aside class=\"box prereq\"><p class=\"box-title\">Two-hop roadmap for “how to study”</p>\n<p>Hop&nbsp;1: the walkthrough roles (orient → warm-up → why → corner → practice), the box vocabulary, and how slides link to HW1. Hop&nbsp;2 underneath: why toy examples beat symbol-first reading, what a Lipschitz / attack problem looks like on the homework PDF, and how KaTeX / Next / TOC chrome works so you are not fighting the UI. We teach those hop-2 pieces next so “use the deck” is concrete.</p></aside>\n<p>Course bridge: HW1 theory asks for Lipschitz constants, ℓ<sub>p</sub> nesting, dual-norm attacks, and FGSM/PGD analysis. This platform is the vocabulary; the homework is the conversation. Use Next / Previous, arrow keys, or Space; the left TOC jumps by module.</p>\n",
       "sources": [
+        {
+          "label": "Student walkthrough README",
+          "path": "../../_shared/student-walkthrough/README.md"
+        },
+        {
+          "label": "Deep teaching bar",
+          "path": "../../_shared/student-walkthrough/DEEP_TEACHING.md"
+        },
         {
           "label": "Resource catalog",
           "path": "resources/catalog.html"
@@ -14,16 +22,73 @@
         {
           "label": "HW1 theory solutions",
           "path": "../hw1/theory-solutions.html"
-        },
-        {
-          "label": "Course Lec2 (current)",
-          "path": "resources/slides/current/Lec2.pdf"
         }
       ]
     },
     {
-      "title": "Learning path map",
-      "html": "\n<div class=\"two\">\n<div class=\"box\">\n<h3>Bottom</h3>\n<ul>\n<li>Sets, norms, matrices, SVD</li>\n<li>Gradients, Hessian, Taylor</li>\n<li>Gaussians &amp; concentration</li>\n</ul>\n</div>\n<div class=\"box\">\n<h3>Top (HW1)</h3>\n<ul>\n<li>Lipschitz / spectral instability</li>\n<li>Dual norms → exact linear attacks</li>\n<li>FGSM, PGD, evaluation pitfalls</li>\n</ul>\n</div>\n</div>\n<p>If a slide feels hard, the <em>Prerequisites</em> box tells you which earlier module to reopen.</p>\n",
+      "title": "Hop 2 · Why toy examples before symbols",
+      "lead": "You need this habit because every later derivation starts with a 1-D or 2-D numeric case.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Orientation</p>\n<p>Graduate courses often open with a definition. That works if you already own the intuition. If you are a bit behind — which is normal in SPML’s first weeks — a definition of “operator norm” without a 1×1 matrix feels like fog. The walkthrough rule is: <em>compute a toy case first</em>, then write the general formula as the same computation with more indices.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up contrast</p>\n<p>Symbol-first: “‖W‖₂ = σ_max(W).” Exam-cram mode memorizes it. Walkthrough mode: take W = (3), note that stretching x by 3 changes lengths by exactly 3, then ask what “worst stretch” means for a 2×2 diagonal matrix diag(2,0.5). Only then does σ_max feel inevitable rather than mystical.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why this is hop 2 for the whole course</p>\n<p><em>Almost every HW1 proof is a “worst case over a set.” Toy examples make the set finite in your head (two points, two coordinates) before the supremum symbol appears. Skipping toys is how Master’s students get stuck two weeks later on Lipschitz proofs.</em></p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if the toy feels too easy?</p>\n<p>Good — that means the later algebra is just bookkeeping. If the toy feels hard, stop and fix the toy before reading the general slide. The platform’s <code>box example</code> blocks are not optional garnish.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Whenever a later module starts with numbers like ε=0.1 and g=(3,−2), treat that as the real lesson; the boxed formula is the summary, not the starting point.</p></aside>\n"
+    },
+    {
+      "title": "Hop 2 · What HW1 problems look like",
+      "lead": "Skim the shape of Homework 1 so each module knows what it is for.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Orientation</p>\n<p>Before caring about box CSS classes, peek at what the homework actually asks. HW1 theory mixes analysis language (suprema, norms, Lipschitz) with attack algorithms (FGSM, PGD). If you do not know which problem family a module serves, the deck feels like random math.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up map (one sentence each)</p>\n<ul>\n<li><strong>Problem 1:</strong> show that the Lipschitz constant of x ↦ Wx, the operator norm ‖W‖₂, and σ_max(W) are the same number.</li>\n<li><strong>Problem 2:</strong> nest ℓ<sub>p</sub> balls and compute sharp Euclidean sizes of ℓ₁ / ℓ∞ spheres.</li>\n<li><strong>Problem 3:</strong> margins, dual norms, and how regularization relates to geometric distance to the decision boundary.</li>\n<li><strong>Problem 4:</strong> FGSM as a linear max over an L∞ box, plus a Taylor remainder that can erase the predicted gain.</li>\n</ul></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why open the PDF early</p>\n<p><em>You are not solving HW1 in this module. You are planting landmarks so that when Module 03 says “spectral norm,” you already know Problem 1 is waiting. Landmarks beat vague motivation.</em></p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Corner</p>\n<p>Practical notebooks P01–P03 are the engineering mirrors of the theory. If theory slides feel abstract, open the notebook’s first markdown cell and ask: which threat model (ℓ<sub>p</sub>, ε) is this implementing?</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Modules 01–12 mostly feed Problems 1–3; modules 13–16 feed attack evaluation and patches. Reopen this mental map whenever a slide feels purposeless.</p></aside>\n",
+      "sources": [
+        {
+          "label": "HW1 theoretical PDF",
+          "path": "../hw1/SPML-HW1-Theoretical.pdf"
+        },
+        {
+          "label": "HW1 theory solutions",
+          "path": "../hw1/theory-solutions.html"
+        }
+      ]
+    },
+    {
+      "title": "Hop 2 · KaTeX, navigation, and TOC chrome",
+      "lead": "Fight the math, not the UI — know Next, TOC, sources, and playground Run.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">UI glossary</p>\n<ul>\n<li><strong>Next / Previous</strong> (or ←/→ / Space): move one slide inside the current module.</li>\n<li><strong>Left TOC</strong>: jump between modules without losing your place in the catalog.</li>\n<li><strong>Sources / videos</strong>: links under a slide to local PDFs under <code>resources/</code> or external lectures.</li>\n<li><strong>Run Python</strong>: appears under <code>pre.playground</code> blocks — Pyodide runs the snippet in-browser.</li>\n<li><strong>Quiz choices</strong>: click an answer; feedback explains <em>why</em>, including wrong options.</li>\n</ul></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up: one navigation drill</p>\n<p>Open this module’s TOC entry, advance three slides with Space, open one source link in a new tab, then return and go Previous once. If that felt clumsy, practice it now — later modules assume you can jump to Lec2 page ranges without breaking flow.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why KaTeX matters</p>\n<p><em>Formulas render client-side. If a slide looks like raw TeX for a second, wait; if it stays broken, refresh. Never memorize a mangled string like <code>\\|W\\|_2</code> as the “real” notation — the rendered ‖W‖₂ is what the homework uses.</em></p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if JSON looks scary?</p>\n<p>You only need to <em>read</em> slides here. Extending the deck means adding a file under <code>content/modules/</code> and registering it in <code>content/manifest.json</code> — no build step. Editing is optional; studying is the default job.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Navigation is muscle memory. Spend two minutes now so later you can focus on dual norms instead of “where is the PDF?”</p></aside>\n",
+      "sources": [
+        {
+          "label": "SPML teach README",
+          "path": "README.md"
+        },
+        {
+          "label": "Resource catalog",
+          "path": "resources/catalog.html"
+        }
+      ]
+    },
+    {
+      "title": "Hop 1 · Walkthrough slide sequence",
+      "lead": "Most modules follow the same rhythm so your brain knows what to expect.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">The intended order</p>\n<ol>\n<li><strong>Ask / orient</strong> — what question are we answering?</li>\n<li><strong>Hop-2 / hop-1 clusters</strong> — prerequisites taught as full slides.</li>\n<li><strong>Warm-up</strong> — a tiny example you can compute by hand.</li>\n<li><strong>Main derivation</strong> — stepped, with italic <em>why</em> notes.</li>\n<li><strong>Diagram / history / applications</strong> — picture + who cared + where it shows up.</li>\n<li><strong>Corners &amp; what-ifs</strong> — zero, infinity, equalities that break.</li>\n<li><strong>Playground + practice</strong> — run code; short self-test.</li>\n<li><strong>HW sample</strong> — a fragment from HW1 theory or practicals.</li>\n<li><strong>Micro-quiz + glossary bridge</strong> — check yourself; name the next module.</li>\n</ol></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up: map one future title</p>\n<p>Imagine a slide titled “Spectral norm.” Exam-cram mode: memorize ‖W‖₂=σ_max and move on. Walkthrough mode: ask <em>why</em> that number is the worst stretch of x↦Wx, try a 1×1 matrix first, then check the corner W=0. This deck is built for the second mode.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why a fixed rhythm?</p>\n<p><em>Jumping straight to sup or SVD is how students get stuck later on Lipschitz proofs. Warm-ups and corners make the abstract object feel finite. The rhythm is scaffolding, not bureaucracy.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>If a module ever dumps a formula in paragraph one with no warm-up, that is a writing bug — reopen an earlier hop slide or the draft notes, not your self-worth.</p></aside>\n"
+    },
+    {
+      "title": "Hop 1 · Box vocabulary (def / intuition / watch / …)",
+      "lead": "Each colored box has a job — learn the jobs so you know what to do with them.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Box types you will see</p>\n<ul>\n<li><code>box think</code> / <code>box prereq</code> — orient or name missing background.</li>\n<li><code>box example</code> / <code>box practice</code> — warm-ups and checks.</li>\n<li><code>box intuition</code> — italic <em>why</em> for a step or formula.</li>\n<li><code>box watch</code> / <code>box corner</code> / <code>box whatif</code> — traps and edge cases.</li>\n<li><code>box result</code> — a takeaway you should be able to restate out loud.</li>\n<li><code>box hwq</code> / <code>box hwsol</code> — homework fragments (try before revealing the solution box).</li>\n<li><code>box def</code> — glossary / definition on first use of a term.</li>\n</ul></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up: one study habit</p>\n<p>Cover the <code>hwsol</code> box with your hand first. Struggle 2–3 minutes. Then compare. If you peek immediately, you train recognition, not recall — and HW1 grading rewards recall under time pressure.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why so many box names?</p>\n<p><em>They encode cognitive moves. “Watch” means slow down; “intuition” means do not skip the italic why; “result” means close the laptop and restate. Without labels, everything becomes undifferentiated prose and you skim.</em></p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if two boxes disagree?</p>\n<p>They should not on facts. If a <code>result</code> seems to contradict a <code>corner</code>, the corner usually restricts the result’s assumptions (e.g. “finite Lipschitz only if …”). Read assumptions before panicking.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Treat box titles as verbs: orient, try, ask why, poke holes, box the answer.</p></aside>\n"
+    },
+    {
+      "title": "Hop 1 · Linking slides to HW1 theory",
+      "lead": "Every module should leave you able to point at a homework sentence it unlocks.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Orientation</p>\n<p>A slide that never touches HW1 is still allowed (foundations), but you should still be able to say which problem family it feeds. The link is often in a <code>sources</code> list or an <code>hwq</code> box — follow it once per module.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up protocol</p>\n<p>Open <a href=\"../hw1/theory-solutions.html\">HW1 theory solutions</a> for Problem 1’s statement only. Before reading the walkthrough answer, write one sentence: “This is asking me to show that ____ equals ____ equals ____.” A good one-liner: “Show that the Lipschitz constant of x↦Wx, the operator norm ‖W‖₂, and σ_max(W) are the same number.”</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why the one-liner matters</p>\n<p><em>That sentence is your compass while reading Modules 01 and 03. Without it, you collect facts. With it, you know when you are done.</em></p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Watch</p>\n<p>Do not paste solution HTML into your submission. The walkthrough pages are study notes. Your submitted writeup should be in your own words with your own derivation order.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Study loop: module → one-liner → toy calculation → homework fragment → quiz.</p></aside>\n",
+      "sources": [
+        {
+          "label": "HW1 theoretical PDF",
+          "path": "../hw1/SPML-HW1-Theoretical.pdf"
+        },
+        {
+          "label": "HW1 theory solutions",
+          "path": "../hw1/theory-solutions.html"
+        }
+      ]
+    },
+    {
+      "title": "Learning path map (foundations → attacks)",
+      "lead": "Work bottom-up the first time; then reopen selectively while solving HW1.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Two layers</p>\n<div class=\"two\">\n<div class=\"box\"><h3>Bottom (foundations)</h3>\n<ul>\n<li>Sets, norms, matrices, SVD</li>\n<li>Gradients, Hessian, Taylor</li>\n<li>Gaussians, high-d geometry, convexity</li>\n<li>GD steps, logistic, margins</li>\n</ul></div>\n<div class=\"box\"><h3>Top (HW1 attacks)</h3>\n<ul>\n<li>Lipschitz / spectral instability</li>\n<li>Dual norms → exact linear attacks</li>\n<li>FGSM, PGD, evaluation pitfalls</li>\n<li>Patches roadmap</li>\n</ul></div>\n</div></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up: pick a reopen plan</p>\n<p>If Problem 1 feels stuck, reopen 01 (sup / Lipschitz language), 03 (spectral / SVD), and 02 if norms feel shaky — not 14-FGSM. If Problem 4 feels stuck, reopen 09 (dual norms) and 04 (input gradients) before memorizing sign(grad).</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why order the first pass</p>\n<p><em>Attack modules assume you can say “L∞ ball” and “∇ₓ L” without flipping back every sentence. A single sequential pass builds that fluency; later random-access is fine.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>First pass: 00→16 in order. Homework pass: jump via the TOC using the map above.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Path map with dates</p>\n<p>Foundations (01–09) before attacks (14–16) is not snobbery — FGSM is one line once dual norms and ∇_x exist.\nI pencil a calendar: finish 03 before attempting P1; finish 11–12 before P3.</p>\n<p>What if I peek at patches early out of curiosity? Fine, but I refuse to code EOT until PGD projection is fluent.\n<em>Why a map at all:</em> without it I reopen FGSM when the real hole is a missing supremum definition.</p>\n</aside>\n",
       "videos": [
         {
           "label": "3Blue1Brown — Essence of linear algebra (playlist)",
@@ -32,6 +97,116 @@
         {
           "label": "3Blue1Brown — Essence of calculus (playlist)",
           "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDMsr9K-rj53DwVRMYO3t5Yr"
+        }
+      ]
+    },
+    {
+      "title": "Diagram: study loop as a flowchart",
+      "lead": "Picture the loop you will repeat for every module.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">How to read the figure</p>\n<p>The SVG below is the study protocol as a cycle: orient → toy → derive with why → corner poke → practice/playground → HW one-liner → quiz. If you exit early after “derive,” you have notes without retention. If you only quiz without toys, you get false confidence.</p></aside>\n<figure class=\"media\" aria-label=\"study loop flowchart\">\n<svg viewBox=\"0 0 520 260\" width=\"100%\" style=\"max-width:560px;background:#fffdf9;border:1px solid #ddd4c6;border-radius:8px\">\n  <rect x=\"20\" y=\"100\" width=\"90\" height=\"44\" rx=\"6\" fill=\"#f0eef5\" stroke=\"#5c3d6e\"/>\n  <text x=\"35\" y=\"126\" font-size=\"12\" fill=\"#1a1814\">1 Orient</text>\n  <rect x=\"130\" y=\"100\" width=\"90\" height=\"44\" rx=\"6\" fill=\"#eef5f0\" stroke=\"#2f5d3a\"/>\n  <text x=\"148\" y=\"126\" font-size=\"12\" fill=\"#1a1814\">2 Toy</text>\n  <rect x=\"240\" y=\"100\" width=\"100\" height=\"44\" rx=\"6\" fill=\"#fff6ef\" stroke=\"#8b3a2b\"/>\n  <text x=\"250\" y=\"126\" font-size=\"12\" fill=\"#1a1814\">3 Derive+why</text>\n  <rect x=\"360\" y=\"100\" width=\"90\" height=\"44\" rx=\"6\" fill=\"#fffdf2\" stroke=\"#5a5348\"/>\n  <text x=\"372\" y=\"126\" font-size=\"12\" fill=\"#1a1814\">4 Corner</text>\n  <rect x=\"130\" y=\"180\" width=\"100\" height=\"44\" rx=\"6\" fill=\"#eef5f0\" stroke=\"#2f5d3a\"/>\n  <text x=\"140\" y=\"206\" font-size=\"12\" fill=\"#1a1814\">5 Playground</text>\n  <rect x=\"250\" y=\"180\" width=\"90\" height=\"44\" rx=\"6\" fill=\"#f0eef5\" stroke=\"#5c3d6e\"/>\n  <text x=\"268\" y=\"206\" font-size=\"12\" fill=\"#1a1814\">6 HW link</text>\n  <rect x=\"360\" y=\"180\" width=\"90\" height=\"44\" rx=\"6\" fill=\"#fff6ef\" stroke=\"#8b3a2b\"/>\n  <text x=\"380\" y=\"206\" font-size=\"12\" fill=\"#1a1814\">7 Quiz</text>\n  <path d=\"M110 122 H130\" stroke=\"#5a5348\" marker-end=\"url(#a)\"/>\n  <path d=\"M220 122 H240\" stroke=\"#5a5348\"/>\n  <path d=\"M340 122 H360\" stroke=\"#5a5348\"/>\n  <path d=\"M405 144 V180\" stroke=\"#5a5348\"/>\n  <path d=\"M360 202 H340\" stroke=\"#5a5348\"/>\n  <path d=\"M250 202 H230\" stroke=\"#5a5348\"/>\n  <path d=\"M130 202 H65 V144\" stroke=\"#5a5348\"/>\n  <text x=\"20\" y=\"40\" font-size=\"13\" fill=\"#5a5348\">SPML study loop (repeat per module)</text>\n  <text x=\"20\" y=\"60\" font-size=\"12\" fill=\"#5a5348\">Exit only after you can restate the result box out loud.</text>\n</svg>\n<figcaption class=\"plot-cap\">Inline SVG: orient → toy → derive → corner → playground → HW → quiz, then loop.</figcaption>\n</figure>\n<aside class=\"box intuition\"><p class=\"box-title\">Why a diagram for a meta-module?</p>\n<p><em>Deep teaching asks for plots/diagrams even when the “object” is a study habit. Externalizing the loop makes it checkable — you can literally ask “did I hit step 4?”</em></p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if time is short?</p>\n<p>Never skip steps 2 and 4. Skipping history is sad but recoverable; skipping toys and corners is how false fluency forms.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Flowchart reading</p>\n<p>Each arrow is a habit edge: stuck on algebra → reopen hop-2; stuck on code → rerun playground toy;\nstuck on threat model → rewrite the constraint set in symbols. The chart is useless if I only admire it.</p>\n<p>What if my loop never hits “corner”? Then quiz “what breaks if” items will feel unfair later.\nWarm-up: pick today’s module and literally draw the loop on paper with one note per node.</p>\n</aside>\n"
+    },
+    {
+      "title": "History: why interactive walkthroughs for SPML",
+      "lead": "From lecture PDFs to a deck that refuses black-box theorem names.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">How this idea showed up</p>\n<p>Classical robust-ML courses (and this one) ship dense lecture PDFs — Boyd-style convex language, Vershynin-style high-d geometry, Goodfellow/Madry attack slides. Students who are slightly behind bounce off “by Hölder” and “by Weyl” without a local derivation. The student-walkthrough + deep-teaching bar in this repository exists to force toy cases, two-hop prerequisites, quizzes, and playgrounds into every module.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">What “deep” means here (concrete)</p>\n<p>Per module: ≥12 slides or ≥3500 words; each slide ≥120 words or a rich media/playground block; micro-quiz ≥3; hop-1 and hop-2 taught as clusters; glossary on first use; cite real sources from <code>research.json</code>; never invent contest problems.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why SPML specifically</p>\n<p><em>Adversarial examples sit at the intersection of analysis and algorithms. If either side is thin, you get cargo-cult FGSM. The deck’s job is to make the dual-norm geometry and the autodiff plumbing both feel inevitable.</em></p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Applications of the deck itself</p>\n<p>Use it for: (1) first-pass learning, (2) homework reopen, (3) oral-exam rehearsal (restate each <code>result</code> box), (4) debugging P01 when math and code disagree — check the playground first.</p></aside>\n",
+      "sources": [
+        {
+          "label": "Deep teaching bar",
+          "path": "../../_shared/student-walkthrough/DEEP_TEACHING.md"
+        },
+        {
+          "label": "Student walkthrough README",
+          "path": "../../_shared/student-walkthrough/README.md"
+        }
+      ]
+    },
+    {
+      "title": "Code playground: TOC checklist script",
+      "lead": "Tiny Pyodide habit check — print which study steps you claim you did.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">What to do here</p>\n<p>This is not ML math yet — it is a habit playground. Edit the boolean flags to match how you studied <em>this</em> module, run the snippet, and read the printed next action. The point is to make “I skimmed” visible. Later modules replace this with norms, gradients, and FGSM toys; the Run button is the same.</p></aside>\n<pre class=\"playground\">\nsteps = {\n    \"oriented\": True,\n    \"did_toy_example\": True,\n    \"read_italic_why\": True,\n    \"poked_a_corner\": False,\n    \"opened_hw_link\": False,\n    \"will_take_quiz\": True,\n}\norder = [\"oriented\", \"did_toy_example\", \"read_italic_why\", \"poked_a_corner\", \"opened_hw_link\", \"will_take_quiz\"]\nfor k in order:\n    mark = \"OK\" if steps[k] else \"MISSING\"\n    print(f\"[{mark}] {k}\")\nmissing = [k for k in order if not steps[k]]\nif not missing:\n    print(\"Loop complete — restate the result box out loud, then quiz.\")\nelse:\n    print(\"Next action: fix\", missing[0])\n</pre>\n<aside class=\"box practice\"><p class=\"box-title\">Practice inside the playground</p>\n<p>Set <code>poked_a_corner=True</code> only after you can name one what-if from this module (e.g. “what if I skip warm-ups?”). Set <code>opened_hw_link=True</code> only after you actually opened the HW1 PDF once.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why a playground on a meta-module?</p>\n<p><em>Deep teaching requires code/playground where the platform allows it. A checklist script trains the Run button before the stakes involve gradients.</em></p></aside>\n\n<aside class=\"box intuition\"><p class=\"box-title\">Playground as a checklist</p>\n<p>Running the TOC script is not busywork — it forces module ids into muscle memory so I can jump when HW cites them.\nExtend the checklist with a personal column: “toy computed? corner named?”</p>\n<p>What if Pyodide is slow once? The math checklist still works offline on paper.\n<em>Why code here:</em> Module 00 is about process; the script is a process prosthetic.</p>\n</aside>\n"
+    },
+    {
+      "title": "Practice + sample study protocol for HW1",
+      "lead": "Textbook-style drill, then the actual homework bridge.",
+      "html": "\n<aside class=\"box practice\"><p class=\"box-title\">Practice</p>\n<ol>\n<li>Name the walkthrough order in ≤5 words per stage (ask → … → bridge).</li>\n<li>For HW1 Problem 1 (Lipschitz of Wx), which foundation modules would you reopen first?</li>\n<li>Which box type should you cover with your hand before peeking?</li>\n</ol></aside>\n<aside class=\"box hwsol\"><p class=\"box-title\">Sketched solution</p>\n<p>(1) Ask → warm-up → derive with why → corners → practice → HW sample → bridge (hop clusters included). (2) Modules 01 (sup / Lipschitz), 03 (spectral / SVD), and 02 if norms feel shaky. (3) <code>hwsol</code>.</p></aside>\n<aside class=\"box hwq\"><p class=\"box-title\">Sample from homework (study protocol)</p>\n<p>Open the HW1 theoretical PDF. Write one sentence per problem stating what equality or bound is being asked — before reading any solution walkthrough. Keep that sticky note while studying modules 01–15.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Put together</p>\n<p>Ask → warm-up → derive with <em>why</em> → corners → practice → HW sample → bridge. For Problem 1, start with 01 and 03.</p></aside>\n\n<aside class=\"box practice\"><p class=\"box-title\">Study protocol I will actually follow</p>\n<p>Tonight’s protocol: pick one HW1 problem, list prerequisite modules, do one toy from each, then attempt 15 minutes\nof the proof without notes. Compare to hwsol only after. That beats rereading slides passively for an hour.</p>\n<p>What if I fail the 15-minute attempt? That is data — which hop-2 definition was missing — not a moral failure.\nWrite the missing definition on a sticky before a second attempt.</p>\n</aside>\n",
+      "sources": [
+        {
+          "label": "HW1 theoretical PDF",
+          "path": "../hw1/SPML-HW1-Theoretical.pdf"
+        },
+        {
+          "label": "Course Lec2 (current)",
+          "path": "resources/slides/current/Lec2.pdf"
+        }
+      ]
+    },
+    {
+      "title": "Micro-quiz",
+      "lead": "Conceptual + numeric-ish + what-breaks-if.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Check yourself</p>\n<p>Answer without scrolling if you can. Wrong choices still teach — read the feedback. If an item feels unfair, a hop-2 habit is still fuzzy: toys before symbols, box roles, or the HW1 landmark map.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up before you click</p>\n<p>Quick mental check: name three box types and what you should <em>do</em> when you see each. If that is easy, the quiz will feel fair.</p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">What breaks if…</p>\n<p>One item asks what fails if you skip warm-ups. The answer is not “the PDF disappears” — it is that later supremum proofs have nowhere to sit in your head.</p></aside>\n\n<aside class=\"box practice\"><p class=\"box-title\">Quiz mindset</p>\n<p>Answer from arithmetic or definitions, not from vibe. If two choices feel familiar, recompute the tiny example\nfrom the matching module. The quiz is a smoke test for walkthrough habits, not a grade.</p>\n<p>What if I miss one? Reopen that module’s corner slide before continuing the path map.\n<em>Why not rush:</em> Module 00’s quiz trains meta-habits that pay rent on every later micro-quiz.</p>\n</aside>\n",
+      "quiz": [
+        {
+          "q": "What is the intended first cognitive move on a new module slide cluster?",
+          "choices": [
+            "Memorize the boxed formula, then skim examples",
+            "Orient / ask what is being asked, then do a toy warm-up before general symbols",
+            "Jump to the micro-quiz to test prior knowledge only",
+            "Open FGSM immediately regardless of module number"
+          ],
+          "answer": "Orient / ask what is being asked, then do a toy warm-up before general symbols",
+          "why": "Walkthrough order starts with ask/orient and warm-up. Formulas come after toys so they summarize experience."
+        },
+        {
+          "q": "You are stuck on HW1 Problem 1 (Lipschitz of x↦Wx). Best reopen set?",
+          "choices": [
+            "Only module 14-FGSM",
+            "Modules 01 (sup/Lipschitz language) and 03 (spectral/SVD), plus 02 if norms are shaky",
+            "Only module 07 high-d geometry",
+            "Only the patches roadmap"
+          ],
+          "answer": "Modules 01 (sup/Lipschitz language) and 03 (spectral/SVD), plus 02 if norms are shaky",
+          "why": "Problem 1 is about worst stretch = operator norm = σ_max. FGSM/patches are later attack tooling."
+        },
+        {
+          "q": "What breaks if you skip warm-up toys and only read general definitions?",
+          "choices": [
+            "KaTeX will not render",
+            "Nothing — definitions are sufficient for HW1",
+            "Supremum / norm / attack proofs tend to feel like disconnected black boxes two weeks later",
+            "The TOC deletes itself"
+          ],
+          "answer": "Supremum / norm / attack proofs tend to feel like disconnected black boxes two weeks later",
+          "why": "Toys make worst-case sets finite in your head. Skipping them is the classic path to memorizing σ_max without meaning."
+        },
+        {
+          "q": "Which study habit matches box hwsol?",
+          "choices": [
+            "Always reveal it before attempting the hwq",
+            "Cover it, struggle 2–3 minutes, then compare",
+            "Ignore homework boxes entirely",
+            "Copy it verbatim into your submission PDF"
+          ],
+          "answer": "Cover it, struggle 2–3 minutes, then compare",
+          "why": "hwsol is for checking after effort. Copying into submissions is not the point of the walkthrough."
+        }
+      ]
+    },
+    {
+      "title": "Glossary, further study, next bridge",
+      "lead": "Every meta-term in one place, then Module 01.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Glossary (module sweep)</p>\n<ul>\n<li><strong>Student walkthrough</strong> — orient, toy, derive with why, corners, practice.</li>\n<li><strong>Two-hop teaching</strong> — teach prerequisites and their prerequisites as real slides.</li>\n<li><strong>Box vocabulary</strong> — think/example/intuition/watch/result/hwq/hwsol/def.</li>\n<li><strong>Micro-quiz</strong> — ≥3 end checks with feedback.</li>\n<li><strong>Playground</strong> — in-browser Python via Pyodide (<code>pre.playground</code>).</li>\n<li><strong>Sources</strong> — local PDFs / URLs attached to slides.</li>\n<li><strong>HW one-liner</strong> — one sentence stating what a homework part asks.</li>\n</ul></aside>\n<aside class=\"box result\"><p class=\"box-title\">Final takeaway</p>\n<p>Use the deck as a loop, not a PDF substitute. Toys and corners are mandatory; HW links tell you why the math exists; quizzes catch false fluency before grading does.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Further study</p>\n<ul>\n<li>Skim the deep-teaching bar once so you know what “done” means for a module.</li>\n<li>Keep Lec2 nearby when foundations start.</li>\n<li>Next module: <strong>01 — Sets, functions, supremum</strong> — worst-case stretch as a supremum over pairs.</li>\n</ul></aside>\n\n<aside class=\"box result\"><p class=\"box-title\">Glossary as exit ticket</p>\n<p>I should name: walkthrough order, box roles, HW1 problem map, and where FGSM sits relative to foundations.\nNext: Module 01 supremum/Lipschitz language — the grammar of worst-case stretch.</p>\n<p>What if I cannot explain “ask → warm-up → why → corner” without looking? Stay in 00 until I can.</p>\n</aside>\n",
+      "sources": [
+        {
+          "label": "Deep teaching bar",
+          "path": "../../_shared/student-walkthrough/DEEP_TEACHING.md"
+        },
+        {
+          "label": "Course Lec2 (current)",
+          "path": "resources/slides/current/Lec2.pdf"
+        },
+        {
+          "label": "Resource catalog",
+          "path": "resources/catalog.html"
         }
       ]
     }

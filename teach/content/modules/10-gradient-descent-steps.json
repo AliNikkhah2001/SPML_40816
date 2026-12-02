@@ -1,14 +1,157 @@
 {
   "id": "10-gradient-descent-steps",
-  "title": "Gradient steps & sign steps",
+  "title": "Gradient descent steps",
   "slides": [
     {
-      "title": "Descent vs ascent",
-      "html": "\n<p>Training: $x\\leftarrow x-\\alpha\\nabla_\\theta L$ (descent on parameters).</p>\n<p>Untargeted attack: $x\\leftarrow x+\\alpha\\nabla_x L$ (ascent on input), often with $\\mathrm{sign}(\\nabla_x L)$ under $L_\\infty$.</p>\n<p>Same computational graph, different objective variable and direction.</p>\n"
+      "title": "What are we trying to understand?",
+      "lead": "Gradient steps vs sign steps; step size η vs budget ε; oscillation on nonsmooth objectives.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Ask</p>\n<p>Optimization and attacks both move along gradient information. Training does x←x−η∇f (on parameters). FGSM-like attacks do x←x+ε sign(∇L) under L∞. This module compares those step rules, relates η to ε, and shows how nonsmooth losses can oscillate.</p></aside>\n<aside class=\"box def\"><p class=\"box-title\">Glossary</p>\n<ul>\n<li><strong>Gradient step</strong>: x←x−η∇f (descent).</li>\n<li><strong>Sign step</strong>: x←x−η sign(∇f) (ℓ∞ steepest under linear model).</li>\n<li><strong>Step size η</strong>: scale of the update.</li>\n<li><strong>Budget ε</strong>: feasible-set radius for attacks.</li>\n<li><strong>Projected step</strong>: update then Π_C(·).</li>\n</ul></aside>\n<aside class=\"box prereq\"><p class=\"box-title\">Two-hop</p>\n<p>Hop&nbsp;1: η∇ vs η sign, η vs ε, projected steps. Hop&nbsp;2: gradient direction (04), sign as dual of L∞ (09), when linear approx is bad (05).</p></aside>\n\n<aside class=\"box think\"><p class=\"box-title\">Why steps deserve their own module</p>\n<p>I already “know” x ← x − η∇f, but adversarial code is full of cousins: x ← x + α sign(∇),\nthen project back to an ε-ball. Mixing η (optimizer step) with ε (threat radius) is the bug that wasted\nan evening of my life on PGD. This module separates direction, step length, and feasible-set projection.</p>\n<p>Warm-up: minimize f(t)=½(t−3)² from t=0 with η=0.5. Gradients: f′=t−3, so steps go 0 → 1.5 → 2.25 → …\ntoward 3. Same math as ascent if we flip the sign. What if η=3? First step jumps to 9, then oscillates —\nstep size is not a free “make it faster” dial without looking at curvature.</p>\n</aside>\n",
+      "sources": [
+        {
+          "label": "3B1B GD",
+          "url": "https://www.youtube.com/watch?v=IHZwWFHWa-w"
+        },
+        {
+          "label": "Goodfellow FGSM",
+          "url": "https://arxiv.org/abs/1412.6572"
+        },
+        {
+          "label": "Madry lab Lec11",
+          "url": "https://people.csail.mit.edu/madry/6.883-Spring18/files/lecture_11.pdf"
+        },
+        {
+          "label": "HW1 Problem 4",
+          "path": "../hw1/SPML-HW1-Theoretical.pdf"
+        }
+      ]
     },
     {
-      "title": "Step size matters",
-      "html": "\n<p>HW1’s scalar counterexample $L(z)=1+10z-8z^2$ with $\\alpha=\\varepsilon=1/2$ shows large sign-steps can <em>decrease</em> loss and oscillate — more iterations ≠ better final point.</p>\n<div class=\"box warn\">Always track the best iterate by loss when evaluating attacks.</div>\n"
+      "title": "Hop 2 · Gradient direction recall",
+      "lead": "Steepest ascent in ℓ₂ is ∇/‖∇‖₂.",
+      "html": "\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>∇f=(3,−4), ‖∇f‖₂=5. Unit steepest ascent (3/5,−4/5). A step η∇f moves distance η‖∇f‖₂ — step length couples to gradient magnitude.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why</p>\n<p><em>Sign steps deliberately ignore magnitude per coordinate (except zeros) because the L∞ linear maximizer saturates.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>ℓ₂ geometry ↔ raw/normalized gradient; L∞ geometry ↔ sign.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Gradient direction, slowly</p>\n<p>For f(x,y)=3x+4y, ∇f=(3,4). The unit Euclidean direction is (3/5,4/5). A step of length η=0.1\nchanges f by about 0.1·5=0.5 to first order. Under an L₂ ball constraint ‖δ‖₂≤ε, the best linear ascent\nputs all budget along ∇/‖∇‖₂.</p>\n<p><em>Why recall this before sign steps:</em> sign(∇) is optimal for a different ball. If I blindly use\nEuclidean normalization inside an L∞ threat model, I leave attack budget on the table. What if ∇=0?\nNo first-order direction helps; you are at a critical point (or a flat region).</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 2 · Sign as dual of L∞",
+      "lead": "max ⟨g,δ⟩ over ‖δ‖∞≤ε is ε‖g‖₁ at δ=ε sign(g).",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Recall derivation spirit</p>\n<p>Coordinates separate: each g_i δ_i is maximized at δ_i=ε sign(g_i). That is why FGSM’s shape is sign, not ∇/‖∇‖.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>g=(2,−5,0), ε=0.1 → δ=(0.1,−0.1,0), value 0.7.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Sign steps are dual-norm optimal steps for L∞ linear models.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Sign steps from dual norms</p>\n<p>On the box ‖δ‖_∞≤ε, maximize ⟨g,δ⟩. Each coordinate independently picks δ_i=ε sign(g_i)\n(with any choice at 0). The optimal value is ε‖g‖₁. Example: g=(0.2,−1.5,0), ε=0.1 → δ=(0.1,−0.1,0),\ninner product 0.17.</p>\n<p><em>Why this is “dual of L∞”:</em> the dual of ‖·‖_∞ is ‖·‖₁, and max_{‖δ‖_∞≤ε}⟨g,δ⟩=ε‖g‖₁.\nWhat if I used δ=ε g/‖g‖₂ instead? Here ‖g‖₂≈1.513, δ≈(0.013,−0.099,0), inner product ≈0.151 &lt; 0.17.\nSame ε, worse linear gain — wrong geometry for the threat model.</p>\n</aside>\n<aside class=\"box example\"><p class=\"box-title\">More dual-norm drills</p>\n<p>Try g=(−0.4,0.4,0.4), ε=0.25. sign(g)=(−1,1,1), δ=ε sign(g), ⟨g,δ⟩=0.25·1.2=0.3=ε‖g‖₁.\nIf I zero out the last coordinate of δ “to be sparse,” inner product drops to 0.25·0.8=0.2 — sparsity is not free under L∞ linear objectives.</p>\n<p><em>Why homework dual norms show up:</em> worst-case score shift is ε‖w‖_*. Sign steps are the constructive maximizers for p=∞.\nWhat if ties g_i=0? Any δ_i∈[−ε,ε] is optimal; implementations usually pick 0 via sign(0)=0.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 2 · When the linear approximation is bad",
+      "lead": "Large η or ε + curvature ⇒ overshoot / oscillation.",
+      "html": "\n<aside class=\"box example\"><p class=\"box-title\">Warm-up 1-D</p>\n<p>f(x)=|x|. Subgradient at x&gt;0 is +1. Descent x←x−η sign(x) with η&gt;|x| jumps over 0 and can oscillate between sides if you always take full steps.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why</p>\n<p><em>Same mechanism as FGSM failing under large curvature: the local linear model is trusted too far.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Step length is a trust-region parameter, not a free fashion choice.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">When linear steps lie</p>\n<p>Take f(x)=x⁴ around 0. f′(0)=0, so the linear model says “no move helps,” but moving still raises f.\nOr take f(x)=|x| at x=0: subgradients fill [−1,1]; a naive sign(0)=0 step stalls even though every direction\nincreases f immediately outside 0.</p>\n<p>For smooth bowls, large η overshoots: f(x)=½x², x=1, η=3 → x_new=1−3·1=−2, |f| grew.\n<em>Why PGD uses small α:</em> each step trusts a local linearization; projection keeps you in the ε-ball while\nmany tiny sign steps accumulate. What if α=ε in one shot? That is FGSM — fine for linear losses, shakier for curved ones.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 1 · Gradient descent vs sign descent/ascent",
+      "lead": "Write the two templates side by side.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Templates</p>\n<p>Descent (training-like): θ←θ−η∇_θ L. Attack ascent (ℓ₂): x←x+α ∇_x L / ‖∇_x L‖₂. Attack ascent (ℓ∞): x←x+α sign(∇_x L). FGSM uses α=ε in one shot; PGD uses smaller α with many projections.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>Same g=(3,−4). ℓ₂ unit step: (0.6,−0.8). Sign step: (1,−1) before scaling by α. Different directions!</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Threat model (which ball) picks the step shape.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Descent vs sign ascent side by side</p>\n<p>Training: θ ← θ − η ∇_θ L (descend training loss in parameters).\nUntargeted attack: x ← x + α sign(∇_x L) (ascend loss in the input), then project.\nSame autograd tape, opposite goals and usually different norms for the step shape.</p>\n<p>Numeric toy: L(x)=−3x on ℝ, start x=0. Gradient descent on x with η=0.1 goes to −0.3 (loss decreases… wait,\n∇_x L=−3, descent adds −η(−3)=+0.3, x=0.3, L=−0.9, actually decreased). Ascent uses +.\n<em>Why I write both lines every time:</em> notebooks mix train() and attack() loops; the sign in front of the step\nis the entire semantic difference.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 1 · Step size η vs budget ε",
+      "lead": "Relate learning rates to attack radii.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Orientation</p>\n<p>In unconstrained GD, η is a learning rate. In attacks, the iterate must stay in B(x0,ε). Either each step is tiny and projected, or one step uses α=ε (FGSM). Confusing η with ε is a common notebook bug.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>ε=8/255, PGD with 10 steps often uses α≈ε/4 or similar — not α=ε each time (that would waste budget bouncing on the boundary).</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why</p>\n<p><em>Multi-step methods need room to re-linearize inside the ball; full-budget every step is a different algorithm.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Name α (step) and ε (radius) separately in code.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">η versus ε, with a PGD sketch</p>\n<p>ε is the radius of the allowed set, e.g. ‖x−x₀‖_∞≤ε. α (sometimes also called η in code) is how far\none iteration moves before projection. You can have α=ε/4 with 10 iterations, or α=ε with 1 iteration (FGSM).</p>\n<p>Warm-up: x₀=0, ε=0.5, α=0.2, always ascending with g=+1 in 1-D. Path: 0→0.2→0.4→0.5 (clipped)→0.5…\nBudget saturates; further steps do nothing new. What if α=0.6&gt;ε? First step goes to 0.6 then projects to 0.5 —\nyou wasted the overshoot. <em>Why not set α=ε always:</em> multi-step PGD with smaller α can follow a changing\n∇_x along a curved loss better than one full jump.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 1 · Projected steps",
+      "lead": "Update then Π_C — the PGD skeleton.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Projected gradient</p>\n<p>x_{t+1}=Π_C(x_t + α sign(∇L(x_t))) for L∞ attacks (ascent). Π_C clips into the box around x0 (and pixel domain). Convexity of C (Module 08) makes Π well-defined.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>x0=0, ε=0.1, step proposes 0.15 → clip to 0.1. Budget respected.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>PGD = iterate (linearized sign step + projection).</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Projection as part of the step</p>\n<p>Unconstrained sign ascent can leave the threat model. Projection Π_C(z) = argmin_{c∈C}‖z−c‖₂\nfor C={x:‖x−x₀‖_∞≤ε} is coordinate clipping into [x₀−ε,x₀+ε].</p>\n<p>Example: x₀=(0,0), ε=0.3, z=(0.5,−0.1) → Π(z)=(0.3,−0.1). The first coordinate was illegal; the second was fine.\n<em>Why Euclidean projection onto a box is clipping:</em> the squared distance separates by coordinates.\nWhat if C is an L₂ ball? Projection scales the vector back to radius ε; sign steps then need a different\nprojection partner. Mixing box projection with L₂ steps is a threat-model bug.</p>\n</aside>\n",
+      "sources": [
+        {
+          "label": "Madry lab Lec11",
+          "url": "https://people.csail.mit.edu/madry/6.883-Spring18/files/lecture_11.pdf"
+        }
+      ]
+    },
+    {
+      "title": "Warm-up: 1-D oscillation on |x|",
+      "lead": "Full steps can chatter.",
+      "html": "\n<aside class=\"box example\"><p class=\"box-title\">Numeric</p>\n<p>Start x=0.25, η=0.2, descent on |x| via x←x−η sign(x): 0.25→0.05→−0.15→0.05→… oscillates. Smaller η=0.05: 0.25→0.20→…→0 smoothly until it hits the kink scale.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Nonsmooth + large steps ⇒ chatter; attacks inherit this near decision boundaries.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Oscillation on |x|</p>\n<p>Minimize f(x)=|x| with “gradient” sign(x) for x≠0, step x ← x − η sign(x).\nStart x=0.3, η=0.5: 0.3→−0.2→0.3→−0.2… chatter across 0. Start x=0.3, η=0.1: 0.3→0.2→0.1→0→0 (if we stop at 0).</p>\n<p><em>Why this matters for attacks:</em> nonsmooth losses and ReLU kinks create similar overshoot when α is large.\nWhat if we use a diminishing step size η_t=1/t? Eventually we settle, but PGD usually keeps α fixed and relies\non projection + iteration count instead.</p>\n</aside>\n<aside class=\"box example\"><p class=\"box-title\">Chatter vs projection</p>\n<p>On |x| with projection onto [−0.3,0.3] after each step, large η still flips sign but cannot wander to ±10.\nThat is PGD’s safety rail: even bad step sizes stay inside the budget set.\nStart x=0.25, η=0.4, project to [−0.3,0.3]: 0.25→−0.15→0.25→… still chatters, now inside the interval.</p>\n<p>What if the set were nonconvex? Projection might jump discontinuously and chatter becomes wilder.\nModule 08’s uniqueness talk is why we like boxes.</p>\n</aside>\n"
+    },
+    {
+      "title": "Diagram: ℓ2 vs sign arrows",
+      "lead": "SVG comparison.",
+      "html": "\n<figure class=\"media\" aria-label=\"steps\">\n<svg viewBox=\"0 0 420 200\" width=\"100%\" style=\"max-width:520px;background:#fffdf9;border:1px solid #ddd4c6;border-radius:8px\">\n  <line x1=\"40\" y1=\"160\" x2=\"200\" y2=\"40\" stroke=\"#2f5d3a\" stroke-width=\"3\"/>\n  <text x=\"50\" y=\"30\" font-size=\"12\" fill=\"#2f5d3a\">∇ direction (ℓ₂)</text>\n  <line x1=\"240\" y1=\"160\" x2=\"360\" y2=\"160\" stroke=\"#8b3a2b\" stroke-width=\"3\"/>\n  <line x1=\"240\" y1=\"160\" x2=\"240\" y2=\"40\" stroke=\"#8b3a2b\" stroke-width=\"3\"/>\n  <text x=\"260\" y=\"30\" font-size=\"12\" fill=\"#8b3a2b\">sign step toward a corner</text>\n  <rect x=\"220\" y=\"40\" width=\"140\" height=\"120\" fill=\"none\" stroke=\"#5a5348\" stroke-dasharray=\"4 3\"/>\n</svg>\n<figcaption class=\"plot-cap\">Inline SVG: raw gradient vs L∞ sign toward a box corner.</figcaption>\n</figure>\n\n<aside class=\"box example\"><p class=\"box-title\">Reading ℓ₂ vs sign arrows</p>\n<p>Picture g=(2,0.5). The Euclidean unit arrow mostly follows the first axis but still spends length on the second.\nThe sign arrow is (+1,+1) (before scaling by α), fully using both coordinates under L∞. The inner product with g\nis larger for the signed box move when compared at equal L∞ radius.</p>\n<p>Warm-up: ε=1, ⟨g, sign⟩=2.5, ⟨g, g/‖g‖₂⟩=‖g‖₂≈2.06. Same story as the dual-norm slide, now visual.\nWhat if g has a zero coordinate? Sign puts 0 there (or an arbitrary value in [−ε,ε] if you allow ties) —\ndo not spend budget flipping inert pixels unless your implementation’s sign(0) convention does.</p>\n</aside>\n",
+      "videos": [
+        {
+          "label": "3Blue1Brown — Gradient descent",
+          "url": "https://www.youtube.com/embed/IHZwWFHWa-w"
+        }
+      ]
+    },
+    {
+      "title": "History / applications",
+      "lead": "GD history meets FGSM/PGD.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">History</p>\n<p>Gradient descent is classical; sign-based methods appear in optimization (e.g. RPROP-like lore) and in adversarial ML via Goodfellow FGSM and Madry PGD. Madry lab Lecture 11 frames one-step vs multi-step projected attacks clearly.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Applications</p>\n<ul>\n<li>Training loops.</li>\n<li>FGSM/PGD implementations.</li>\n<li>Debugging step-size vs ε mismatches in P01/P02.</li>\n</ul></aside>\n\n<aside class=\"box think\"><p class=\"box-title\">History: from Cauchy to Madry</p>\n<p>Gradient descent is 19th-century calculus (Cauchy). Projected gradient methods are mid-20th-century\noptimization. Madry et al. popularized multi-step projected sign ascent as a practical adversary for deep nets\n(“PGD attack”), turning the old projected-gradient template into an evaluation standard.</p>\n<p>Application in this course: FGSM is one projected sign step; PGD is the iterated version; training with PGD\ninside the loop is adversarial training. What if someone reports robustness only against FGSM? You should worry\nthey under-attacked — Module 15’s evaluation hygiene is exactly that lesson.</p>\n</aside>\n"
+    },
+    {
+      "title": "Corners: η too large, α=ε every PGD step, zero grad",
+      "lead": "What-ifs.",
+      "html": "\n<aside class=\"box corner\"><p class=\"box-title\">Corners</p>\n<ul>\n<li>η huge: diverge / oscillate.</li>\n<li>α=ε each PGD iterate: effectively random-ish boundary hopping if signs flip.</li>\n<li>∇=0: sign undefined / zeros — flat regions.</li>\n<li>What if loss is discrete accuracy? Need continuous surrogate.</li>\n</ul></aside>\n\n<aside class=\"box corner\"><p class=\"box-title\">Corners that show up in code</p>\n<p>η too large on a quadratic: diverge or oscillate. α=ε every PGD step with T=1: just FGSM; with T&gt;1\nyou keep slamming the boundary and may need random starts (restarts) to explore. Zero grad regions: ReLU dead\nzones or saturated logistic → attack step becomes 0 even though a finite difference might still find a direction.</p>\n<p>What if the projection is forgotten? You measure a larger loss at an illegal x and congratulate yourself —\nthat number is not a valid ε-robustness claim. Always print ‖x−x₀‖_∞ after the loop.</p>\n</aside>\n\n<aside class=\"box intuition\"><p class=\"box-title\">Why these corners bite in PGD code</p>\n<p>Warm-up on f(t)=t² with η=3: the map t←t−3·2t = −5t explodes, which is the same “step past the linear regime” feeling when an attack step size ignores curvature. Setting α=ε on every iterate with many steps is not “more PGD”; it is repeatedly teleporting to the L∞ boundary along the current sign pattern, so you need random restarts if you care about attack success rates. Zero gradients from dead ReLUs are a different failure: the analytic step is defined, but it is the zero vector, so projection just returns the current point. What if you maximize discrete 0–1 accuracy with finite differences only? You leave the differentiable threat-model contract HW1 uses, and comparisons to FGSM/PGD stop being apples-to-apples unless you document the surrogate.</p>\n</aside>\n"
+    },
+    {
+      "title": "Code playground: 1-D |x| descent chatter",
+      "lead": "See oscillation vs small steps.",
+      "html": "\n<pre class=\"playground\">\ndef trajectory(x0, eta, T=12):\n    x=x0; xs=[x]\n    for _ in range(T):\n        g = 0.0 if x==0 else (1.0 if x>0 else -1.0)\n        x = x - eta*g\n        xs.append(round(x,4))\n    return xs\nprint(\"eta=0.2:\", trajectory(0.25,0.2))\nprint(\"eta=0.05:\", trajectory(0.25,0.05))\n</pre>\n\n<aside class=\"box intuition\"><p class=\"box-title\">Playground chatter checklist</p>\n<p>The 1-D |x| demo is there to feel η. Run η=0.05 (smooth decrease toward 0) and η=0.8 (violent chatter).\nThen imagine the same η as PGD’s α on a deep net: large α is not “stronger,” just less faithful to the local linear model.</p>\n<p>What if the absolute value is replaced by a smooth √(x²+ε²)? Chatter dies and ordinary GD behaves — that is why\npeople sometimes smooth indicators, but threat-model evaluation usually keeps the true nonsmooth attack loss.</p>\n</aside>\n"
+    },
+    {
+      "title": "Practice + HW bridge",
+      "lead": "Drills.",
+      "html": "\n<aside class=\"box practice\"><p class=\"box-title\">Practice</p>\n<ol>\n<li>g=(3,−4): unit ℓ₂ step vs sign step (unscaled).</li>\n<li>Why PGD uses α&lt;ε typically?</li>\n<li>Relate to HW1 Problem 4’s curvature warning.</li>\n</ol></aside>\n<aside class=\"box hwsol\"><p class=\"box-title\">Answers</p>\n<p>(1) (0.6,−0.8) vs (1,−1). (2) Room to re-linearize inside the ball. (3) Large steps trust linear models too far.</p></aside>\n\n<aside class=\"box practice\"><p class=\"box-title\">Practice bridge</p>\n<p>Drill: for g=(1,−2,0.5), ε=0.25, write the L∞ maximizer δ and the linear gain ε‖g‖₁=0.25·3.5=0.875.\nSecond drill: explain in one sentence why α and ε are not interchangeable names for the same scalar in PGD.\nHW bridge: when you open the PGD notebook, highlight the three lines — compute grad, sign step, project —\nand label which scalar is α and which is ε.</p>\n</aside>\n<aside class=\"box hwsol\"><p class=\"box-title\">Written solutions</p>\n<p>δ=0.25·sign(1,−2,0.5)=(0.25,−0.25,0.25); gain=0.875.\nα is the iterate length; ε is the ball radius — PGD may use α≪ε with many steps.\nIn the notebook, annotate project_() with the norm that defines C; if it clips coordinates, you are in L∞ land.</p>\n<p>What if code multiplies grad by ε without sign? That is a scaled Euclidean-ish step mistaken for FGSM —\ncompare empirically on a linear score where the optimum is known.</p>\n</aside>\n"
+    },
+    {
+      "title": "Micro-quiz",
+      "lead": "Step geometry checks.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Check yourself</p>\n<p>Answer without scrolling if you can. If an item feels unfair, a hop-2 piece is still fuzzy: why the threat model picks the step shape (sign vs normalized ∇), the difference between step size η/α and budget ε, or why large steps on f(x)=|x| chatter. Revisit the linear L∞ dual story rather than memorizing “PGD = signed steps.”</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up before you click</p>\n<p>Quick mental check: under an L∞ linear model, the optimal step shape is sign(∇), not ∇/‖∇‖₂ — that is Hölder/dual-norm geometry, not a coding habit. η (or α) is how far you move this iteration; ε is the radius of the allowed ball you must stay inside after projection. PGD’s skeleton is iterate: take a signed (or normalized) ascent step, then project. Predict that before reading choices — several traps conflate “SGD learning rate on θ” with “ε of the attack ball.”</p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">What breaks if…</p>\n<p>One item asks what fails with large steps on f(x)=|x|. The iterate chatters across the kink: first-order steps overshoot, signs flip, and you never settle. Separately: if the threat model is L₂ instead of L∞, the dual story swaps — optimal linear δ ∝ ∇ and projection is radial, not coordinate-wise clip. Using sign steps under a pure L₂ ball is the wrong geometry.</p></aside>\n<aside class=\"box practice\"><p class=\"box-title\">Quiz mindset</p>\n<p>Answer from dual-norm step shapes and the project-after-ascent loop, not from vibe. If two choices feel familiar, say out loud “η moves me; ε limits me” before clicking. What if someone shrinks η but forgets to project? You can still leave the ε-ball on a long enough trajectory. The quiz is mostly L∞-flavored because HW1 attacks lean that way — do not import an L₂ normalization slogan without checking the threat model line.</p>\n</aside>\n",
+      "quiz": [
+        {
+          "q": "Under an L∞ linear model, the optimal step shape is…",
+          "choices": [
+            "∇/‖∇‖₂",
+            "sign(∇)",
+            "random Gaussian",
+            "Hessian eigenvector only"
+          ],
+          "answer": "sign(∇)",
+          "why": "Coordinate-wise maximization on a box."
+        },
+        {
+          "q": "η (step size) vs ε (budget) — which statement is right?",
+          "choices": [
+            "They are always equal",
+            "They are different roles; PGD uses α steps inside radius ε",
+            "ε replaces gradients",
+            "η only exists for sign steps"
+          ],
+          "answer": "They are different roles; PGD uses α steps inside radius ε",
+          "why": "Do not conflate learning rate / step with threat radius."
+        },
+        {
+          "q": "What breaks with large steps on f(x)=|x|?",
+          "choices": [
+            "Convexity fails",
+            "Trajectories can oscillate across the kink",
+            "Gradients become complex numbers",
+            "Projections stop existing on intervals"
+          ],
+          "answer": "Trajectories can oscillate across the kink",
+          "why": "Nonsmooth full steps overshoot 0."
+        },
+        {
+          "q": "Projected sign ascent is the skeleton of…",
+          "choices": [
+            "SVD",
+            "PGD attacks",
+            "Dropout",
+            "BatchNorm"
+          ],
+          "answer": "PGD attacks",
+          "why": "Iterate sign step + project to the ball."
+        }
+      ]
+    },
+    {
+      "title": "Glossary / next",
+      "lead": "→ logistic classifiers.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Glossary</p>\n<p>Gradient step, sign step, η vs ε, projected step, oscillation.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Match step geometry to the ball; keep steps inside the trust of the linear model.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Next</p>\n<p>Module 11 — linear classifiers &amp; logistic loss (∇_x for attacks).</p></aside>\n\n<aside class=\"box result\"><p class=\"box-title\">Glossary rewind</p>\n<p>Gradient direction: steepest Euclidean ascent. Sign step: coordinate-wise dual of L∞.\nStep size α/η: local move length. Budget ε: feasible radius. Projection: return to the feasible set.\nNext: classifiers/logistic so ∇_x has a closed form; then FGSM/PGD modules name the algorithms explicitly.</p>\n</aside>\n<aside class=\"box result\"><p class=\"box-title\">Glossary with a storyline</p>\n<p>I narrate one PGD step aloud: “compute ∇_x L; take sign for L∞; walk length α; clip into the ε-box about x₀.”\nIf I cannot say that sentence without mixing α and ε, I am not ready for Module 15’s evaluation hygiene.\nFurther: Boyd’s projected gradient notes (convex case) for the optimization lineage; Madry PGD paper for the ML dialect.</p>\n</aside>\n"
     }
   ]
 }

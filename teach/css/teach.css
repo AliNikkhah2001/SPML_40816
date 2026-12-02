@@ -187,6 +187,24 @@ button, .ui {
 .slide .box.prereq { border-left: 3px solid var(--accent); }
 .slide .box.idea { border-left: 3px solid var(--ok); }
 .slide .box.warn { border-left: 3px solid #a67c52; }
+/* Student-walkthrough aliases */
+.slide .box.think { border-left: 3px solid #5c3d6e; background: #f3ecf6; }
+.slide .box.example { border-left: 3px solid var(--accent); background: var(--accent-soft); }
+.slide .box.practice { border-left: 3px solid #8a5a12; background: #fbf3e4; }
+.slide .box.intuition { border-left: 3px solid var(--ok); background: #e5f4ef; }
+.slide .box.result { border-left: 3px solid #8d3b2e; background: #f6ebe7; }
+.slide .box.whatif, .slide .box.watch, .slide .box.corner { border-left: 3px solid #8d3b2e; background: #fff; }
+.slide .box.hwq { border-left: 3px solid #8a5a12; background: #fbf3e4; }
+.slide .box.hwsol { border-left: 3px solid #5c3d6e; background: #f3ecf6; }
+.slide .box.def { border-left: 3px solid var(--accent); background: #f7f9fc; }
+.slide .box.quiz { border-left: 3px solid #5c3d6e; background: #f0eef5; }
+.slide .box .box-title {
+  font: 650 0.78rem ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin: 0 0 6px;
+  color: var(--muted);
+}
 .slide .two {
   display: grid;
   grid-template-columns: 1fr 1fr;

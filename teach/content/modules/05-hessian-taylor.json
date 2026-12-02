@@ -1,26 +1,159 @@
 {
   "id": "05-hessian-taylor",
-  "title": "Hessian & Taylor expansions",
+  "title": "Hessian & Taylor",
   "slides": [
     {
-      "title": "Second derivatives: the Hessian",
-      "html": "\n<div class=\"box prereq\"><strong>Prerequisites.</strong> Gradients; partial derivatives $\\partial_{i}\\partial_{j} f$.</div>\n<p>The Hessian $H=\\nabla^2 f(x)$ is the matrix of second partials. Quadratic forms $v^\\top H v$ measure curvature along $v$.</p>\n<ul>\n<li>$v^\\top H v>0$: locally bowl-shaped along $v$ (convex-like).</li>\n<li>$v^\\top H v<0$: locally hill-shaped (concave-like).</li>\n</ul>\n"
-    },
-    {
-      "title": "Taylor with remainder",
-      "lead": "The workhorse behind FGSM error bounds and optimal step-size formulas in HW1.",
-      "html": "\n$$f(x_0+\\delta)=f(x_0)+\\langle\\nabla f(x_0),\\delta\\rangle+\\tfrac12\\delta^\\top\\nabla^2 f(\\xi)\\delta.$$\n<p>If $\\|\\nabla^2 f\\|_{2\\to 2}\\le M$, the remainder is at most $\\tfrac{M}{2}\\|\\delta\\|_2^2$.</p>\n<p>Under an $L_\\infty$ budget $\\|\\delta\\|_\\infty\\le\\varepsilon$, we have $\\|\\delta\\|_2^2\\le d\\varepsilon^2$ — dimension enters the FGSM analysis.</p>\n",
+      "title": "What are we trying to understand?",
+      "lead": "Second derivatives measure curvature; Taylor with remainder explains when FGSM’s linear gain is trustworthy.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">What is this asking?</p>\n<p>First-order models say ΔL≈⟨g,δ⟩. Reality adds curvature. The <dfn>Hessian</dfn> H=∇²L packs second partials; Taylor’s theorem with remainder turns “curvature” into an explicit error term — exactly the spirit of HW1 Problem 4’s lower bound on FGSM.</p></aside>\n<aside class=\"box def\"><p class=\"box-title\">Glossary</p>\n<ul>\n<li><strong>Second partial</strong> ∂²f/∂x_i∂x_j.</li>\n<li><strong>Hessian matrix</strong> H_{ij}=∂²f/∂x_i∂x_j.</li>\n<li><strong>Quadratic form</strong> δᵀHδ.</li>\n<li><strong>Taylor expansion</strong> with remainder: f(x+δ)=f(x)+⟨∇f,δ⟩+½δᵀH(ξ)δ.</li>\n<li><strong>Positive definite</strong>: vᵀHv&gt;0 for all v≠0 (local bowl).</li>\n</ul></aside>\n<aside class=\"box prereq\"><p class=\"box-title\">Two-hop roadmap</p>\n<p>Hop&nbsp;1: Hessian, second-order Taylor, PSD bowls. Hop&nbsp;2: first-order gradient review, quadratic forms, Lagrange remainder intuition. Then glue to FGSM’s ε‖g‖₁ − (M/2)dε² style bound.</p></aside>\n<p>Course bridge: HW1 Problem 4; Boyd convex opt curvature language; Matrix Cookbook Hessian identities.</p>\n\n<aside class=\"box example\"><p class=\"box-title\">Why second order for FGSM honesty</p>\n<p>First-order says ΔL≈⟨∇,δ⟩. Reality adds ½δᵀHδ + …. Under ‖δ‖_∞≤ε, ‖δ‖₂²≤dε², so curvature can eat the linear gain\nwhen ε√d is not tiny. HW1 Problem 4 energy.</p>\n<p>Warm-up: f(x)=x², x=1, δ=−0.5: linear predicts f′·δ=2·(−0.5)=−1; true Δ=0.25−1=−0.75; remainder +0.25=½·2·δ².</p>\n</aside>\n",
       "sources": [
         {
-          "label": "Boyd book — calculus appendix",
-          "path": "resources/books/boyd-vandenberghe-convex-optimization.pdf",
-          "pages": "A"
+          "label": "Boyd convex opt",
+          "path": "resources/books/boyd-vandenberghe-convex-optimization.pdf"
+        },
+        {
+          "label": "Matrix Cookbook",
+          "path": "resources/books/matrix-cookbook.pdf"
+        },
+        {
+          "label": "HW1 theory",
+          "path": "../hw1/theory/hw1-theory-qa.pdf"
         }
       ]
     },
     {
-      "title": "GD step inside the quadratic model",
-      "html": "\n<p>Along $\\delta=-\\varepsilon g$ with $g=\\nabla f(x_0)$:\n$$f(x_0-\\varepsilon g)\\approx f-\\varepsilon\\|g\\|^2+\\tfrac12\\varepsilon^2 g^\\top H g.$$</p>\n<p>If $g^\\top Hg>0$, minimizing in $\\varepsilon$ gives $$\\varepsilon^\\star=\\|g\\|^2/(g^\\top Hg).$$\nIf $g^\\top Hg\\le 0$, the model has no finite best step — flat/concave direction.</p>\n<div class=\"box idea\"><strong>HW1 Problem 5</strong> is exactly this calculation, plus reading $\\varepsilon^\\star$ in the eigenbasis of $H$.</div>\n"
+      "title": "Hop 2 · Gradient review in one screen",
+      "lead": "You need ∇f before ∇²f — curvature is how the gradient itself changes.",
+      "html": "\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>f(x,y)=x²+xy+y². ∇f=(2x+y, x+2y). At (1,0), ∇f=(2,1). Moving along δ changes the gradient too — that change rate is the Hessian.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why revisit gradients</p>\n<p><em>Hessian rows are gradients of the partials. If partials are shaky, second derivatives will be worse. Keep the logistic ∇_x toy from Module 04 nearby.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Curvature = derivative of the gradient map.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Gradient review flash</p>\n<p>∇f points uphill; Taylor order 1 is f(x+δ)≈f(x)+⟨∇f,δ⟩. Without this, Hessians hang in the air.\nWarm-up: f(x,y)=xy, ∇=(y,x), at (2,3) is (3,2). What if ∇=0? Linear term vanishes; curvature decides.</p>\n</aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Gradient flash with a twist</p>\n<p>f(x,y)=x²+3y, ∇=(2x,3). At (1,1), linear model predicts Δ≈⟨∇,δ⟩. Pick δ=(0.1,−0.2): predict 0.2−0.6=−0.4;\ntrue f new=1.21+3·0.8=3.61 vs old 4, Δ=−0.39. Good. What if δ is huge? Linear miss grows — motivation for H.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 2 · Quadratic forms δᵀHδ",
+      "lead": "The scalar that measures curvature along a step δ.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Quadratic form</p>\n<p>For symmetric H, q(δ)=δᵀHδ = ∑_{ij} δ_i H_{ij} δ_j. If H=diag(λ₁,…,λ_d), then q=∑ λ_i δ_i². Signs of λ_i decide bowl vs saddle along axes.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>H=diag(2,−1), δ=(1,1): q=2−1=1. Mixed curvature: up along e₁, down along e₂ — a saddle.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why forms appear in Taylor</p>\n<p><em>The second-order term is exactly ½ δᵀH(ξ)δ. Bounding |δᵀHδ|≤‖H‖_{2→2}‖δ‖₂² turns curvature into a tax on the linear gain.</em></p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if H is not symmetric?</p>\n<p>Second partials of smooth f satisfy equality of mixed partials, so Hessians are symmetric. Nonsymmetric “H” from numerical noise should be symmetrized for quadratic forms.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Read ½δᵀHδ as “energy of δ under curvature H.”</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Quadratic forms</p>\n<p>δᵀHδ for H=[[2,0],[0,−1]], δ=(1,1) gives 2−1=1. Signs of eigenvalues decide bowls vs saddles.\nWarm-up: if H≻0 (SPD), δᵀHδ≥λ_min‖δ‖₂²&gt;0 for δ≠0. What if H has a negative eigenvalue? Some directions curve down.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 2 · Lagrange remainder intuition",
+      "lead": "Somewhere on the segment, the second-order formula is exact with H at an intermediate ξ.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">1-D reminder</p>\n<p>For scalar f twice continuously differentiable, f(x+δ)=f(x)+f'(x)δ+½f''(ξ)δ² for some ξ between x and x+δ. Multivariable version replaces f'' with the Hessian quadratic form.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>f(t)=e^t at 0 with δ=1: e=1+1+½e^ξ ⇒ e^ξ=2(e−2)≈1.436 ⇒ ξ=ln(1.436)≈0.362 ∈(0,1). Remainder is real, not decorative.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why this helps FGSM analysis</p>\n<p><em>You can lower-bound true ΔL by linear term minus a worst-case curvature tax, once you bound ‖H‖.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Remainder = exact second-order term at an unknown midpoint — bound it rather than compute ξ.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Lagrange remainder intuition</p>\n<p>In 1-D, f(x+δ)=f(x)+f′(x)δ+½f″(ξ)δ² for some ξ between. Multivariate cousin uses Hessian at an intermediate point.\nI treat remainder ≤½M‖δ‖₂² if ‖H‖≤M along the segment.</p>\n<p>What if f is only C¹? Classical Lagrange form may fail; need weaker remainder statements.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 1 · Hessian matrix of second partials",
+      "lead": "Write H explicitly on a toy, then interpret eigenvalues.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Definition</p>\n<p>H_{ij}=∂²f/∂x_i∂x_j. For f=x²+xy+y², H=[[2,1],[1,2]]. Eigenvalues 1 and 3 — positive definite bowl.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up computation</p>\n<p>∂f/∂x=2x+y, then ∂/∂x→2, ∂/∂y→1. Symmetric partner matches. At every point this f has the same H (quadratic function).</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why eigenvalues matter</p>\n<p><em>They are curvatures along principal axes. Large ‖H‖₂=max|λ| means the linear model ages quickly as ‖δ‖ grows.</em></p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">ReLU nets</p>\n<p>Piecewise linear regions have H=0 almost everywhere inside a cell; kinks live on boundaries. Smooth Taylor stories are local approximations to smooth surrogates — still useful for homework bounds.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Hessian = local curvature operator on steps δ.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Hessian entries</p>\n<p>H_{ij}=∂²f/∂x_i∂x_j. For f=½xᵀAx with A symmetric, H=A. For logistic losses through deep nets, H is huge;\nwe rarely form it, but bounds on ‖H‖ still matter conceptually.</p>\n<p>Warm-up: f(x,y)=x²y, H=[[2y,2x],[2x,0]] at (1,1) is [[2,2],[2,0]]. What if mixed partials disagree numerically? Bug or nondiff.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 1 · Second-order Taylor expansion",
+      "lead": "Write the formula used in HW1-style bounds.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Expansion</p>\n$$f(x+\\delta)=f(x)+\\nabla f(x)^\\top\\delta+\\tfrac12\\delta^\\top\\nabla^2 f(\\xi)\\delta$$\n<p>for some ξ on the segment. If ‖∇²f‖_{2→2}≤M on a neighborhood, then |remainder|≤(M/2)‖δ‖₂².</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up 1-D</p>\n<p>f(x)=x² at 1, δ=0.1: true Δ=0.21; linear 0.2; remainder 0.01=½·2·δ².</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why bound ‖δ‖₂ under L∞ budgets</p>\n<p><em>‖δ‖∞≤ε ⇒ ‖δ‖₂≤ε√d. So remainder ≤(M/2)dε² — dimension shows up in the tax. That is why high-d + large ε threatens one-step FGSM guarantees.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Linear gain minus O(dε²) curvature tax.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Second-order Taylor</p>\n<p>f(x+δ)≈f(x)+⟨∇,δ⟩+½δᵀH(x)δ. Keep this as the “plus curvature tax” mnemonic for attacks.\nWarm-up 1-D: e^{x} at 0, δ=0.2: 1+0.2+½·0.04=1.22 vs true e^{0.2}≈1.2214.</p>\n<p>What if I drop the ½? Standard algebra error that breaks HW bounds.</p>\n</aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Taylor expansion sit-down</p>\n<p>Expand cos at 0: 1 − δ²/2 + O(δ⁴). Order-2 uses H=f″=−cos, at 0 is −1, so ½δᵀHδ=−δ²/2 — matches.\nFor attacks, keep the sign of ½δᵀHδ in mind: positive curvature against your ascent eats the gain.\nWhat if you expand around a saddle? Different directions disagree; a single scalar M=‖H‖ bounds the worst tax.</p>\n</aside>\n",
+      "sources": [
+        {
+          "label": "HW1 theory walkthrough",
+          "path": "../hw1/theory/hw1-theory-qa.pdf"
+        }
+      ]
+    },
+    {
+      "title": "Hop 1 · Positive definite bowls & GD on quadratics",
+      "lead": "On a fixed PSD quadratic, gradient descent has a clean story — contrast with nonsmooth attack losses.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Orientation</p>\n<p>If f(x)=½xᵀHx−bᵀx with H≻0, then ∇f=Hx−b, and GD with small η converges to x★=H⁻¹b. Curvature eigenvalues control the condition number and step-size limits.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up 1-D</p>\n<p>f(x)=x², η=0.1: iteration x←x−0.2x=0.8x contracts to 0. If η≥1, 1-D GD on x² diverges or oscillates.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why mention GD here</p>\n<p><em>Attack steps are GD/ascent on L in x with projection. Quadratic intuition explains oscillation when curvature is wild or steps are huge — Module 10 continues that thread.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Bowls reward moderate steps; FGSM’s full-budget ε step can overshoot curved regions.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">SPD bowls and GD</p>\n<p>On f(x)=½xᵀHx with H≻0, GD with small η converges; η too large relative to λ_max diverges.\nLink: attack steps also feel λ_max through the remainder.</p>\n<p>What if H indefinite? GD can climb saddles strangely; PGD on nonconvex losses is local only.</p>\n</aside>\n"
+    },
+    {
+      "title": "Warm-up: Taylor lower bound for an L∞ step",
+      "lead": "Numeric + symbolic sketch matching HW1 Problem 4 spirit.",
+      "html": "\n<aside class=\"box example\"><p class=\"box-title\">Setup</p>\n<p>Suppose g=∇L(x)=(1,−2,0), ε=0.1, d=3, and ‖H‖₂≤M=5 everywhere nearby. FGSM δ=ε sign(g)=(0.1,−0.1,0). Linear gain gᵀδ=ε‖g‖₁=0.3. Curvature tax ≤(M/2)‖δ‖₂²≤(2.5)(0.02)=0.05. Lower bound on ΔL: 0.3−0.05=0.25 (using ‖δ‖₂²=0.02 exactly here).</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why the bound can go negative</p>\n<p><em>Replace ε by 1.0: linear 3.0, tax ≤2.5·(1+1)=5 → lower bound −2. Still true as inequality, useless as a guarantee of increase.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>FGSM needs small ε or mild M relative to ‖g‖₁/dε.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">L∞ Taylor lower bound drill</p>\n<p>Linear gain ε‖g‖₁ vs remainder ≤½M d ε². Need ε‖g‖₁ &gt; ½M d ε² to guarantee increase: ε &lt; 2‖g‖₁/(M d) roughly.\nWarm-up numbers: ‖g‖₁=3, M=2, d=10 → ε&lt;2·3/(2·10)=0.3. What if d=1000? The allowable ε shrinks — high-d tax.</p>\n</aside>\n\n<aside class=\"box example\"><p class=\"box-title\">L∞ bound arithmetic again</p>\n<p>‖δ‖_∞≤ε ⇒ ∑δ_i²≤dε². If ‖H‖₂≤M along the segment, |remainder|≤½M d ε².\nNeed ε‖g‖₁ − ½M d ε² &gt; 0 ⇒ ε &lt; 2‖g‖₁/(Md) when M,d&gt;0. Plug ‖g‖₁=4, M=1, d=100 → ε&lt;0.08.\nWhat if threat model is L₂ ball of radius ε? Drop the d; inequality becomes ε&lt;2‖g‖₂/M.</p>\n</aside>\n"
+    },
+    {
+      "title": "Diagram: linear tangent vs curved bowl",
+      "lead": "Picture why remainder eats the gain.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Read the SVG</p>\n<p>The straight tangent is the first-order model; the parabola bends away. At large δ the gap is huge.</p></aside>\n<figure class=\"media\" aria-label=\"taylor gap\">\n<svg viewBox=\"0 0 420 220\" width=\"100%\" style=\"max-width:520px;background:#fffdf9;border:1px solid #ddd4c6;border-radius:8px\">\n  <path d=\"M40 180 Q210 180 380 40\" fill=\"none\" stroke=\"#8b3a2b\" stroke-width=\"2\"/>\n  <line x1=\"40\" y1=\"180\" x2=\"380\" y2=\"60\" stroke=\"#2f5d3a\" stroke-dasharray=\"5 4\" stroke-width=\"2\"/>\n  <circle cx=\"140\" cy=\"165\" r=\"3\" fill=\"#1a1814\"/>\n  <text x=\"148\" y=\"160\" font-size=\"12\">x</text>\n  <text x=\"250\" y=\"100\" font-size=\"12\" fill=\"#2f5d3a\">linear model</text>\n  <text x=\"280\" y=\"50\" font-size=\"12\" fill=\"#8b3a2b\">true f</text>\n  <text x=\"40\" y=\"210\" font-size=\"12\" fill=\"#5a5348\">gap = remainder grows like ‖δ‖²</text>\n</svg>\n<figcaption class=\"plot-cap\">Inline SVG: curved f vs tangent line — Taylor remainder.</figcaption>\n</figure>\n\n<aside class=\"box example\"><p class=\"box-title\">Tangent vs bowl diagram</p>\n<p>The tangent line is order-1; the bowl shows when it lies or underestimates. Annotate a point where remainder exceeds linear gain.\nWhat if the bowl opens downward along the attack direction? Linear ascent might still see true loss fall — bad for FGSM guarantees.</p>\n</aside>\n"
+    },
+    {
+      "title": "History / applications",
+      "lead": "Taylor, Newton, and adversarial lower bounds.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">History</p>\n<p>Taylor’s theorem is classical analysis; Newton methods use Hessians for optimization; Boyd’s convex optimization text organizes curvature via Hessian PSD tests. In SPML, the “application” is humble but sharp: certify when a one-step linear attack still increases loss.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Applications</p>\n<ul>\n<li>HW1 Problem 4 Taylor lower bound.</li>\n<li>Explaining why PGD re-linearizes.</li>\n<li>Second-order optimization (bonus).</li>\n</ul></aside>\n\n<aside class=\"box think\"><p class=\"box-title\">History / apps</p>\n<p>Taylor’s theorem is calculus bedrock; modern ML uses second-order stories in optimization (Newton) and in robustness bounds.\nHW1 P4 is the course instance. What if practitioners ignore remainder? They over-trust single-step linear attacks on curved nets.</p>\n</aside>\n\n<aside class=\"box think\"><p class=\"box-title\">History with HW1 P4</p>\n<p>Taylor remainder is classical; adversarial papers use it to explain when one-step linear attacks mis-rank examples.\nHW1 Problem 4 asks you to manipulate exactly these inequalities — reopen this slide while writing the PDF answer.\nWhat if a blog ignores dimension d in the L∞→L₂ norm comparison? Their ε ranges will be fantasy.</p>\n</aside>\n",
+      "sources": [
+        {
+          "label": "Boyd convex opt",
+          "path": "resources/books/boyd-vandenberghe-convex-optimization.pdf"
+        }
+      ]
+    },
+    {
+      "title": "Corners: nondifferentiable nets, large d, indefinite H",
+      "lead": "What-ifs for deep models.",
+      "html": "\n<aside class=\"box corner\"><p class=\"box-title\">Corners</p>\n<ul>\n<li>ReLU nets: Hessian ~0 in cells; bounds use smooth upper models or local linear pieces.</li>\n<li>Large d: dε² tax grows — high-d images make crude bounds pessimistic.</li>\n<li>Indefinite H: remainder can help or hurt; worst-case analysis takes the adversarial sign.</li>\n<li>What if M=0? Linear loss in x — FGSM’s linear prediction is exact.</li>\n</ul></aside>\n\n<aside class=\"box corner\"><p class=\"box-title\">Corners</p>\n<p>Nondiff nets → Hessian undefined; large d inflates ‖δ‖₂ for L∞ balls; indefinite H; higher-order terms if ε not small.\nWhat if M bound is global and huge? The guarantee becomes vacuous — need local M near x.</p>\n</aside>\n\n<aside class=\"box corner\"><p class=\"box-title\">Corner gallery</p>\n<p>Nondiff nets: no classical H. Large d: L∞ balls have large Euclidean radius √d ε. Indefinite H: ascent directions\ncan still lose if you land past a ridge. What if M is only valid in a tiny neighborhood smaller than ε?\nThen the guarantee requires smaller steps or a local M restart — PGD’s small α intuition again.</p>\n</aside>\n"
+    },
+    {
+      "title": "Code playground: 1-D Taylor error vs δ",
+      "lead": "See linear prediction diverge as steps grow.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Run</p>\n<p>f(x)=x² at x0=1; compare true Δ, linear, and remainder.</p></aside>\n<pre class=\"playground\">\nx0=1.0\nf=lambda x: x*x\ng=2*x0  # f'\nM=2.0   # |f''|=2\nfor delta in [0.01,0.1,0.5,1.0]:\n    true=f(x0+delta)-f(x0)\n    lin=g*delta\n    rem=true-lin\n    bound=0.5*M*delta*delta\n    print(f\"δ={delta}: true={true:.4f} lin={lin:.4f} rem={rem:.4f} bound={bound:.4f}\")\n</pre>\n\n<aside class=\"box intuition\"><p class=\"box-title\">Playground</p>\n<p>Compare true Δf to linear and quadratic predictors while sweeping δ. Watch the error scale like δ³ or δ² depending on truncation.\nWhat if floating error dominates tiny δ? Start from δ=1e−2 downward carefully.</p>\n</aside>\n"
+    },
+    {
+      "title": "Practice + HW1 Problem 4 bridge",
+      "lead": "Drill the inequality pattern.",
+      "html": "\n<aside class=\"box practice\"><p class=\"box-title\">Practice</p>\n<ol>\n<li>If ‖H‖₂≤4, ‖δ‖₂≤0.2, bound |remainder|.</li>\n<li>g=(3,−1), ε=0.05, write ε‖g‖₁.</li>\n<li>When is ε‖g‖₁ − (M/2)dε² positive?</li>\n</ol></aside>\n<aside class=\"box hwsol\"><p class=\"box-title\">Answers</p>\n<p>(1) ≤0.5*4*0.04=0.08. (2) 0.05*4=0.2. (3) when ‖g‖₁ &gt; (M/2)dε.</p></aside>\n<aside class=\"box hwq\"><p class=\"box-title\">HW1 Problem 4 spirit</p>\n<p>Lower-bound FGSM’s loss increase with a Taylor remainder; discuss when the bound is vacuous.</p></aside>\n\n<aside class=\"box practice\"><p class=\"box-title\">Practice / HW1 P4</p>\n<p>Reproduce the ε vs d tradeoff inequality with symbols defined. Plug one numeric tuple (‖g‖₁,M,d).\nWhat if the problem uses ‖δ‖₂≤ε instead? Then remainder ≤½Mε² without the d factor — threat model matters.</p>\n</aside>\n\n<aside class=\"box hwsol\"><p class=\"box-title\">P4 practice sketch</p>\n<p>State linear term, state remainder bound, impose ‖δ‖_∞≤ε, replace ‖δ‖₂² by dε², rearrange for ε.\nBox the final inequality. Numeric check with made-up (‖g‖₁,M,d). What if the problem uses a different norm pair? Re-derive, do not paste.</p>\n</aside>\n<aside class=\"box practice\"><p class=\"box-title\">P4 inequality in words</p>\n<p>“Linear gain must beat curvature tax under the threat ball.” Translate each noun into a symbol before submitting.\nWhat if M depends on x? Use a local bound on the segment [x,x+δ] as the theorem allows — global M may be infinite for deep nets.</p>\n</aside>\n",
+      "sources": [
+        {
+          "label": "HW1 theoretical PDF",
+          "path": "../hw1/SPML-HW1-Theoretical.pdf"
+        }
+      ]
+    },
+    {
+      "title": "Micro-quiz",
+      "lead": "Curvature checks.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Check yourself</p>\n<p>Answer without scrolling if you can. If an item feels unfair, a hop-2 piece is still fuzzy: what the quadratic remainder ½δᵀHδ is saying, how ‖δ‖₂²≤dε² appears under an L∞ ball, or why a huge ε can invalidate first-order FGSM stories even when ∇ exists. Revisit the 1-D f(x)=x² toy (H=2) rather than memorizing “second order = Hessian.”</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up before you click</p>\n<p>Quick mental check: for smooth f, the second-order Taylor picture is f(x+δ)≈f(x)+⟨∇,δ⟩+½δᵀHδ. Under ‖δ‖∞≤ε you get ‖δ‖₂²≤dε², so a Hessian-scale M makes the quadratic “tax” look like order M d ε². For f(x)=x² the 1×1 Hessian is just 2. Keep that scaling in mind — several quiz traps forget the d factor when moving from 1-D intuition to pixel-space L∞ balls.</p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">What breaks if…</p>\n<p>One item asks what fails when ε is huge while curvature M is large. The linear (FGSM) certificate stops being a trustworthy local story: the remainder can dominate the first-order term, so “sign(∇) is optimal for the linearized model” no longer describes the true loss landscape inside the full threat ball.</p></aside>\n<aside class=\"box practice\"><p class=\"box-title\">Quiz mindset</p>\n<p>Answer from Taylor + the L∞→ℓ₂ embedding, not from vibe. If two choices feel familiar, recompute ‖δ‖₂²≤dε² for a concrete d and ε before clicking. What if someone claims the remainder is linear in δ? That would be first-order; the Hessian term is quadratic. The quiz is a smoke test that you can name which term dies when ε→0 and which term hurts when ε grows.</p>\n</aside>\n",
+      "quiz": [
+        {
+          "q": "The second-order Taylor remainder for smooth f is of the form…",
+          "choices": [
+            "∇f only",
+            "½δᵀH(ξ)δ",
+            "σ_max(W)",
+            "sign(δ)"
+          ],
+          "answer": "½δᵀH(ξ)δ",
+          "why": "Lagrange form in several variables uses the Hessian quadratic form at an intermediate ξ."
+        },
+        {
+          "q": "Under ‖δ‖∞≤ε, a convenient bound is ‖δ‖₂² ≤ …",
+          "choices": [
+            "ε²",
+            "dε²",
+            "ε",
+            "1/d"
+          ],
+          "answer": "dε²",
+          "why": "Each of d coordinates is at most ε² in square; sum ≤ dε²."
+        },
+        {
+          "q": "What breaks if ε is huge while M is large?",
+          "choices": [
+            "Hessians become asymmetric always",
+            "The linear FGSM prediction may not guarantee true loss increase",
+            "Singular values cease to exist",
+            "Gradients become undefined for linear maps"
+          ],
+          "answer": "The linear FGSM prediction may not guarantee true loss increase",
+          "why": "Curvature tax can dominate ε‖g‖₁."
+        },
+        {
+          "q": "For f(x)=x², H (as 1×1) equals…",
+          "choices": [
+            "x",
+            "2",
+            "0",
+            "∞"
+          ],
+          "answer": "2",
+          "why": "f''=2 constantly."
+        }
+      ]
+    },
+    {
+      "title": "Glossary / next",
+      "lead": "Terms → Gaussians.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Glossary sweep</p>\n<p>Hessian, quadratic form, Taylor remainder, PSD bowl, operator bound M on H, dimension tax dε².</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Curvature explains when one linear attack step is enough — and when to iterate (PGD).</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Next</p>\n<p>Module 06 — Gaussians &amp; concentration (typical norms in high-d).</p></aside>\n\n<aside class=\"box result\"><p class=\"box-title\">Glossary</p>\n<p>Hessian, quadratic form, Taylor order 2, remainder bound, SPD. Next: concentration/geometry; later attack modules.</p>\n</aside>\n\n<aside class=\"box result\"><p class=\"box-title\">Glossary exit</p>\n<p>Hessian, quadratic form, order-2 Taylor, remainder, SPD vs indefinite. Next modules: concentration/geometry; keep remainder language for FGSM honesty.</p>\n</aside>\n<aside class=\"box result\"><p class=\"box-title\">Exit ticket</p>\n<p>I can expand to order 2, bound remainders with M, and insert ‖δ‖₂²≤dε² for L∞. Next: Gaussians/geometry modules, then attack honesty checks using this tax.</p>\n</aside>\n<aside class=\"box example\"><p class=\"box-title\">One last Taylor sentence</p>\n<p>Before leaving, recompute the 1-D x² example remainder ½·2·δ² by hand for δ=0.3 (equals 0.09) and match it to f(x+δ)−f−f′δ.\nThat single checksum is the whole module’s spirit. Further: HW1 P4 PDF alongside this deck; then Module 06.</p>\n</aside>\n"
     }
   ]
 }

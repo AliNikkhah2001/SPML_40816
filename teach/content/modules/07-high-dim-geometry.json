@@ -3,43 +3,160 @@
   "title": "High-dimensional geometry",
   "slides": [
     {
-      "title": "Volume concentrates near the shell",
-      "lead": "High-d balls are like hollow peels: most volume sits near the boundary.",
-      "html": "\n<p>$\\mathrm{Vol}(r B_2^d)=r^d\\mathrm{Vol}(B_2^d)$. Fraction inside radius $1-1/d$ is $(1-1/d)^d\\to e^{-1}$.</p>\n<p>So a shell of thickness $1/d$ already holds about $1-1/e\\approx 63\\%$ of the volume (HW1 Problem 2).</p>\n",
+      "title": "What are we trying to understand?",
+      "lead": "In high dimension most volume sits in a thin shell — ε-balls and attack budgets feel different than in 2D.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">What is this asking?</p>\n<p>Volume of a Euclidean ball scales like r^d. That single fact implies most of the volume of the unit ball sits near the sphere — a <dfn>thin shell</dfn>. Adversarial ε-perturbations in high-d therefore interact with geometry that intuition from d=2 badly misreads. Szegedy et al.’s early adversarial examples paper already gestured at high-d peculiarity; HW1 Problem 2 makes nesting/geometry concrete with ℓp balls.</p></aside>\n<aside class=\"box def\"><p class=\"box-title\">Glossary</p>\n<ul>\n<li><strong>Volume scaling</strong>: Vol(rB) = r^d Vol(B).</li>\n<li><strong>Thin shell</strong>: most mass of the ball lies in {x: 1−ε ≤ ‖x‖₂ ≤ 1} for small ε when d is large.</li>\n<li><strong>Typical radius</strong>: radius where the shell concentrates.</li>\n<li><strong>ℓp nesting</strong>: B_p ⊂ B_q for p&lt;q (Module 02).</li>\n</ul></aside>\n<aside class=\"box prereq\"><p class=\"box-title\">Two-hop</p>\n<p>Hop&nbsp;1: r^d volume, thin shells, distance to boundary. Hop&nbsp;2: ℓp nesting (02), Gaussian concentration (06), why ε-balls look “large” in high-d.</p></aside>\n\n<aside class=\"box think\"><p class=\"box-title\">High-d intuition I keep getting wrong</p>\n<p>In 2D, an ε=0.03 L∞ ball looks like a tiny square. In d=1000, that same ε still lets you add ±0.03\non every coordinate. A linear score wᵀδ can shift by ε‖w‖₁, which easily becomes O(√d) or larger depending on w.\nSo “small ε” is not small energy in high dimension.</p>\n<p>Warm-up contrast: volume of a Euclidean ball of radius r in d dimensions scales like r^d. Shrinking r from 1 to 0.9\ncrushes volume when d=100: 0.9¹⁰⁰ ≈ 2.7×10^{−5}. Most of the unit ball’s volume hides near the skin, not the center.\nThat geometric fact is the backbone of this module.</p>\n</aside>\n",
+      "sources": [
+        {
+          "label": "Vershynin HDP thin shell",
+          "url": "https://webapps.math.uci.edu/~rvershyn/papers/HDP-book/HDP-2.pdf"
+        },
+        {
+          "label": "HW1 theoretical",
+          "path": "../hw1/SPML-HW1-Theoretical.pdf"
+        },
+        {
+          "label": "Szegedy et al. 2014",
+          "url": "https://arxiv.org/abs/1312.6199"
+        }
+      ]
+    },
+    {
+      "title": "Hop 2 · ℓp ball nesting (recall)",
+      "lead": "Diamonds, disks, cubes nest — high-d exaggerates volume contrasts.",
+      "html": "\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>In 2D, B₁⊂B₂⊂B∞. In high-d, volumes of these unit balls differ wildly; the cube B∞ has volume 2^d while the Euclidean ball’s volume decays super-exponentially in a sense relative to the cube. Nesting remains true; volumes diverge.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why revisit nesting</p>\n<p><em>Attack budgets named by different p are not comparable by ε alone. High-d makes the mismatch worse.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Geometry + dimension → threat-model apples vs oranges.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Nesting recall with a 3-D point</p>\n<p>Take x=(0.4,0.4,0.4). ‖x‖₁=1.2, ‖x‖₂≈0.693, ‖x‖_∞=0.4. So x lies in the L∞ unit ball, in the L₂ unit ball,\nbut not in the L₁ unit ball. Nesting B₁ ⊂ B₂ ⊂ B_∞ in the unit-ball inclusion sense (for the same radius) matches\nModule 02: smaller p gives a “stricter” unit ball.</p>\n<p><em>Why attacks inherit this:</em> an L₁ budget ε forbids spreading perturbation across many pixels the way L∞ does.\nWhat if I quote ε without p? I have not specified the threat model — high-d volume stories differ wildly by norm.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 2 · Gaussian concentration recall",
+      "lead": "Typical vectors hug a radius — cousin of thin shells.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Link</p>\n<p>Gaussian g has ‖g‖₂≈√n. Uniform points in a ball similarly hug a shell near the boundary. Different measures, similar “dimension forces typicality.”</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Module 06 was not a side quest — it is hop-2 fuel for shells.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Gaussian length as a high-d ruler</p>\n<p>If g∼N(0,I_d), then ‖g‖₂ concentrates near √d (Module 06). For d=100, √d=10; relative fluctuations\nare order 1/√d. So “typical” vectors are long, and angles between random vectors concentrate near orthogonality.</p>\n<p><em>Why this slide is hop-2 here:</em> volume-shell arguments and random-direction attacks both lean on concentration.\nWhat if coordinates are Uniform[−1,1] instead of Gaussian? Length still concentrates, but constants change —\ndo not paste χ² quantiles blindly.</p>\n</aside>\n<aside class=\"box example\"><p class=\"box-title\">Numeric concentration bridge</p>\n<p>For n=64, √n=8. Sampling a few Gaussians mentally: ‖g‖₂/√n is usually in [0.85,1.15] with decent probability.\nThat “radius ≈√n” ruler explains why random vectors are long and why spherical shells appear in geometry talks.</p>\n<p><em>Why hop-2 before volume:</em> without concentration, thin-shell statements feel like pure calculus tricks.\nWhat if variance per coordinate is σ²≠1? Length concentrates near σ√n — rescale ε relative to that scale when thinking about noise.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 2 · Why ε-balls look large in high-d",
+      "lead": "Many almost-orthogonal directions; small per-coordinate moves accumulate.",
+      "html": "\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>An L∞ ball of radius ε has volume (2ε)^d — exponential in d. Even tiny ε yields enormous combinatorial “room” for perturbations. Linear scores accumulate ε‖w‖₁ ~ ε√d ‖w‖₂ under coherent signs (Goodfellow linear story).</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why this misleads 2D intuition</p>\n<p><em>In 2D an ε-square looks small. In d=1000 the same ε-square has overwhelming volume and many directions to hurt a linear score.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>High-d ε is not “visually small” in volume terms.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">ε-balls that eat the space</p>\n<p>Covering numbers explode with dimension: you need exponentially many ε-balls to cover the unit cube.\nConversely, from a fixed x, the L∞ ball of radius ε has volume (2ε)^d — tiny as a fraction of [0,1]^d when ε&lt;½,\nyet it still contains points that differ from x in every coordinate.</p>\n<p>Warm-up: d=2, ε=0.1 → area 0.04. d=20, ε=0.1 → volume 2²⁰·10^{−20} ≈ 1.05×10^{−14} as a fraction of the unit cube’s\nmeasure if you compare to 1^d, but the attack is local around x, not a global covering. <em>Why both views matter:</em>\nstatistically rare perturbations can still be optimized adversarially because we climb ∇_x instead of sampling.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 1 · Volume scales as r^d",
+      "lead": "The entire thin-shell story starts from one scaling law.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Scaling</p>\n<p>If B is the unit Euclidean ball, Vol(rB)=r^d Vol(B). Therefore the fraction of volume inside radius r&lt;1 is r^d — which for fixed r=0.9 and d=300 is 0.9^{300}≈10^{−14}, tiny.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up numbers</p>\n<p>d=2: fraction inside 0.9 is 0.81. d=20: 0.9^{20}≈0.12. d=100: ~2.7×10^{−5}. Almost no volume sits deep inside.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why</p>\n<p><em>Each tiny radial shrink multiplies volume by a factor &lt;1, d times over. Dimension multiplies the penalty.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>P(R≤r)=r^d for the radius CDF under uniform-in-ball measure (radial law).</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Volume scaling table in your head</p>\n<p>Unit-ball volume times r^d. Compare r=1 vs r=0.5: the smaller ball has 2^{−d} the volume.\nd=10 → about 0.001 relative volume; d=30 → &lt;10^{−9}. Radius is an exponential dial.</p>\n<p><em>Why shell mass follows:</em> P(radius ≤ r) for uniform-in-ball sampling is r^d, so P(radius &gt; 1−ε)=1−(1−ε)^d.\nFor d=200, ε=0.02: (0.98)^200 ≈ 0.0176, so about 98% of the mass sits in the outer 2% of radius.\nWhat if d=2? (0.98)^2=0.9604, only ~4% in that shell — low-d intuition really does fail.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 1 · Most volume in a thin shell",
+      "lead": "Translate r^d into a shell thickness statement.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Shell</p>\n<p>The volume between radii 1−ε and 1 is 1−(1−ε)^d ≈1−e^{−εd} for small ε. To capture a constant fraction of volume, need ε on the order of 1/d. Shell thickness shrinks as dimension grows.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>d=1000, ε=0.01: (1−0.01)^{1000}≈e^{−10}≈4.5×10^{−5}, so &gt;99.99% of volume sits in the outer 1% of radius.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>High-d balls are hollow oranges — mass in the peel.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Thin shell, slowly</p>\n<p>I picture onion layers. Because volume element grows like r^{d−1} dr, the outer layers dominate.\nUniform points in the ball are near the sphere; uniform points on the sphere are near the equator in high-d\n(another concentration story).</p>\n<p>Numeric: d=50, ε=0.05 → 1−(0.95)^50 ≈ 1−0.0769 ≈ 0.923. Already &gt;90% mass in the outer shell of thickness 0.05.\nWhat if someone samples “a random point in the ball” by sampling radius Uniform[0,1]? That is the wrong measure —\nyou must use density ∝ r^{d−1}, or sample Gaussians and normalize. Wrong sampling gives fake low-d intuition.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 1 · Typical distance to the boundary",
+      "lead": "Random interior points are not deep — they are near the skin.",
+      "html": "\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>Under the radial CDF F(r)=r^d, the typical r is near 1. Distance to boundary 1−r is order (log d)/d or 1/d depending on the quantile you pick — small.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Adversarial reading</p>\n<p><em>There is “room” near the surface to move; also, classifiers in high-d can have decision boundaries close in many directions (Szegedy-era intuition). Geometry alone does not prove attacks, but it kills low-d comfort.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Do not picture a high-d sample as deep inside a blob.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Distance to the boundary</p>\n<p>For a typical point at radius r≈1−Θ(1/d), the Euclidean gap to the sphere is order 1/d.\nThat is tiny: in d=1000, order 0.001. So “most points” are almost on the boundary.</p>\n<p>Warm-up from the CDF: median radius r_med satisfies r_med^d=½ ⇒ r_med=2^{−1/d}. For d=100,\n2^{−0.01}≈0.993 — median already at 0.993. What if we use L∞ balls (cubes)? The “boundary” is the faces;\nmost volume still concentrates near the faces of the cube for similar exponential reasons with (1−ε)^d factors.</p>\n</aside>\n"
+    },
+    {
+      "title": "Warm-up: compute r^d table",
+      "lead": "Build the CDF numbers by hand before the plot.",
+      "html": "\n<aside class=\"box example\"><p class=\"box-title\">Table</p>\n<p>For r=0.95: d=10 → 0.60; d=50 → 0.076; d=200 → ~3.5×10^{−5}. Same r, totally different “interior mass.”</p></aside>\n<aside class=\"box practice\"><p class=\"box-title\">Try</p>\n<p>Find d such that 0.99^d &lt; 0.01 (approx d&gt; log(0.01)/log(0.99)≈458).</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Hand table for r^d</p>\n<p>Fill this before looking at the plot widget: r∈{0.5,0.8,0.9,0.95}, d∈{2,10,50}.\n0.9²=0.81; 0.9¹⁰≈0.348; 0.9⁵⁰≈0.00515. 0.95⁵⁰≈0.0769; 0.95²≈0.902.\nThe same r that feels “almost 1” in 2D is essentially zero volume in moderate d.</p>\n<p><em>Why I force the table:</em> the SVG/CDF then becomes a picture of numbers I already trust.\nWhat if r&gt;1? Then we are outside the unit ball; the scaling still holds for larger balls, but shell talk\nusually normalizes to radius 1.</p>\n</aside>\n<aside class=\"box example\"><p class=\"box-title\">Finish the table out loud</p>\n<p>0.5²=0.25, 0.5¹⁰≈0.001, 0.5⁵⁰ is about 8.9×10^{−16}. Halving the radius annihilates high-d volume.\n0.95¹⁰≈0.599, 0.95⁵⁰≈0.0769 as before. Write 1−these values to get shell masses outside radius r.</p>\n<p>What if I only care about L∞ cubes? Volume scales as (2r)^d for the cube [−r,r]^d; the same exponential moral applies\nwith different constants. Do not mix cube volume formulas with Euclidean ball constants in a proof.</p>\n</aside>\n"
+    },
+    {
+      "title": "Diagram: volume CDF plot",
+      "lead": "Use the volume-shell canvas widget.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">How to read</p>\n<p>The plot shows P(R≤r)=r^d. As d increases (imagine), the curve hugs the right edge — mass escapes to the boundary.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">CDF plot reading guide</p>\n<p>The volume CDF F(r)=r^d (for the unit Euclidean ball’s radial measure under uniform-in-ball) starts flat\nnear 0 in high-d and rockets up near 1. That rocket is the thin shell.</p>\n<p>Compare two curves mentally: d=5 vs d=50. The d=50 curve stays near 0 until r is very close to 1.\nWhat if the plot were for Gaussian radii ‖g‖₂/√d? Concentration is around 1 with width ~d^{−1/2}, a related\nbut not identical “almost constant radius” phenomenon — Module 06’s cousin.</p>\n</aside>\n<aside class=\"box example\"><p class=\"box-title\">Plot narrative</p>\n<p>When the CDF hugs zero until r≈1, every “typical” sample is near the boundary. That matches the median\nr_med=2^{−1/d}→1. I annotate the plot with a vertical line at r=0.9 and compare heights for d=5 vs d=50.</p>\n<p>What if the widget shows Gaussian radii instead of uniform-in-ball radii? Still concentrated, but centered near 1\nafter normalizing by √d, with Gaussian-like fluctuations — sister phenomenon, different measure.</p>\n</aside>\n",
       "plots": [
         {
           "type": "volume-shell",
           "d": 20,
-          "caption": "CDF of radius for uniform points in the unit ball (d=20): mass piles near r=1."
+          "width": 640,
+          "height": 320,
+          "caption": "Radial CDF P(R≤r)=r^d for uniform-in-ball (d=20). Increase d in your head — curve sharpens toward r=1."
         }
       ]
     },
     {
-      "title": "Expected radius",
-      "html": "\n<p>For $x$ uniform in $B_2^d$, density of $R=\\|x\\|_2$ is $f_R(r)=d r^{d-1}$ on $[0,1]$, hence $\\mathbb{E}[R]=d/(d+1)\\to 1$.</p>\n",
+      "title": "History / applications",
+      "lead": "Measure concentration, Szegedy, HW1 geometry.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">History</p>\n<p>Thin shells are part of high-dimensional convex geometry / concentration of measure. Vershynin’s HDP narrates them for data scientists. Szegedy et al. 2013/2014 highlighted that high-d learned maps can be unstable under tiny perturbations — geometry + linearity lore followed (Goodfellow).</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Applications</p>\n<ul>\n<li>HW1 Problem 2: ℓp geometry.</li>\n<li>Explaining why ε still bites in image space.</li>\n<li>Random features / typical distances.</li>\n</ul></aside>\n\n<aside class=\"box think\"><p class=\"box-title\">History / why ML security cares</p>\n<p>High-dimensional geometry is classical (Lévy, Milman concentration; modern survey style in Vershynin HDP).\nGoodfellow et al. argued that linear accumulation across dimensions helps explain adversarial examples:\nmany tiny coordinated pixel moves add up in the logit.</p>\n<p>Application: when you write “ε=2/255 on ImageNet,” you are in d≈150k; do not import postcard 2D fear that\nε is negligible. What if defenses rely on low-d visualizations only? They often miss shell/concentration effects\nthat show up in the real attack surface.</p>\n</aside>\n",
       "sources": [
         {
-          "label": "Course Lec3 — high-dimensional intuition",
-          "path": "resources/slides/current/Lec3.pdf",
-          "pages": "≈30"
+          "label": "Szegedy et al.",
+          "url": "https://arxiv.org/abs/1312.6199"
         }
       ]
     },
     {
-      "title": "Why this matters for adversarial examples",
-      "html": "\n<p>Goodfellow’s linear explanation: in high-$d$, many tiny coordinated pixel changes add up. Even with per-coordinate budget $\\varepsilon$, the effective shift of a logit can be order $\\varepsilon\\|w\\|_1$, which grows with dimension.</p>\n",
+      "title": "Corners: discrete cubes, L∞ vs L2, low-d",
+      "lead": "What-ifs.",
+      "html": "\n<aside class=\"box corner\"><p class=\"box-title\">Corners</p>\n<ul>\n<li>d=2: shells exist but are thick — pictures still feel filled.</li>\n<li>L∞ cube volume (2ε)^d vs Euclidean ball — different stories.</li>\n<li>Pixel constraints [0,1]^d clip attack balls.</li>\n<li>What if ε→0 faster than 1/d? Shell capture fraction may stay small.</li>\n</ul></aside>\n\n<aside class=\"box corner\"><p class=\"box-title\">Corners across norms and discreteness</p>\n<p>Images are discrete 8-bit grids; continuous volume is an analogy, not a literal pixel count.\nL∞ shells ≠ L₂ shells: cubes vs Euclidean balls change constants and pictures, not the slogan “exponentials in d.”\nLow-d homework drawings can still help algebra, but they lie about volume.</p>\n<p>What if ε depends on d, say ε=c/√d? Then ε‖w‖₁ may stay controlled if w has bounded coordinates —\nthreat models sometimes scale ε with d precisely to avoid trivial high-d blowups.</p>\n</aside>\n<aside class=\"box corner\"><p class=\"box-title\">Corner drills</p>\n<p>Discrete grid: count how many L∞ neighbors sit at Hamming radius k — binomial coefficients replace volumes.\nL2 vs L∞: the same Euclidean shell statement does not literally transfer; re-derive with the right measure.\nLow-d: d=3 shells are mild; never debug high-d intuition solely with d=3 plots.</p>\n<p>What if ε grows with √d? Averages of coordinated signs may stay order-1; threat models sometimes bake that in.</p>\n</aside>\n"
+    },
+    {
+      "title": "Code playground: shell mass calculator",
+      "lead": "1-(1-ε)^d interactive.",
+      "html": "\n<pre class=\"playground\">\nimport math\ndef shell_mass(d, eps):\n    return 1 - (1-eps)**d\nfor d in [2,20,100,1000]:\n    for eps in [0.01,0.05,0.1]:\n        print(f\"d={d} ε={eps}: outer mass={shell_mass(d,eps):.6f}\")\nprint(\"solve ε for 50% mass at d=500:\", 1-0.5**(1/500))\n</pre>\n\n<aside class=\"box intuition\"><p class=\"box-title\">Playground: shell mass</p>\n<p>Compute 1−(1−ε)^d for ε=0.01 and d=10,100,1000: about 0.096, 0.634, 1−e^{−10}≈1.\nWatch how quickly “1% radius shell” becomes almost everything.</p>\n<p>What if you invert: given d=784 (MNIST flattened), find ε such that shell mass is ½: (1−ε)^d=½ ⇒\nε=1−2^{−1/d}≈ (ln2)/d ≈ 0.00088. A sub-0.001 relative radius already holds half the mass — absurd vs 2D disks.</p>\n</aside>\n"
+    },
+    {
+      "title": "Practice + HW1 bridge",
+      "lead": "Geometry drills.",
+      "html": "\n<aside class=\"box practice\"><p class=\"box-title\">Practice</p>\n<ol>\n<li>Compute 0.9^{100} roughly (use e^{100 ln 0.9}).</li>\n<li>Why is quoting ε without p incomplete?</li>\n<li>Relate thin shells to Gaussian ‖g‖₂≈√n.</li>\n</ol></aside>\n<aside class=\"box hwq\"><p class=\"box-title\">HW1 Problem 2</p>\n<p>Nesting and sharp ℓ₂ sizes of ℓ₁/ℓ∞ spheres — reopen Module 02 with high-d humility.</p></aside>\n\n<aside class=\"box practice\"><p class=\"box-title\">Practice bridge to HW1</p>\n<p>(1) Compute 0.8²⁰. (2) Explain why L∞ ε-attacks can still change logits a lot in high-d.\n(3) Name one way high-d geometry interacts with Module 02 nesting.\nHW1 does not require proving Lévy’s lemma, but it does require not laughing off small ε on large images.\nWhen dual-norm bounds give ε‖w‖_*, ask how ‖w‖_* scales with dimension for your model class.</p>\n</aside>\n<aside class=\"box hwsol\"><p class=\"box-title\">Practice answers</p>\n<p>0.8²⁰≈0.0115. High-d L∞ moves change many coordinates; linear scores accumulate. Nesting tells you which\nε-balls are subsets; volume tells you how mass sits inside a chosen ball. HW1: when bounding |wᵀδ|, use dual norms\nrather than volume, but refuse the postcard claim that ε=1/255 is “nothing” in d=150k.</p>\n</aside>\n",
       "sources": [
         {
-          "label": "Goodfellow et al. 2015 (local PDF)",
-          "path": "resources/papers/goodfellow2015-explaining-harnessing.pdf"
-        }
-      ],
-      "videos": [
-        {
-          "label": "Two Minute Papers — Adversarial examples (popular overview)",
-          "url": "https://www.youtube.com/watch?v=4BhPAm_Z1rw"
+          "label": "HW1 PDF",
+          "path": "../hw1/SPML-HW1-Theoretical.pdf"
         }
       ]
+    },
+    {
+      "title": "Micro-quiz",
+      "lead": "High-d checks.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Check yourself</p>\n<p>Answer without scrolling if you can. If an item feels unfair, a hop-2 piece is still fuzzy: volume scaling F(r)=r^d, why most mass sits in a thin outer shell, or why 2-D “ε looks tiny” intuition lies in d=1000. Revisit the radial CDF rather than memorizing “curse of dimensionality” as a mood.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up before you click</p>\n<p>Quick mental check: volume of r·B relative to the unit ball scales as r^d. Memorize one numeric anchor: 0.9¹⁰⁰≈2.656×10^{−5}, so almost none of the volume of the unit ball sits inside radius 0.9 when d=100. Shell mass between 1−ε and 1 is 1−(1−ε)^d. If a choice says “most volume sits near 0 for large d,” it is false — the opposite is true. Keep that number in your pocket; it kills half the trap choices.</p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">What breaks if…</p>\n<p>One item asks what fails if you import “ε looks tiny on a square” to d=1000 L∞ attacks. The feasible set is a high-d cube with enormous diagonal and shell effects; a perturbation that feels negligible in 2-D drawings can move the input across decision regions once every coordinate can wiggle by ε. The algebra of the threat model did not change — your low-d picture did.</p></aside>\n<aside class=\"box practice\"><p class=\"box-title\">Quiz mindset</p>\n<p>Answer from r^d and the shell formula, not from vibe. If two choices feel familiar, recompute (0.9)^d for a small d (say d=2 → 0.81) and contrast with d=100 before clicking. What if ε→0 with d fixed? Shell mass →0, recovering the comforting low-d story. What if d→∞ with ε fixed? Shell mass →1. The quiz is hunting whether you know which limit you are in for modern image attacks.</p>\n</aside>\n",
+      "quiz": [
+        {
+          "q": "Volume of r·B relative to unit ball B in ℝ^d scales as…",
+          "choices": [
+            "r",
+            "r²",
+            "r^d",
+            "d^r"
+          ],
+          "answer": "r^d",
+          "why": "Each of d dimensions contributes a factor r."
+        },
+        {
+          "q": "For large d, most volume of the unit ball lies…",
+          "choices": [
+            "near the origin",
+            "in a thin shell near the boundary",
+            "only on the coordinate axes",
+            "only when r&lt;1/2"
+          ],
+          "answer": "in a thin shell near the boundary",
+          "why": "r^d decays unless r is extremely close to 1."
+        },
+        {
+          "q": "What breaks if you import 2D ‘ε looks tiny’ intuition to d=1000 L∞ attacks?",
+          "choices": [
+            "Nesting fails",
+            "Volume and number of directions make small ε still powerful; linear scores can accumulate",
+            "Singular values vanish",
+            "χ² becomes undefined"
+          ],
+          "answer": "Volume and number of directions make small ε still powerful; linear scores can accumulate",
+          "why": "High-d geometry + coherent signs (Goodfellow linear view)."
+        },
+        {
+          "q": "Shell mass between 1−ε and 1 is…",
+          "choices": [
+            "ε",
+            "1−(1−ε)^d",
+            "dε²",
+            "σ_max"
+          ],
+          "answer": "1−(1−ε)^d",
+          "why": "CDF at 1 minus CDF at 1−ε."
+        }
+      ]
+    },
+    {
+      "title": "Glossary / next",
+      "lead": "→ convexity.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Glossary</p>\n<p>Volume scaling, thin shell, typical radius, high-d ε illusion, nesting recall.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>High-d balls are peels; attack budgets inherit that strangeness.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Next</p>\n<p>Module 08 — convexity basics (projection uniqueness, epigraphs).</p></aside>\n\n<aside class=\"box result\"><p class=\"box-title\">Glossary + next</p>\n<p>Volume scaling r^d, thin shell, typical boundary gap ~1/d, concentration links to Gaussians,\nnorm nesting from Module 02. Next up: convexity/projection (08) so PGD’s project step has a home,\nand later Lipschitz stories that bound how much high-d moves can change outputs.</p>\n</aside>\n<aside class=\"box result\"><p class=\"box-title\">Exit ticket</p>\n<p>I should be able to compute a shell mass 1−(1−ε)^d, explain why median radius →1, and connect ε‖w‖₁ growth\nto high-d attacks. Next module on convexity makes projection legal; keep volume as geometric intuition, not as a\nreplacement for dual-norm bounds in homework algebra.</p>\n</aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Glossary spoken out loud</p>\n<p>Volume scaling r^d means a slightly smaller concentric ball owns almost none of the mass once d is large. Thin shell means most of that mass hugs a narrow radial band. Typical radius near 1 (for the unit ball) is the median of that radial law, not a claim that every point sits on the sphere. The high-d ε illusion is mistaking a small Euclidean radius for a small attack in every norm. Warm-up: compute (0.99)^100 vs (0.99)^1000 before Module 08. What if the set is a discrete cube {±1}^d instead of a Euclidean ball? Shell language still warns you that “near the boundary” is the default, but the algebra switches to Hamming / L∞ stories — keep both pictures and do not force ball formulas onto cube threat models in the homework.</p>\n</aside>\n"
     }
   ]
 }

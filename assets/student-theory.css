@@ -1,0 +1,102 @@
+/* Student walkthrough theory solutions */
+@import url("./fonts.css");
+:root {
+  --bg: #f3f1ec;
+  --paper: #fffef9;
+  --ink: #1c1915;
+  --muted: #5c564c;
+  --line: #d9d2c6;
+  --accent: #1f4e79;
+  --q: #8a5a12;
+  --qbg: #fbf3e4;
+  --ex: #1f4e79;
+  --exbg: #eaf2f8;
+  --corner: #7a3030;
+  --cornerbg: #f8ecec;
+  --think: #4a4660;
+  --thinkbg: #f0eef5;
+  --step: #f7f3ea;
+}
+* { box-sizing: border-box; }
+body.theory-hw {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 17.5px/1.62 "Iowan Old Style", Palatino, Georgia, serif;
+}
+.wrap { max-width: 940px; margin: 0 auto; padding: 22px 20px 90px; }
+a { color: var(--accent); }
+nav.site { display:flex; flex-wrap:wrap; gap:16px; font-size:15px; margin-bottom:18px; }
+nav.site a { text-decoration:none; }
+nav.site a[aria-current="page"] { color:var(--ink); border-bottom:1px solid var(--ink); }
+.crumb { color:var(--muted); font-size:13px; letter-spacing:.04em; text-transform:uppercase; margin:0; }
+h1 { font-weight:500; font-size:32px; letter-spacing:-.02em; margin:8px 0 6px; }
+h2 { font-size:24px; margin:2rem 0 .6rem; border-bottom:1px solid var(--line); padding-bottom:.25rem; }
+h3 { font-size:19px; margin:1.4rem 0 .4rem; color:#333; }
+.lede { color:var(--muted); margin:0 0 1.2rem; }
+details.qa {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  margin: .7rem 0;
+  overflow: hidden;
+}
+details.qa > summary {
+  cursor: pointer;
+  padding: .75rem 1rem;
+  list-style: none;
+  display: flex;
+  gap: .7rem;
+  align-items: baseline;
+}
+details.qa > summary::-webkit-details-marker { display:none; }
+details.qa .kind {
+  font-size: 12px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--q);
+  min-width: 4.5rem;
+}
+details.qa.a .kind { color: var(--accent); }
+details.qa .summary-title { font-weight: 600; }
+.qa-body { padding: .2rem 1.15rem 1.1rem 1.15rem; border-top: 1px dashed var(--line); }
+.qa-body p { margin: .55rem 0; }
+.qa-body .indent {
+  margin: .6rem 0 .6rem 1.25rem;
+  padding-left: .9rem;
+  border-left: 3px solid var(--line);
+}
+.qa-body em, .qa-body i { color: #3a3548; }
+.think, .example, .corner, .step {
+  margin: .85rem 0;
+  padding: .7rem .9rem;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+}
+.think { background: var(--thinkbg); border-color: #c8c3d8; }
+.think::before { content: "What is this asking? "; font-style: italic; color: var(--think); font-weight: 600; }
+.example { background: var(--exbg); border-color: #b7cde0; }
+.example::before { content: "Warm-up / simple case. "; font-style: italic; color: var(--ex); font-weight: 600; }
+.corner { background: var(--cornerbg); border-color: #e0bdbd; }
+.corner::before { content: "Corner case. "; font-style: italic; color: var(--corner); font-weight: 600; }
+.step { background: var(--step); }
+.step-title { font-weight: 700; display: block; margin-bottom: .25rem; }
+.final {
+  margin: 1rem 0 .4rem;
+  padding: .75rem .9rem;
+  background: #eef6ee;
+  border: 1px solid #b7d0b7;
+  border-radius: 5px;
+}
+.final::before { content: "Putting it together. "; font-weight: 700; }
+ol.steps { margin: .4rem 0 .4rem 1.1rem; padding: 0; }
+ol.steps > li { margin: .55rem 0; }
+.formula { overflow-x: auto; margin: .6rem 0; }
+.why {
+  display: block;
+  margin: .35rem 0 .2rem 1rem;
+  font-style: italic;
+  color: var(--think);
+  font-size: .95em;
+}
+.meta-bar { display:flex; flex-wrap:wrap; gap:10px 16px; font-size:14px; color:var(--muted); margin-bottom:14px; padding-bottom:14px; border-bottom:1px solid var(--line); }

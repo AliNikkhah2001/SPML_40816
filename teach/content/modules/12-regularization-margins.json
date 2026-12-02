@@ -1,20 +1,145 @@
 {
   "id": "12-regularization-margins",
-  "title": "Regularization vs geometric margin",
+  "title": "Regularization & margins",
   "slides": [
     {
-      "title": "Weight decay shrinks parameters",
-      "html": "\n<p>Average loss $+\\lambda\\|w\\|_2^2$ pulls $w$ toward 0. In HW1’s 1D toy, the unique minimizer $w_\\lambda>0$ decreases as $\\lambda$ grows.</p>\n"
-    },
-    {
-      "title": "Geometry can stay the same",
-      "html": "\n<p>Distance to the boundary $r_p=m/\\|w\\|_q$ is invariant if you rescale $(w,b)\\mapsto(cw,cb)$.</p>\n<p>Similarly, shrinking $w$ on homogeneous examples may <strong>not</strong> increase input-space robustness. Gradient magnitude can also be driven to 0 by rescaling — it is not a robustness certificate (HW1 Problem 3(2)–(3)).</p>\n",
+      "title": "What are we trying to understand?",
+      "lead": "Geometric margin vs weight decay; rescale invariance of the decision boundary.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Ask</p>\n<p>The decision boundary of a linear classifier depends on the direction of w, not its length. But the <dfn>geometric margin</dfn> — Euclidean (or ℓp) distance from a point to the hyperplane — has ‖w‖_* in the denominator. Weight decay / norm penalties fight large ‖w‖ and thereby interact with margins. HW1 Problem 3 leans on this.</p></aside>\n<aside class=\"box def\"><p class=\"box-title\">Glossary</p>\n<ul>\n<li><strong>Geometric margin</strong> distance from x to {z: wᵀz+b=0}.</li>\n<li><strong>Functional margin</strong> y(wᵀx+b) without normalizing by ‖w‖.</li>\n<li><strong>Weight decay</strong>: penalize ‖w‖₂² (or other norms) during training.</li>\n<li><strong>Rescaling</strong>: (w,b)↦(λw,λb) leaves the boundary unchanged if λ&gt;0, but scales functional margins by λ.</li>\n<li><strong>Dual norm</strong> ‖·‖_* appearing in distance formulas (Module 09).</li>\n</ul></aside>\n<aside class=\"box prereq\"><p class=\"box-title\">Two-hop</p>\n<p>Hop&nbsp;1: geometric distance, ‖w‖ in denominator, L2 weight decay. Hop&nbsp;2: dual norms / r_p, homogeneous rescaling, vanishing gradients under bad scaling.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Margins need a meter stick</p>\n<p>Functional margin y(wᵀx+b) scales if we scale (w,b). Geometric distance |wᵀx+b|/‖w‖₂ does not.\nRegularizers like ½‖w‖₂² fight the fake inflation. HW1 P3 lives here.</p>\n<p>Warm-up: w=(2,0), b=−2, x=(2,9): functional score 2, geometric distance |2|/2=1. Scale by λ=3: functional 6, geometric still 1.</p>\n</aside>\n",
       "sources": [
         {
-          "label": "Last-semester Lec13 — decision boundary geometry",
-          "path": "resources/slides/last-semester/Lec13.pdf"
+          "label": "UML margins/regularization",
+          "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf"
+        },
+        {
+          "label": "Boyd convex opt",
+          "path": "resources/books/boyd-vandenberghe-convex-optimization.pdf"
+        },
+        {
+          "label": "HW1 Problem 3",
+          "path": "../hw1/SPML-HW1-Theoretical.pdf"
         }
       ]
+    },
+    {
+      "title": "Hop 2 · Dual norms / distance to a hyperplane",
+      "lead": "dist = |wᵀx+b| / ‖w‖_* with dual matching the geometry.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Orientation</p>\n<p>For a hyperplane H={z: wᵀz+b=0}, the Euclidean distance from x to H is |wᵀx+b|/‖w‖₂. More generally, with an ℓp geometry on the ambient space, the distance uses the dual norm ‖w‖_q (1/p+1/q=1). Module 09 taught dual pairings; here we use them for margins.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>w=(3,0), b=−3, x=(0,0): |0−3|/3=1. Indeed the line 3z₁=3 ⇒ z₁=1, distance from origin is 1.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why dual</p>\n<p><em>Distance is an optimal perturbation problem: min ‖δ‖ s.t. wᵀ(x+δ)+b=0. Dual norms solve that linear constraint problem.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Geometric margin = functional margin / dual-norm of w.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Dual-norm distance</p>\n<p>Distance to {z:wᵀz+b=0} under a norm involves the dual norm of w. For Euclidean, dual is itself: |wᵀx+b|/‖w‖₂.\nWarm-up with w=(3,−4), ‖w‖₂=5, point on score 10 → distance 2. What if we use L∞ geometry? Dual is L₁: divide by ‖w‖₁ instead.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 2 · Homogeneous rescaling (w,b)→(λw,λb)",
+      "lead": "Boundary fixed; functional margins scale; geometric margins invariant.",
+      "html": "\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>w=(1,0),b=−1 and (2,0),b=−2 define the same plane x₁=1. Functional margin at x=(2,0),y=1 doubles from 1 to 2; geometric distance stays 1 because ‖w‖ also doubles.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why this is hop 2</p>\n<p><em>Without noticing rescaling, students “increase margin” by scaling w and wonder why regularization matters. Geometric margin is the scale-invariant object.</em></p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if λ→0?</p>\n<p>Functional margins →0; gradients of logistic can inflate in relative ways depending on parameterization — training dynamics care about scale even when boundaries match.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Always ask whether a claimed “margin” is geometric or functional.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Rescaling invariance</p>\n<p>(w,b)→(λw,λb) for λ&gt;0 keeps the same hyperplane and the same predicted signs. Softmax/logistic logits scale,\nprobabilities change if you do not careful — but the boundary set {s=0} is invariant.</p>\n<p>Warm-up table: λ=1,2,0.5 with fixed x. What if λ&lt;0? Boundary same as a sign flip of labels — usually disallowed in “positive scaling” talks.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 2 · Vanishing / exploding gradients under bad scaling",
+      "lead": "Saturated logistics and huge weights.",
+      "html": "\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>If ‖w‖ is huge and points are correctly classified, ys is huge, σ saturates, ∇_w ℓ≈0 — training stalls even though geometric margin might still be improvable via bias/direction tweaks under constraints.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why for attacks</p>\n<p><em>Saturated correct examples have tiny ∇_x too — FGSM may need larger ε or a different loss (CW-style) to move them.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Scaling couples optimization difficulty to apparent confidence.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Bad scaling hurts grads</p>\n<p>Huge ‖w‖ drives logistic into saturation: tiny gradients, slow training, weak FGSM steps. Tiny ‖w‖ makes soft boundaries.\nWeight decay pulls toward moderate ‖w‖.</p>\n<p>Warm-up: s=50 vs s=0.5 for y=1 — σ saturates vs healthy gradient. What if batch norm / other constraints fix scale differently? Still track geometric margins explicitly when the HW asks.</p>\n</aside>\n\n<aside class=\"box intuition\"><p class=\"box-title\">Why scaling breaks both training and attacks</p>\n<p>Warm-up numbers: take y=1, s=w·x+b. If s=40 then σ(s)≈1 and σ′(s)≈0, so both ∇_w ℓ and ∇_x ℓ shrink even though a smaller ‖w‖ pointing the same way would keep the geometric margin. Exploding the opposite way (s tiny while ‖w‖ is moderate) makes soft labels and noisy sign(∇_x). <em>Why weight decay shows up here:</em> the λ‖w‖₂² term fights the separable-logistic drive ‖w‖→∞ that creates vanishing attack gradients. What if you rescale features by 1000 without touching λ? Effective regularization strength changes, margins quoted in raw feature units lie, and FGSM step sizes tuned on the old scale suddenly look either tiny or huge — always state the feature normalization next to any margin table.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 1 · Geometric distance to the hyperplane",
+      "lead": "Write r = |wᵀx+b|/‖w‖₂ and interpret.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Definition</p>\n<p>For Euclidean geometry, dist(x,H)=|wᵀx+b|/‖w‖₂. The signed geometric margin for labeled data uses y(wᵀx+b)/‖w‖₂.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>w=(0,2), b=0, x=(0,3): dist=|6|/2=3. Point is 3 units above the horizontal axis hyperplane (here the x-axis? w=(0,2) means 2x₂=0 ⇒ x₂=0).</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Denominator ‖w‖ turns functional scores into meters.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Geometric distance definition</p>\n<p>dist=|wᵀx+b|/‖w‖₂ for Euclidean. Derive via projecting x onto the plane along w: the offset is the score over the normal’s length.\nWarm-up: plane x₁=0, w=(1,0), b=0, point (0.4,7) → dist 0.4. What if b≠0? Plane shifts; formula still holds.</p>\n</aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Distance derivation sketch</p>\n<p>Parametrize the plane as points z with wᵀz+b=0. The vector from x to its projection is parallel to w: x−z=t w.\nThen wᵀ(x−t w)+b=0 ⇒ t=(wᵀx+b)/‖w‖₂², hence distance |t|‖w‖₂=|s|/‖w‖₂.\nWarm-up: w=(6,8), ‖w‖=10, s=5 ⇒ dist 0.5. What if w=0? Derivation divides by zero — no plane normal.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 1 · ‖w‖ in the denominator of margin",
+      "lead": "Why regularization that shrinks ‖w‖ can enlarge geometric margins.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Orientation</p>\n<p>Fix functional margins roughly (data constraints). Smaller ‖w‖ ⇒ larger geometric margins. Softly, minimizing ‖w‖² subject to classification constraints is the SVM story; weight decay is a soft cousin.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>Two models with same direction, ‖w‖=2 vs 1, same normalized boundary: geometric margins double when ‖w‖ halves if functional scores are held fixed — but holding functional scores fixed while halving ‖w‖ means moving points or rescaling carefully. In SVM, constraints are on functional margins ≥1, then min ‖w‖.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Norm penalties are not only “Occam” — they are geometric-margin actuators.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Denominator ‖w‖</p>\n<p>Without dividing, larger ‖w‖ looks like larger margins for free. Hard-margin SVM minimizes ‖w‖ subject to functional margins ≥1 —\nequivalent to maximizing geometric margin.</p>\n<p>Warm-up: two classifiers with functional margins 2 vs 20 but the second has ‖w‖ 10× larger → same geometry.\nWhat if ‖w‖=0? Undefined distance; no normal direction.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 1 · L2 weight decay",
+      "lead": "Add (λ/2)‖w‖₂² to the training objective.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Weight decay</p>\n<p>L_total = L_data(w) + (λ/2)‖w‖₂². Gradient gains +λw. In SGD, this multiplies weights by ~(1−ηλ) each step — “decay.”</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>Without data grads, w←(1−ηλ)w shrinks geometrically to 0. With data grads, equilibrium balances fit vs norm.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why Boyd/UML</p>\n<p><em>Norm regularization is standard convex-opt; UML discusses margins. Together they explain Problem 3’s vibe.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>λ trades train loss vs weight norm / margins.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">L2 weight decay</p>\n<p>Objective average loss + (λ/2)‖w‖₂². Gradient gets +λw. As λ→∞, w→0 (under-fitting); λ→0 recovers unregularized logistic.\nWarm-up: pure quadratic (λ/2)‖w‖² minimized at 0. What if L1 decay? Sparsity story, different dual geometry.</p>\n</aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Weight decay gradient</p>\n<p>L_tot = L_data(w) + (λ/2)‖w‖₂² ⇒ ∇_w L_tot = ∇_w L_data + λw. At optimum for pure decay, w=0.\nWarm-up: λ=0.1, w=(1,−1), decay grad=(0.1,−0.1). What if you put λ on ‖w‖₁? Proximal/soft-threshold steps replace plain SGD.</p>\n</aside>\n"
+    },
+    {
+      "title": "Warm-up: rescale invariance numeric table",
+      "lead": "Same boundary, different functional margins.",
+      "html": "\n<aside class=\"box example\"><p class=\"box-title\">Table</p>\n<p>Point x=(2,0), y=1, plane x₁=1. Model A: w=(1,0),b=−1 → functional 1, geometric 1. Model B: w=(5,0),b=−5 → functional 5, geometric 1. Logistic losses differ a lot! Regularization prefers smaller ‖w‖ among boundary-equivalent parameterizations when constraints allow.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Loss values are not scale-invariant even when boundaries are.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Numeric invariance table</p>\n<p>Fill λ∈{0.5,1,2}, record y s, |s|/‖w‖, and ℓ(ys). Geometric column constant; loss changes with λ because logistic sees functional margin.\nThat tension is why “just scale w up” is not free lunch under logistic + why constraints appear in SVM.</p>\n<p>What if loss were 0-1 on signs only? Scaling λ&gt;0 would not change training loss — but still change optimization numerics if scores are used elsewhere.</p>\n</aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Fill the invariance table</p>\n<p>Fix x,y,b₀,w₀. For λ in {0.5,1,2} set (w,b)=(λw₀,λb₀). Columns: ys, |ys|, |ys|/‖w‖, ℓ(ys).\nGeometric column flat; logistic column moves. That plot is the whole module in one table.\nWhat if you also scale x? That changes the data, not a reparametrization of the same classifier.</p>\n</aside>\n"
+    },
+    {
+      "title": "Diagram: ruler stretch of w",
+      "lead": "SVG showing same plane, longer w.",
+      "html": "\n<figure class=\"media\" aria-label=\"rescale\">\n<svg viewBox=\"0 0 440 200\" width=\"100%\" style=\"max-width:520px;background:#fffdf9;border:1px solid #ddd4c6;border-radius:8px\">\n  <line x1=\"140\" y1=\"20\" x2=\"140\" y2=\"180\" stroke=\"#5a5348\" stroke-width=\"2\"/>\n  <line x1=\"140\" y1=\"100\" x2=\"200\" y2=\"100\" stroke=\"#2f5d3a\" stroke-width=\"3\"/>\n  <line x1=\"140\" y1=\"130\" x2=\"280\" y2=\"130\" stroke=\"#8b3a2b\" stroke-width=\"3\"/>\n  <text x=\"210\" y=\"94\" font-size=\"12\" fill=\"#2f5d3a\">short w</text>\n  <text x=\"290\" y=\"134\" font-size=\"12\" fill=\"#8b3a2b\">long λw (same plane)</text>\n  <text x=\"20\" y=\"30\" font-size=\"12\" fill=\"#5a5348\">boundary (vertical line)</text>\n  <text x=\"20\" y=\"190\" font-size=\"12\" fill=\"#5a5348\">geometric margin unchanged; functional scales by λ</text>\n</svg>\n<figcaption class=\"plot-cap\">Inline SVG: stretching w leaves the plane fixed but changes functional margins.</figcaption>\n</figure>\n\n<aside class=\"box example\"><p class=\"box-title\">Ruler SVG</p>\n<p>Stretching w stretches the functional ruler marks but the true geometric tick marks stay put after normalizing.\nI imagine a rubber ruler along the normal. What if the SVG showed L1 balls? Dual story changes the shape of constant-margin sets.</p>\n</aside>\n"
+    },
+    {
+      "title": "History / applications",
+      "lead": "SVM margins to weight decay in deep nets.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">History</p>\n<p>Hard-margin SVM explicitly maximizes geometric margin via min ‖w‖. Soft-margin and logistic+weight-decay are philosophical cousins. Deep learning inherits weight decay / AdamW as practical regularizers even when geometry is less clean.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Applications</p>\n<ul>\n<li>HW1 Problem 3(2)–(3).</li>\n<li>Robustness lore: larger margins ↔ more ℓ₂ room before crossing.</li>\n<li>Attack success vs high-confidence saturated points.</li>\n</ul></aside>\n\n<aside class=\"box think\"><p class=\"box-title\">History / apps</p>\n<p>SVM margin maximization (Vapnik et al.), logistic with penalties, modern weight decay in deep nets.\nAdversarial radius for linear models ties to geometric margins / dual norms — HW1 P3.</p>\n<p>What if a deep net has no explicit ‖w‖ penalty? Scale can hide in batch-norm; margins need careful definition at the logit layer.</p>\n</aside>\n\n<aside class=\"box think\"><p class=\"box-title\">SVM vs logistic penalties</p>\n<p>Hard-margin SVM maximizes geometric margin via min ‖w‖ with constraints. Logistic+decay softens that picture with likelihood.\nAdversarial linear radii use the same |s|/‖w‖_* dual-norm ratios. What if the model is a deep net? Define margins at logits and state the layer.</p>\n</aside>\n"
+    },
+    {
+      "title": "Corners: λ→0, λ→∞, dual p≠2",
+      "lead": "What-ifs.",
+      "html": "\n<aside class=\"box corner\"><p class=\"box-title\">Corners</p>\n<ul>\n<li>λ→0: pure empirical loss, large weights possible.</li>\n<li>λ→∞: w→0, underfitting.</li>\n<li>ℓ₁ penalties: sparse w, different dual geometry.</li>\n<li>What if features are normalized differently? Margins need consistent feature scaling.</li>\n</ul></aside>\n\n<aside class=\"box corner\"><p class=\"box-title\">Corners</p>\n<p>λ→0 overfit/scale blow-up; λ→∞ collapse; dual p≠2 changes distance; bias regularization debates (often less penalize b);\nperfect separation with separable logistic tends to send ‖w‖→∞ without decay.</p>\n<p>What if labels are noisy? Large-margin obsession can overfit noise; λ chooses a bias-variance style trade.</p>\n</aside>\n\n<aside class=\"box corner\"><p class=\"box-title\">λ corners with numbers</p>\n<p>λ→0: ‖w‖ can drift large on separable data; geometric margins may stay OK while numerics saturate.\nλ→∞: w→0, scores→b, model ignores features. Dual p≠2: replace ‖w‖₂ by ‖w‖_* in distance.\nWhat if only b is large? Boundary shifts parallel; decay on w alone allows bias to absorb offsets.</p>\n</aside>\n\n<aside class=\"box intuition\"><p class=\"box-title\">Playing the λ knobs</p>\n<p>Warm-up: fit a 1-D logistic on separable points with λ=0 and watch ‖w‖ climb while training loss →0 and ∇ shrinks; bump λ to 10 and watch features get ignored. That is λ→0 versus λ→∞ in one plot. Dual p≠2 is not cosmetic: distance to the plane uses the dual of the threat norm, so quoting an L2 margin while the homework ball is L∞ mixes rulers. <em>Why bias is special:</em> leaving b unpenalized lets the boundary translate without paying λ, which is often desirable, but then “‖w‖ small” no longer implies a centered decision. What if 10% of labels flip? Maximizing geometric margin on the training set can carve around noise; cross-validate λ instead of equating large margin with robustness to the threat model you actually care about.</p>\n</aside>\n"
+    },
+    {
+      "title": "Code playground: geometric vs functional",
+      "lead": "Rescale experiment.",
+      "html": "\n<pre class=\"playground\">\ndef margins(w, b, x, y):\n    s = w[0]*x[0]+w[1]*x[1]+b\n    func = y*s\n    nw = (w[0]**2+w[1]**2)**0.5\n    geo = func/nw\n    return func, geo, nw\nx=(2.0,0.0); y=1.0\nfor lam in [1.0,2.0,5.0]:\n    w=(lam,0.0); b=-lam\n    print(\"λ\",lam,\"func,geo,||w||\",margins(w,b,x,y))\n</pre>\n\n<aside class=\"box intuition\"><p class=\"box-title\">Playground</p>\n<p>Print functional vs geometric while sweeping λ on a fixed dataset toy. Confirm geometric flatness under rescaling without decay.\nWhat if you rescale after fitting with decay? You break the optimum of the penalized objective.</p>\n</aside>\n"
+    },
+    {
+      "title": "Practice + HW1 Problem 3",
+      "lead": "Drills.",
+      "html": "\n<aside class=\"box practice\"><p class=\"box-title\">Practice</p>\n<ol>\n<li>Distance from (0,0) to 3x+4y=5.</li>\n<li>Rescale that plane by λ=2; recompute functional at (0,0) vs geometric.</li>\n<li>Why weight decay can help geometric margins.</li>\n</ol></aside>\n<aside class=\"box hwsol\"><p class=\"box-title\">Answers</p>\n<p>(1) 5/5=1. (2) Functional doubles, geometric stays 1. (3) Shrinks ‖w‖ in the denominator when fit constraints bind.</p></aside>\n<aside class=\"box hwq\"><p class=\"box-title\">HW1 Problem 3</p>\n<p>Connect r_p margins to dual norms and regularization — write the distance formula carefully with the right dual.</p></aside>\n\n<aside class=\"box practice\"><p class=\"box-title\">Practice / HW1 P3</p>\n<p>Compute geometric distance for a given (w,b,x). Explain why max functional margin is ill-posed without ‖w‖ control.\nRelate ε-robustness of a linear classifier to margin size. What if p=∞ attacks? Use ‖w‖₁ in the dual bound.</p>\n</aside>\n\n<aside class=\"box hwsol\"><p class=\"box-title\">HW1 P3 sketch</p>\n<p>Compute geometric distance; argue functional-only maximization is ill-posed under positive rescaling; relate ε-robustness\nfor linear scores to margin via |wᵀδ|≤ε‖w‖_*. What if p=∞? ‖w‖_*=‖w‖₁.</p>\n</aside>\n",
+      "sources": [
+        {
+          "label": "HW1 PDF",
+          "path": "../hw1/SPML-HW1-Theoretical.pdf"
+        }
+      ]
+    },
+    {
+      "title": "Micro-quiz",
+      "lead": "Margin checks.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Check yourself</p>\n<p>Answer without scrolling if you can. If an item feels unfair, a hop-2 piece is still fuzzy: geometric distance |s|/‖w‖₂ versus the functional margin ys, why rescaling (w,b) leaves the decision boundary alone, or what L2 weight decay adds to the gradient. Revisit the halfspace geometry slide rather than memorizing “regularize for robustness.”</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up before you click</p>\n<p>Quick mental check: Euclidean distance from x to the plane {z:wᵀz+b=0} is |wᵀx+b|/‖w‖₂. Rescaling (w,b)→(λw,λb) for λ>0 preserves the boundary set but multiplies the functional margin by λ — so unconstrained “maximize ys” can inflate by growing ‖w‖ without moving the plane. L2 weight decay adds (λ/2)‖w‖₂² to the objective, hence a λw term in the gradient that fights that inflation. Keep one numeric plane, say w=(3,0), b=0, x=(1,0): functional score 3, geometric distance 1.</p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">What breaks if…</p>\n<p>One item asks what fails if you maximize functional margin without controlling ‖w‖. You can scale weights up, report huge margins, and leave geometric robustness unchanged. Attack radii in input space care about geometric distance; a leaderboard that only quotes functional margin without a norm constraint is gaming the ruler.</p></aside>\n<aside class=\"box practice\"><p class=\"box-title\">Quiz mindset</p>\n<p>Answer from |s|/‖w‖₂ and the rescaling identity, not from vibe. If two choices feel familiar, rescale your toy (w,b) by 2 and check which quantities moved. What if λ→0 in weight decay? The λw pull vanishes and functional-margin inflation becomes cheap again. What if you fix ‖w‖₂=1? Functional and geometric margins coincide up to the usual absolute value — that is why hard-margin SVM normalizes.</p>\n</aside>\n",
+      "quiz": [
+        {
+          "q": "Euclidean distance from x to {z:wᵀz+b=0} is…",
+          "choices": [
+            "|wᵀx+b|",
+            "|wᵀx+b|/‖w‖₂",
+            "‖w‖₂",
+            "σ(wᵀx)"
+          ],
+          "answer": "|wᵀx+b|/‖w‖₂",
+          "why": "Normalize functional score by ‖w‖₂."
+        },
+        {
+          "q": "Rescaling (w,b)→(λw,λb) for λ>0…",
+          "choices": [
+            "Changes the boundary always",
+            "Leaves boundary unchanged; scales functional margins by λ; keeps geometric margins"
+          ],
+          "answer": "Leaves boundary unchanged; scales functional margins by λ; keeps geometric margins",
+          "why": "Homogeneity of the linear equation vs normalized distance."
+        },
+        {
+          "q": "What breaks if you maximize functional margin without controlling ‖w‖?",
+          "choices": [
+            "Nothing useful — you can inflate by scaling w",
+            "Dual norms disappear",
+            "Hyperplanes become spheres",
+            "Logistic loss becomes non-differentiable"
+          ],
+          "answer": "Nothing useful — you can inflate by scaling w",
+          "why": "Need geometric margin or hard constraints + min ‖w‖."
+        },
+        {
+          "q": "L2 weight decay adds… to the objective",
+          "choices": [
+            "λ‖w‖₁",
+            "(λ/2)‖w‖₂²",
+            "σ_max(W)",
+            "ε sign(w)"
+          ],
+          "answer": "(λ/2)‖w‖₂²",
+          "why": "Standard quadratic regularizer."
+        }
+      ]
+    },
+    {
+      "title": "Glossary / next",
+      "lead": "→ Lipschitz module (pass) / attacks.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Glossary</p>\n<p>Geometric/functional margin, weight decay, rescaling, dual-norm distance.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Margins worth talking about are geometric; regularization polices the denominator.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Next</p>\n<p>Modules 13–15 (many already pass) on Lipschitz, FGSM, PGD. Then 16 patches roadmap.</p></aside>\n\n<aside class=\"box result\"><p class=\"box-title\">Glossary</p>\n<p>Functional vs geometric margin, dual norm distance, homogeneity, weight decay. Next: attack modules using these radii.</p>\n</aside>\n\n<aside class=\"box result\"><p class=\"box-title\">Glossary exit</p>\n<p>Functional/geometric margin, homogeneity, dual-norm distance, L2 decay. Next: FGSM/PGD with margin radii as intuition.</p>\n</aside>\n<aside class=\"box result\"><p class=\"box-title\">Exit into attacks</p>\n<p>Geometric margins become ε-radii for linear classifiers via dual norms. Weight decay keeps the ruler from fake inflation.\nNext: attack modules — ask every time whether a reported margin is functional or geometric.</p>\n</aside>\n<aside class=\"box example\"><p class=\"box-title\">One last margin sentence</p>\n<p>Pick w=(3,−4), b=1, x=(1,1): s=0, geometric distance 0. Scale w,b by 2: s=0 still, distance still 0 on the plane; pick a point off-plane and watch functional double while geometric holds.\nThat is the carry card into HW1 P3 and FGSM radius talk.</p>\n</aside>\n"
     }
   ]
 }

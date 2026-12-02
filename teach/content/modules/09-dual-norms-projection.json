@@ -3,10 +3,29 @@
   "title": "Dual norms & projection",
   "slides": [
     {
-      "title": "Dual norms and Hölder",
-      "lead": "The exact geometry of linear adversarial attacks.",
-      "html": "\n<p>Dual of $\\|\\cdot\\|_p$ is $\\|\\cdot\\|_q$ with $\\frac1p+\\frac1q=1$ ($1\\leftrightarrow\\infty$). Hölder:\n$$|w^\\top\\delta|\\le\\|w\\|_q\\|\\delta\\|_p.$$</p>\n<p>Therefore $$\\max_{\\|\\delta\\|_p\\le\\varepsilon}w^\\top\\delta=\\varepsilon\\|w\\|_q,$$\nattained by aligning $\\delta$ with the dual direction (sign pattern for $p=\\infty$).</p>\n",
+      "title": "What are we trying to understand?",
+      "lead": "How far can a linear score move under an ℓp budget — and how do we stay inside the pixel box?",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">What is this asking?</p>\n<p>Attacks often maximize a linear function wᵀδ over ‖δ‖<sub>p</sub>≤ε. I want a clean answer for that max, and then a cheap way to project back onto the feasible pixel set C = B<sub>∞</sub>(x,ε) ∩ [0,1]<sup>d</sup>. Dual norms turn the first question into ε‖w‖<sub>q</sub>; coordinate-wise clipping answers the second. This module is the bridge between “ℓ<sub>p</sub> balls exist” (module 02) and “FGSM / PGD steps” (modules 14–15).</p></aside>\n<aside class=\"box def\"><p class=\"box-title\">Glossary (first pass)</p>\n<ul>\n<li><strong>Inner product / pairing</strong> 〈w,δ〉 = wᵀδ = ∑ w<sub>i</sub> δ<sub>i</sub>.</li>\n<li><strong>Dual norm</strong> ‖w‖<sub>*</sub> = sup<sub>‖δ‖≤1</sub> wᵀδ for a given primal norm ‖·‖.</li>\n<li><strong>Hölder conjugates</strong> exponents p,q with 1/p + 1/q = 1 (and ∞ pairs with 1).</li>\n<li><strong>Projection</strong> Π<sub>C</sub>(z): the Euclidean-closest point of z inside a closed convex set C.</li>\n<li><strong>Attack set for images</strong> C = B<sub>∞</sub>(x,ε) ∩ [0,1]<sup>d</sup>.</li>\n</ul></aside>\n<aside class=\"box prereq\"><p class=\"box-title\">Two-hop roadmap</p>\n<p>Hop&nbsp;1: Hölder’s inequality, the dual-norm definition, and projection onto ℓ<sub>p</sub> balls / boxes. Hop&nbsp;2: ℓ<sub>p</sub> nesting from module 02, sign / soft-threshold geometry, and why an L∞ attack uses sign(g). We derive the box maximizer coordinate-wise so “by dual norms” is never a citation without a proof.</p></aside>\n<p>Course bridge: Boyd A.1.6; HW1 Problem&nbsp;3(1); Lec3 PGD projection pages. Oberman &amp; Finlay connect signed gradients to Lipschitz / dual pairings.</p>\n"
+    },
+    {
+      "title": "Hop 2 · ℓp nesting refresher (why duals need a ball)",
+      "lead": "You need a primal ball before a dual norm has anything to maximize over.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Orientation</p>\n<p>Module 02 showed B<sub>p</sub> ⊆ B<sub>q</sub> for p&lt;q and ‖x‖<sub>q</sub> ≤ ‖x‖<sub>p</sub>. Dual norms ask a different question: fix a linear functional wᵀ· and maximize it over a <em>chosen</em> ball. Changing p changes the feasible set, so the max changes — and the dual exponent q tags along via Hölder.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>Same w=(3,4). Over ‖δ‖₂≤1 the max is 5. Over ‖δ‖∞≤1 the max is 7. Over ‖δ‖₁≤1 the max is 4 (put all mass on the larger coordinate). Larger primal balls (in the nesting sense as p grows) can allow larger linear scores — here the ∞-ball is “bigger” than the 2-ball in the inclusion order, and indeed 7&gt;5.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why this hop sits under dual norms</p>\n<p><em>If you confuse which ball is larger, you will guess the wrong dual. Nesting tells you the geometry; Hölder tells you the tight constant.</em></p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if I mix budgets?</p>\n<p>Some papers constrain ‖δ‖₂≤ε and also clamp pixels into [0,1]. That intersection is no longer a pure ℓ₂ ball — projection gets harder. Pure L∞ ∩ box stays a product of intervals, which is why image PGD loves L∞.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>State the primal ball first. Dual-norm formulas are meaningless without it.</p></aside>\n"
+    },
+    {
+      "title": "Hop 2 · Sign patterns and soft-threshold geometry",
+      "lead": "L∞ pushes every coordinate to ±ε; L¹ puts budget on the largest |w_i|.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Sign and soft-threshold (intuition)</p>\n<p>The <dfn>sign</dfn> of a real number is +1, −1, or 0. For vectors, apply coordinate-wise. A related geometry for ℓ₁: the maximizer of wᵀδ over ‖δ‖₁≤ε puts the entire budget on a coordinate where |w<sub>i</sub>| is maximal, with matching sign — a hard “pick the winner” rule. Soft-thresholding appears when <em>projecting onto</em> an ℓ₁ ball (shrink small coordinates toward zero); for the linear <em>maximization</em> problem we mostly need the hard argmax.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>w=(1,−2,0.5), ε=0.3. For L∞: δ=0.3·(1,−1,1)=(0.3,−0.3,0.3), value 0.3·(1+2+0.5)=1.05. For L¹: put ±0.3 on coordinate 2 only: δ=(0,−0.3,0), value 0.3·2=0.6. Different geometries, different sparsities of δ.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why FGSM’s sign step is special</p>\n<p><em>Under L∞, every coordinate wants the extreme ±ε unless w_i=0. That forces a corner of the hypercube. Under L², the maximizer aligns with w itself and is usually not sparse. “Sign” is not a universal ML trick — it is the L∞ linear argmax.</em></p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Convention</p>\n<p>In this course sign(0)=0: a zero partial gets no push. Some libraries’ sign(0)=+1; know which you are calling.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Sign patterns = L∞ corners. One-hot signed spikes = L¹ maximizers. Normalized w = L² maximizer.</p></aside>\n"
+    },
+    {
+      "title": "Hop 1 · Hölder’s inequality from the pairing",
+      "lead": "Upper-bound |wᵀδ| by a product of norms — then ask when equality holds.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">What Hölder says</p>\n<p>For conjugate exponents 1/p + 1/q = 1 (with the usual ∞↔1 convention),</p>\n$$|w^\\top\\delta| \\le \\|w\\|_q \\,\\|\\delta\\|_p.$$\n<p>We will treat this as the upper bound half of the dual-norm story. A full classical proof uses Young’s inequality on each term |w_i δ_i|; for this course it is enough to verify the bound on the attack geometries we use and exhibit matching δ★.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up (p=∞, q=1)</p>\n<p>|wᵀδ| = |∑ w_i δ_i| ≤ ∑ |w_i| |δ_i| ≤ (max |δ_i|) ∑ |w_i| = ‖δ‖∞ ‖w‖₁. Equality when δ_i = ε sign(w_i) (and signs align). So over ‖δ‖∞≤ε we get |wᵀδ| ≤ ε‖w‖₁, attained.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up (p=2, q=2)</p>\n<p>Cauchy–Schwarz: |wᵀδ| ≤ ‖w‖₂ ‖δ‖₂, equality when δ is parallel to w. Over ‖δ‖₂≤ε the max is ε‖w‖₂ at δ=ε w/‖w‖₂.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why we bother with Hölder</p>\n<p><em>It gives the matching upper bound for free once you know conjugate exponents. The dual-norm identity is “upper bound + construction that meets it.”</em></p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if p=1?</p>\n<p>Then q=∞ and max<sub>‖δ‖₁≤ε</sub> wᵀδ = ε‖w‖∞ — spend the whole ℓ₁ budget on the largest |w_i|.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Hölder ⇒ wᵀδ ≤ ε‖w‖_q whenever ‖δ‖_p≤ε. Next: show attainability.</p></aside>\n",
       "sources": [
+        {
+          "label": "Vershynin HDP — Hölder",
+          "url": "https://webapps.math.uci.edu/~rvershyn/papers/HDP-book/HDP-2.pdf"
+        },
         {
           "label": "Boyd book — dual norms",
           "path": "resources/books/boyd-vandenberghe-convex-optimization.pdf",
@@ -15,17 +34,162 @@
       ]
     },
     {
-      "title": "Projection onto the attack set",
-      "html": "\n<p>Feasible set for pixel attacks: $$C=B_\\infty(x,\\varepsilon)\\cap[0,1]^d.$$</p>\n<p>Euclidean projection $\\Pi_C$ is coordinate-wise clipping to $[x_i-\\varepsilon,x_i+\\varepsilon]\\cap[0,1]$. This is why PGD is cheap per step.</p>\n",
+      "title": "Hop 1 · Dual norm definition and the identity max = ε‖w‖q",
+      "lead": "Define ‖w‖* via a supremum; prove it equals the conjugate ℓq norm on our balls.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Dual norm</p>\n<p>Given a norm ‖·‖ on ℝ<sup>d</sup>, its <dfn>dual norm</dfn> is</p>\n$$\\|w\\|_* = \\sup_{\\|\\delta\\|\\le 1} w^\\top\\delta.$$\n<p>Boyd &amp; Vandenberghe use this in equality-constrained norm minimization: the dual involves ‖Aᵀν‖_* ≤ 1. For ℓ<sub>p</sub>, the dual norm is ℓ<sub>q</sub> with 1/p+1/q=1.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up: maximize in 2D</p>\n<p>w=(3,4). ‖δ‖₂≤1 → δ★=w/‖w‖₂, value 5=‖w‖₂. ‖δ‖∞≤1 → δ★=sign(w), value 7=‖w‖₁. Matches ‖w‖_* for each primal.</p></aside>\n<p><strong>General claim.</strong> max<sub>‖δ‖_p≤ε</sub> wᵀδ = ε‖w‖_q. Proof sketch we already started: Hölder gives ≤. Attainability:</p>\n<ul>\n<li>p=2: δ=ε w/‖w‖₂.</li>\n<li>p=∞: δ=ε sign(w).</li>\n<li>p=1: δ = ε sign(w_{i★}) e_{i★} with i★ ∈ argmax |w_i|.</li>\n</ul>\n<aside class=\"box intuition\"><p class=\"box-title\">Why ε factors out</p>\n<p><em>Homogeneity: if δ lives in the unit ball, εδ lives in the radius-ε ball, and the linear functional scales by ε. So it is enough to understand the dual norm on the unit ball, then multiply.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Boxed identity</p>\n<p>max<sub>‖δ‖_p≤ε</sub> wᵀδ = ε‖w‖_q. This is the entire “worst-case linear shift” engine for logistic / FGSM theory.</p></aside>\n\n<aside class=\"box think\"><p class=\"box-title\">Study-note pause</p>\n<p>Write the three attaining constructions on a sticky note: L² aligns with w, L∞ uses sign(w), L¹ spikes on the largest |w_i|. Every later attack slide is one of those three with w replaced by a gradient. If you only remember “dual norm” as a vocabulary word without a construction, you will not be able to derive FGSM when the exam forbids namedropping Hölder.</p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Proof hygiene</p>\n<p>Always state both directions: Hölder (or Cauchy–Schwarz / coordinate estimate) for ≤, and an explicit δ★ for ≥. One side alone is not the identity.</p></aside>\n",
+      "sources": [
+        {
+          "label": "Boyd EE364A duality slides",
+          "url": "https://web.stanford.edu/class/ee364a/lectures/duality.pdf"
+        },
+        {
+          "label": "Oberman & Finlay Lipschitz",
+          "url": "https://cfinlay.github.io/files/publications/Lipschitz.pdf"
+        }
+      ]
+    },
+    {
+      "title": "Hop 1 · Projection onto boxes and the pixel attack set",
+      "lead": "Euclidean projection onto a product of intervals is coordinate-wise clipping.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Orientation</p>\n<p>PGD takes a step that may leave the allowed set. We need Π<sub>C</sub>(z) = argmin<sub>u∈C</sub> ‖u−z‖₂. For image L∞ attacks,</p>\n$$C = B_\\infty(x,\\varepsilon)\\cap[0,1]^d,$$\n<p>which is a product of intervals I_i = [x_i−ε, x_i+ε] ∩ [0,1].</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up (1D)</p>\n<p>Project 1.2 onto [0,1]: answer 1. Project −0.3 onto [0,1]: answer 0. Project 0.4 onto [0,1]: stays 0.4. Same rule per coordinate in high-d when C is a box.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why coordinate-wise?</p>\n<p><em>‖u−z‖₂² = ∑ (u_i−z_i)² separates across i, and C = ∏ I_i has no cross constraints. Minimizing a sum of independent pieces means minimize each piece: clamp z_i into I_i.</em></p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Near pixel boundaries</p>\n<p>If x_i=0.05 and ε=0.1, then I_i=[0,0.15], not [−0.05,0.15]. The feasible move toward darker pixels is truncated by the valid range [0,1].</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Why PGD is cheap per step</p>\n<p>One gradient (or sign) step, then a clamp. No QP solver for the standard L∞ image set.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Another numeric clamp</p>\n<p>Take x=(0.02,0.5), ε=0.1, z=(−0.5,0.55). Then I₁=[0,0.12] and I₂=[0.4,0.6], so Π(z)=(0,0.55). The first coordinate wanted to go negative outside the image cube and outside the ε-box; the clamp repairs both constraints at once because the feasible interval already intersected with [0,1].</p></aside>\n<aside class=\"box think\"><p class=\"box-title\">Why we keep saying Euclidean projection</p>\n<p>Other projections (e.g. toward Barycenters under different geometries) exist, but autodiff attack code almost always means nearest point in ‖·‖₂. For product boxes that nearest point is the clamp you already know.</p></aside>\n",
       "plots": [
         {
           "type": "fgsm-box",
-          "caption": "L∞ budget is a box around x; projection = clamp into the box."
+          "caption": "L∞ budget is a box around x; projection = clamp into the box ∩ [0,1]^d."
         }
       ],
       "sources": [
         {
           "label": "Course Lec3 — PGD algorithm",
+          "path": "resources/slides/current/Lec3.pdf",
+          "pages": "≈32–36"
+        }
+      ]
+    },
+    {
+      "title": "Diagram: dual-norm maximizers in 2D",
+      "lead": "Picture L2 vs L∞ argmax for the same w.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">How to read the figure</p>\n<p>The green arrow is w. On the disk, the maximizer of wᵀδ sits where the level line of the linear function is tangent to the circle — same direction as w. On the square, the maximizer jumps to a corner whose signs match w. Same objective, different constraint geometry.</p></aside>\n<figure class=\"media\" aria-label=\"dual norm maximizers\">\n<svg viewBox=\"0 0 440 260\" width=\"100%\" style=\"max-width:540px;background:#fffdf9;border:1px solid #ddd4c6;border-radius:8px\">\n  <circle cx=\"120\" cy=\"130\" r=\"70\" fill=\"rgba(47,93,58,0.08)\" stroke=\"#2f5d3a\" stroke-width=\"2\"/>\n  <line x1=\"120\" y1=\"130\" x2=\"175\" y2=\"85\" stroke=\"#2f5d3a\" stroke-width=\"3\"/>\n  <polygon points=\"175,85 160,90 170,100\" fill=\"#2f5d3a\"/>\n  <text x=\"40\" y=\"40\" font-size=\"12\" fill=\"#2f5d3a\">L² ball: δ ∥ w</text>\n  <rect x=\"280\" y=\"60\" width=\"120\" height=\"120\" fill=\"rgba(139,58,43,0.06)\" stroke=\"#8b3a2b\" stroke-width=\"2\"/>\n  <line x1=\"340\" y1=\"120\" x2=\"400\" y2=\"60\" stroke=\"#8b3a2b\" stroke-width=\"3\"/>\n  <polygon points=\"400,60 386,64 396,74\" fill=\"#8b3a2b\"/>\n  <text x=\"270\" y=\"40\" font-size=\"12\" fill=\"#8b3a2b\">L∞ box: δ = ε sign(w)</text>\n  <text x=\"40\" y=\"240\" font-size=\"12\" fill=\"#5a5348\">value ε‖w‖₂ on disk · value ε‖w‖₁ on box</text>\n</svg>\n<figcaption class=\"plot-cap\">Inline SVG: L² maximizer aligns with w; L∞ maximizer hits a sign-pattern corner.</figcaption>\n</figure>\n<aside class=\"box intuition\"><p class=\"box-title\">Why this picture unlocks FGSM</p>\n<p><em>FGSM is exactly “draw the right panel at every gradient evaluation.” PGD redraws the panel after each projected step.</em></p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if w has a zero coordinate?</p>\n<p>That axis of the square is free for the linear objective; any δ_i∈[−ε,ε] works and the usual convention picks 0.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Read-off exercise</p>\n<p>Suppose w points up-right. On the disk, δ★ points up-right with length ε. On the square, δ★ lands on the top-right corner (±ε,±ε) matching signs. Cover the labels and retell that story until it is boring — boring means ready for FGSM.</p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">3D mental picture</p>\n<p>In 3D the L∞ ball is a cube with 8 corners; the sign pattern still picks one corner unless some coordinates vanish. The L² ball is a sphere; the maximizer still aligns with w. Same moral, more corners.</p></aside>\n"
+    },
+    {
+      "title": "Why attacks care: worst-case linear shift",
+      "lead": "Scores, margins, and Goodfellow’s high-d accumulation story.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Putting dual norms into classifiers</p>\n<p>A linear score s(x)=wᵀx+b changes by wᵀδ under perturbation. The largest possible shift under budget ε is exactly ε‖w‖_q. In high dimension under L∞, ε‖w‖₁ can be large even when each |δ_i|≤ε is tiny — many coordinates add coherently. That is Goodfellow’s linear explanation in dual-norm language.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Numeric sketch</p>\n<p>Suppose d=100, every |w_i|=0.05, ε=0.1. Then ‖w‖₁=5 and ε‖w‖₁=0.5 — half a logit of shift from “imperceptible” per-coordinate moves. Under L² with ‖δ‖₂≤0.1 the shift is only ε‖w‖₂=0.1·0.5=0.05 if w is flat (‖w‖₂=√(100·0.05²)=0.5). Geometry matters.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">How this idea showed up</p>\n<p><em>Boyd’s dual-norm definition is older than adversarial ML. Attacks rediscovered the same identity because first-order adversaries literally maximize a linear model of the loss over a ball.</em></p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Watch the sign for labels</p>\n<p>Attacking to decrease y·wᵀ(x+δ) uses δ anti-aligned with yw, so the worst margin drop is −ε‖w‖_q. Logistic loss then increases because it decreases in the signed margin (HW1 Problem 3).</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Dual norms convert threat models into scalar worst-case shifts for linear scores.</p></aside>\n",
+      "sources": [
+        {
+          "label": "SPML HW1 Problem 3",
+          "path": "../hw1/SPML-HW1-Theoretical.pdf"
+        },
+        {
+          "label": "Oberman & Finlay",
+          "url": "https://cfinlay.github.io/files/publications/Lipschitz.pdf"
+        }
+      ]
+    },
+    {
+      "title": "History: Boyd duality to signed-gradient attacks",
+      "lead": "Where the dual-norm identity sat before FGSM notebooks.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Historical arc</p>\n<p>Dual norms are standard in convex analysis (Boyd &amp; Vandenberghe; EE364A duality lectures). Adversarial examples papers (Goodfellow 2015; later Madry) made the L∞ case famous as “fast gradient sign.” Oberman &amp; Finlay’s Lipschitz notes write max 〈∇ℓ, d〉 s.t. ‖d‖∞≤1 ⇒ sign, value ‖∇ℓ‖₁ — the same identity with loss gradients.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Applications in-course and beyond</p>\n<ul>\n<li>HW1 Problem 3(1): exact max-loss for linear logistic under p∈{2,∞}.</li>\n<li>FGSM / PGD implementations: sign step + clamp.</li>\n<li>Robust optimization / adversarial training: inner max over C.</li>\n<li>Classical: dual of norm-minimization problems in Boyd Ch.&nbsp;5.</li>\n</ul></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why teach projection in the same module</p>\n<p><em>Knowing the maximizer on an abstract ball is not enough for pixels: you must stay in [0,1]<sup>d</sup>. Projection is the algorithmic twin of the geometry.</em></p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Further reading</p>\n<p>Boyd A.1.6; duality PDF linked in sources; Madry Lecture 11 for the attack narrative.</p></aside>\n",
+      "sources": [
+        {
+          "label": "Boyd EE364A duality",
+          "url": "https://web.stanford.edu/class/ee364a/lectures/duality.pdf"
+        },
+        {
+          "label": "Boyd book A.1.6",
+          "path": "resources/books/boyd-vandenberghe-convex-optimization.pdf",
+          "pages": "A.1.6"
+        }
+      ]
+    },
+    {
+      "title": "Corner cases & what-ifs",
+      "lead": "Zeros, pixel edges, L2∩cube, soft-threshold projections.",
+      "html": "\n<aside class=\"box corner\"><p class=\"box-title\">Corners</p>\n<ul>\n<li>If w_i=0, sign(w_i)=0 here — no L∞ push on that coordinate.</li>\n<li>If x_i is near 0 or 1, I_i shrinks; effective ε is state-dependent.</li>\n<li>If B∞(x,ε) ⊆ [0,1]<sup>d</sup> already, projection onto C reduces to projecting onto the ε-box alone.</li>\n<li>Projection onto an ℓ₂ ball is radial scaling ‖z‖₂&gt;ε ⇒ ε z/‖z‖₂; intersecting with [0,1]<sup>d</sup> destroys separability.</li>\n</ul></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if I need Π onto an ℓ₁ ball?</p>\n<p>That uses soft-thresholding / water-filling on absolute values — not a per-coordinate independent clamp with the same interval for all. Do not reuse the L∞ clip code for an L¹ budget.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why image pipelines default to L∞</p>\n<p><em>Imperceptibility stories + cheap projection + dual = L¹ (sign). L₂ is common too, but the projector is different and often combined with pixel clamps carefully.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Match projector to set. Match dual to primal. Match sign convention to library.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Worked trap</p>\n<p>Someone copies L∞ clip code into an L² PGD trainer. The step direction may be normalized, but after uncarefully clamping coordinates independently you are no longer projecting onto an L² ball. Robust-accuracy numbers then refer to a hybrid set nobody named. Always match Π to C in code review.</p></aside>\n<aside class=\"box think\"><p class=\"box-title\">Soft-threshold aside</p>\n<p>When you eventually project onto an ℓ₁ ball, absolute values are sorted and a threshold τ shrinks them — coupled across coordinates. That is why this module insists L∞ image PGD is the computationally sweet spot for coursework.</p></aside>\n"
+    },
+    {
+      "title": "Code playground: dual-norm max + box projection",
+      "lead": "Compute ε‖w‖q and clamp into C.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">What to do here</p>\n<p>Run the snippet to verify max wᵀδ for p=2 and p=∞, then project a point onto C for a toy x. Change ε and x near 0 to see intervals shrink.</p></aside>\n<pre class=\"playground\">\nimport math\n\ndef lp_norm(v, p):\n    if p == float(\"inf\"):\n        return max(abs(x) for x in v)\n    return sum(abs(x)**p for x in v)**(1/p)\n\nw = (3.0, 4.0)\neps = 1.0\n# L2 maximizer\nn2 = lp_norm(w, 2)\ndelta2 = tuple(eps * wi / n2 for wi in w)\nval2 = sum(wi*di for wi,di in zip(w, delta2))\n# Linf maximizer\ndelta_inf = tuple(eps * (0 if wi==0 else (1 if wi>0 else -1)) for wi in w)\nval_inf = sum(wi*di for wi,di in zip(w, delta_inf))\nprint(\"L2: delta\", tuple(round(d,4) for d in delta2), \"value\", round(val2,4), \"eps||w||2\", round(eps*n2,4))\nprint(\"Linf: delta\", delta_inf, \"value\", val_inf, \"eps||w||1\", eps*lp_norm(w,1))\n\n# Projection onto C = box(x,eps) ∩ [0,1]\nx = (0.05, 0.5, 0.99)\neps = 0.1\nz = (-0.2, 0.7, 1.2)\nproj = []\nfor xi, zi in zip(x, z):\n    lo = max(0.0, xi - eps)\n    hi = min(1.0, xi + eps)\n    proj.append(min(hi, max(lo, zi)))\nprint(\"intervals\", [(max(0,xi-eps), min(1,xi+eps)) for xi in x])\nprint(\"z\", z, \"-> Pi_C(z)\", proj)\n</pre>\n<aside class=\"box practice\"><p class=\"box-title\">Practice inside the playground</p>\n<p>Set w=(1,−2,0) and ε=0.1; confirm L∞ value 0.3. Move x₁ to 0.0 and watch the first interval become [0,0.1].</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why this belongs here</p>\n<p><em>Dual-norm algebra and clip intervals are the two bugs that break P01/P02 most often. Checking them in five lines beats staring at a wrong robust accuracy.</em></p></aside>\n"
+    },
+    {
+      "title": "Practice + sample from HW1 Problem 3(1)",
+      "lead": "Textbook drill, then homework bridge.",
+      "html": "\n<aside class=\"box practice\"><p class=\"box-title\">Practice</p>\n<p>Let w=(1,−2,0), ε=0.1.</p>\n<ol>\n<li>Compute max<sub>‖δ‖∞≤ε</sub> wᵀδ and an attaining δ.</li>\n<li>Compute max<sub>‖δ‖₂≤ε</sub> wᵀδ.</li>\n<li>If x=(0.05,0.5,0.99), write the clip interval for coordinate 1 under C=B∞(x,0.1)∩[0,1]³.</li>\n</ol></aside>\n<aside class=\"box hwsol\"><p class=\"box-title\">Sketched answers</p>\n<p>(1) ε‖w‖₁=0.3, δ=0.1·(1,−1,0). (2) ε‖w‖₂=0.1√5. (3) [0,0.15].</p></aside>\n<aside class=\"box hwq\"><p class=\"box-title\">Sample from homework</p>\n<p>HW1 Problem 3(1): for linear logistic and p∈{2,∞}, find max loss via ‖w‖_q, show FGSM is exact for L∞, relate ε to geometric distance r_p=m/‖w‖_q. Hint: logistic decreases in the signed margin, so max-loss = min-margin = dual-norm calculation.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Put together</p>\n<p>Dual norms turn linear adversarial budgets into ε‖w‖_q. Pixel PGD stays feasible by clamping into B∞(x,ε)∩[0,1]<sup>d</sup>.</p></aside>\n\n<aside class=\"box think\"><p class=\"box-title\">How to attack the homework without answer-dumping</p>\n<p>First ignore logistic loss entirely and solve max / min of the signed margin under ‖δ‖_p≤ε using this module’s identity. Only afterward fold in “logistic is monotone in the margin,” which turns max-loss into min-margin. That two-stage plan matches the official walkthrough’s spirit and keeps dual norms visible instead of swallowed by σ(·) algebra.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">FGSM exactness for linear logistic</p>\n<p><em>Because the loss depends on x only through the linear score, the linear model of the loss in δ is exact up to a monotone transform — so the L∞ sign step is not merely heuristic; it solves the true inner max. Deep nets lose that luxury.</em></p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Bridge to P01</p>\n<p>When the notebook’s FGSM disagrees with your hand calculation on a linear model, trust the dual-norm identity and debug tensors. When it disagrees on a CNN, remember the identity only governs the linear proxy.</p></aside>\n",
+      "sources": [
+        {
+          "label": "HW1 theory solutions",
+          "path": "../hw1/theory-solutions.html"
+        },
+        {
+          "label": "P01 notebook",
+          "path": "../hw1/practicals/P01_FGSM_CW.ipynb"
+        }
+      ]
+    },
+    {
+      "title": "Micro-quiz",
+      "lead": "Conceptual + numeric + what-breaks-if.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Check yourself</p>\n<p>If you miss the numeric item, recompute sign(w) by hand. If you miss the projection item, redraw I_i = [x_i−ε,x_i+ε]∩[0,1]. Dual norms fail as a slogan when the loss is far from linear — but the identity for the linear model remains true.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up before you click</p>\n<p>For w=(2,−1), ε=0.5, L∞ max should be 0.5·3=1.5 with δ=(0.5,−0.5).</p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">What breaks if…</p>\n<p>Using an L₂ step inside an L∞ evaluator (or vice versa) silently changes the threat model. The quiz includes that trap on purpose.</p></aside>\n\n<aside class=\"box think\"><p class=\"box-title\">After you finish the items</p>\n<p>Rewrite from memory: max<sub>‖δ‖∞≤ε</sub> wᵀδ = ε‖w‖₁ with δ=ε sign(w). Then write the clamp formula for one coordinate. If both lines appear without looking, you are ready for FGSM and PGD modules. If not, rerun the playground once more and narrate each printed line.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why the threat-model quiz item exists</p>\n<p><em>Mixing L² steps with L∞ reporting is a silent research bug. The course wants that reflex early, before practical notebooks hide the geometry inside library helpers.</em></p></aside>\n<aside class=\"box example\"><p class=\"box-title\">One more mental numeric</p>\n<p>w=(0,4,−3), ε=0.25 → L∞ value 0.25·7=1.75 with δ=(0,0.25,−0.25). Check that against your instinct before clicking.</p></aside>\n",
+      "quiz": [
+        {
+          "q": "For w=(2,−5,0), ε=0.2, max under ‖δ‖∞≤ε equals…",
+          "choices": [
+            "0.2·√29",
+            "1.4 with δ=(0.2,−0.2,0)",
+            "0.2·5 with δ=(0,−0.2,0)",
+            "undefined because of the zero"
+          ],
+          "answer": "1.4 with δ=(0.2,−0.2,0)",
+          "why": "ε‖w‖₁=0.2·7=1.4; δ=ε sign(w); sign(0)=0."
+        },
+        {
+          "q": "Why is Π_C coordinate-wise for C=B∞(x,ε)∩[0,1]^d?",
+          "choices": [
+            "Because neural nets are separable",
+            "Because ‖u−z‖₂² and C=∏I_i separate across coordinates",
+            "Because Hölder forces clipping",
+            "Because dual of L∞ is L¹"
+          ],
+          "answer": "Because ‖u−z‖₂² and C=∏I_i separate across coordinates",
+          "why": "Product set + separable squared Euclidean distance ⇒ clamp each coordinate into its interval."
+        },
+        {
+          "q": "What breaks if you maximize wᵀδ over an L² ball but report an L∞ ε?",
+          "choices": [
+            "Nothing — dual norms coincide",
+            "You evaluated the wrong threat model; δ★ shape and value both change",
+            "Projection becomes impossible",
+            "sign(w) is undefined"
+          ],
+          "answer": "You evaluated the wrong threat model; δ★ shape and value both change",
+          "why": "L² maximizer aligns with w; L∞ uses sign. Values ε‖w‖₂ vs ε‖w‖₁ differ."
+        },
+        {
+          "q": "Dual of ℓ∞ is…",
+          "choices": [
+            "ℓ∞ again",
+            "ℓ₂",
+            "ℓ₁",
+            "Frobenius"
+          ],
+          "answer": "ℓ₁",
+          "why": "Conjugate of ∞ is 1; max on the box is ε‖w‖₁."
+        }
+      ]
+    },
+    {
+      "title": "Glossary, further study, next bridge",
+      "lead": "Term sweep, then modules 10–11 and FGSM.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Glossary (module sweep)</p>\n<ul>\n<li><strong>Hölder conjugates</strong> — 1/p+1/q=1.</li>\n<li><strong>Dual norm ‖w‖*</strong> — sup<sub>‖δ‖≤1</sub> wᵀδ.</li>\n<li><strong>Identity</strong> — max<sub>‖δ‖_p≤ε</sub> wᵀδ = ε‖w‖_q.</li>\n<li><strong>Sign pattern</strong> — coordinate-wise ±1/0 for L∞ linear max.</li>\n<li><strong>Projection Π_C</strong> — Euclidean closest point in C.</li>\n<li><strong>Pixel attack set</strong> — B∞(x,ε)∩[0,1]<sup>d</sup>.</li>\n<li><strong>Clip / clamp</strong> — implement Π on a product of intervals.</li>\n</ul></aside>\n<aside class=\"box result\"><p class=\"box-title\">Final takeaway</p>\n<p>Derive the dual-norm max from Hölder + matching construction; project images by clamping. FGSM is this geometry applied to ∇L.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Further study</p>\n<ul>\n<li>Boyd A.1.6 + EE364A duality slides.</li>\n<li>Oberman &amp; Finlay signed-gradient / Lipschitz note.</li>\n<li>HW1 Problem 3; then module 10 (GD steps) and 14 (FGSM).</li>\n</ul></aside>\n\n<aside class=\"box think\"><p class=\"box-title\">Carry-forward checklist</p>\n<p>You should now be able to (1) state conjugate exponents, (2) exhibit δ★ for p∈{1,2,∞}, (3) clamp into B∞(x,ε)∩[0,1]<sup>d</sup>, and (4) explain why sign steps are L∞-specific. Module 10 will reuse gradients for descent; module 14 will reuse the L∞ maximizer for ascent on the loss.</p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">If dual norms still feel abstract</p>\n<p>Return to the 2D warm-up with w=(3,4) and recompute both maxima numerically in the playground. Abstraction should follow arithmetic, not precede it, when you are catching up in a Master’s course.</p></aside>\n",
+      "sources": [
+        {
+          "label": "Boyd book — dual norms",
+          "path": "resources/books/boyd-vandenberghe-convex-optimization.pdf",
+          "pages": "A.1.6"
+        },
+        {
+          "label": "Course Lec3 — PGD",
           "path": "resources/slides/current/Lec3.pdf",
           "pages": "≈32–36"
         }

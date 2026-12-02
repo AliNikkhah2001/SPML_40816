@@ -3,29 +3,149 @@
   "title": "Convexity basics",
   "slides": [
     {
-      "title": "Convex sets and functions",
-      "html": "\n<div class=\"box prereq\"><strong>Prerequisites.</strong> Line segments; epigraph intuition helpful.</div>\n<p>Set $C$ is convex if the segment between any two points stays in $C$. Function $f$ is convex if its epigraph is convex, equivalently\n$$f(\\theta x+(1-\\theta)y)\\le \\theta f(x)+(1-\\theta)f(y).$$</p>\n<p>Norm balls are convex. Logistic loss in the score is convex in $(w,b)$ for fixed data — useful for training analysis, while <em>input-space</em> attack objectives on deep nets are usually nonconvex.</p>\n",
+      "title": "What are we trying to understand?",
+      "lead": "Convex sets/functions make projection well-behaved; losses convex in θ need not be convex in x.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Ask</p>\n<p>PGD projects onto an ℓp ball ∩ pixel box. Why is that projection unique and stable? Because the feasible set is <dfn>convex</dfn>. Separately: logistic loss is convex in weights, but as a function of the input x through a net it is usually nonconvex — so inner attack max is hard.</p></aside>\n<aside class=\"box def\"><p class=\"box-title\">Glossary</p>\n<ul>\n<li><strong>Convex set</strong>: segment between any two points stays inside.</li>\n<li><strong>Convex combination</strong>: λx+(1−λ)y for λ∈[0,1].</li>\n<li><strong>Convex function</strong>: epigraph convex / Jensen: f(λx+(1−λ)y)≤λf(x)+(1−λ)f(y).</li>\n<li><strong>Epigraph</strong>: {(x,t): t≥f(x)}.</li>\n<li><strong>Projection</strong> onto C: nearest point of C to a query.</li>\n</ul></aside>\n<aside class=\"box prereq\"><p class=\"box-title\">Two-hop</p>\n<p>Hop&nbsp;1: segments stay in set, epigraph convexity, Jensen/chords. Hop&nbsp;2: convex combinations, why projection onto convex sets is unique, loss convex in θ ≠ convex in x.</p></aside>\n\n<aside class=\"box think\"><p class=\"box-title\">Convexity as the PGD enabler</p>\n<p>Projected gradient methods need a projection Π_C. If C is closed convex, Π_C(z) is uniquely defined\nas the nearest point in C. The ε-L∞ ball around x₀ is a box — convex. That is why “clip to [x₀−ε,x₀+ε]”\nis not a hack; it is Euclidean projection.</p>\n<p>Warm-up non-example: C = two distant points {−1,1} on ℝ. Nearest point to 0 is not unique; both are distance 1.\nPGD-style projection talk collapses. <em>Why SPML hammers convexity early:</em> threat sets we use (balls, boxes)\nare convex; fancy nonconvex threat sets need different tooling.</p>\n</aside>\n",
       "sources": [
         {
-          "label": "Boyd & Vandenberghe (local full book)",
-          "path": "resources/books/boyd-vandenberghe-convex-optimization.pdf",
-          "pages": "Ch. 2–3"
+          "label": "Boyd convex opt",
+          "path": "resources/books/boyd-vandenberghe-convex-optimization.pdf"
         },
         {
-          "label": "Boyd convex sets slides (Stanford)",
-          "url": "https://see.stanford.edu/materials/lsocoee364a/02ConvexSets.pdf"
-        }
-      ],
-      "videos": [
+          "label": "StatProofBook Jensen",
+          "url": "https://statproofbook.github.io/P/jens-ineq.html"
+        },
         {
-          "label": "Stanford EE364A — Convex optimization overview (Boyd)",
-          "url": "https://www.youtube.com/watch?v=McLq1hEq3UY"
+          "label": "Course Lec3",
+          "path": "resources/slides/current/Lec3.pdf"
         }
       ]
     },
     {
-      "title": "Why convexity helps (and where it fails for attacks)",
-      "html": "\n<ul>\n<li><strong>Helps:</strong> local minima are global; projection onto many simple convex sets is easy (boxes, balls).</li>\n<li><strong>Fails for deep attacks:</strong> $x\\mapsto L(f_\\theta(x),y)$ is typically nonconvex in $x$, so PGD is a heuristic maximizer, not a certificate.</li>\n</ul>\n"
+      "title": "Hop 2 · Convex combinations",
+      "lead": "λx+(1−λ)y is the segment algebra.",
+      "html": "\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>x=0, y=10, λ=0.3 → 3. The set of all λ∈[0,1] fills [0,10]. In ℝ², same formula draws the segment.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why</p>\n<p><em>Convexity is “closed under segment filling.” Combinations are the algebraic test.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>If a set fails one segment test, it is nonconvex.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Convex combinations with weights</p>\n<p>Take a= (0,0), b=(4,2). Points (1−λ)a+λb for λ∈[0,1] are the segment: λ=0.25 → (1,0.5); λ=0.5 → (2,1).\nA set is convex if it contains every such segment between its points.</p>\n<p><em>Why “combination” not just midpoint:</em> midpoints alone are not enough in the definition’s usual form;\nwe need the whole segment (all λ). What if λ is allowed outside [0,1]? That is an affine line, not a segment —\nconvex sets need not contain the whole line (a disk does not).</p>\n</aside>\n<aside class=\"box example\"><p class=\"box-title\">More combinations</p>\n<p>Three points of a triangle: any convex combination ∑ λ_i a_i with λ_i≥0, ∑λ_i=1 fills the triangle (convex hull).\nA set is convex iff it equals its convex hull. Warm-up: convex hull of {(0,0),(1,0),(0,1)} is the right triangle.</p>\n<p>What if I allow negative λ? That is affine span — the whole plane for those three noncollinear points —\nfar bigger than the triangle. Convexity forbids negative weights.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 2 · Why projection onto convex C is unique",
+      "lead": "Strict convexity of ‖·‖₂² ⇒ at most one nearest point.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Sketch</p>\n<p>Suppose a,b∈C both minimize distance to y. Midpoint m=(a+b)/2∈C by convexity. The function z↦‖z−y‖₂² is strictly convex, so ‖m−y‖² &lt; (‖a−y‖²+‖b−y‖²)/2 unless a=b — contradicting double optimality. Hence uniqueness.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>C=[−1,1], y=3 → unique proj=1. If C were {−1,1} (nonconvex), both endpoints are locally nearest from 0’s perspective for different metrics — uniqueness fails in general nonconvex sets.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why PGD cares</p>\n<p><em>Each iterate’s projection onto an ℓ∞ box is coordinate-wise clipping — unique and cheap because the box is a product of intervals (convex).</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Convex attack budgets ⇒ well-defined projections.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Uniqueness of projection, locally argued</p>\n<p>Suppose p≠q both minimize ‖z−·‖₂ over convex C. Midpoint m=(p+q)/2 lies in C. Strict convexity of\nthe squared Euclidean norm gives ‖z−m‖₂² &lt; ½(‖z−p‖₂²+‖z−q‖₂²), contradicting optimality of p and q.\nSo the minimizer is unique.</p>\n<p>Warm-up: C=[−1,1], z=2 → Π=1; z=0.3 → Π=0.3. No ties. What if we projected with L₁ distance onto a diamond?\nUniqueness can fail on whole faces — geometry of the norm matters. This course’s default projection is Euclidean.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 2 · Convex in θ ≠ convex in x",
+      "lead": "The same formula changes convexity when the variable changes.",
+      "html": "\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>ℓ(θ)=log(1+e^{−y θᵀφ}) is convex in θ for fixed features φ. But L(x)=log(1+e^{−y wᵀx}) composed further with a nonlinear net x↦φ_θ(x) is typically nonconvex in pixels x.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why this hop matters</p>\n<p><em>Training can enjoy convex linear models; attacking deep nets is a nonconvex maximization — hence FGSM/PGD heuristics.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Always ask: convex with respect to which argument?</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Convex in parameters ≠ convex in x</p>\n<p>Logistic loss ℓ(y wᵀx) is convex in w for fixed x,y. Compose with a deep feature map φ_θ(x):\nL(x)=ℓ(y wᵀφ_θ(x)) is generally nonconvex in x (and in θ). PGD on x is still run; we just lose global\noptimality guarantees.</p>\n<p>Warm-up: f(t)=(t²−1)² is a nonconvex W shape in 1-D. Gradient ascent/descent depends on init.\nWhat if someone says “cross-entropy is convex, so the attack landscape is convex”? Ask: convex in which variable?</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 1 · Convex sets: segments stay inside",
+      "lead": "Balls, boxes, and halfspaces.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Definition</p>\n<p>C convex iff for all x,y∈C and λ∈[0,1], λx+(1−λ)y∈C. ℓ₂ balls, ℓ∞ boxes, polyhedra defined by linear inequalities — all convex. Two moons / annuli — not.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>Unit disk: segment between two points stays inside (Euclidean geometry). Unit circle alone (boundary only): segment chords exit — nonconvex.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Attack feasible sets used in HW1 are convex by design.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Segments inside boxes and balls</p>\n<p>Box [−ε,ε]^d: if x,y lie in the box, each coordinate segment stays inside [−ε,ε], so the vector segment does too.\nEuclidean ball ‖x‖₂≤ε: same, by triangle inequality / Jensen on the norm.</p>\n<p>Non-example: two opposite points on a circle’s circumference; the segment is a chord inside the disk —\nso the disk is convex, the circle shell alone is not. <em>Why threat models use solid balls:</em> solid ⇒ convex ⇒ unique Euclidean projections.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 1 · Epigraph convexity",
+      "lead": "A function is convex iff its epigraph is a convex set.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Epigraph</p>\n<p>epi f={(x,t): t≥f(x)}. f convex ⇔ epi f convex. Picture: the region above the graph allows no dents upward relative to chords.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>f(x)=x²: epigraph is a bowl solid — convex set. f(x)=−x²: epigraph has a cave — nonconvex set.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why epigraphs</p>\n<p><em>They unify set convexity and function convexity — Boyd’s viewpoint.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Dents in the graph ↔ nonconvex epigraph.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Epigraph picture</p>\n<p>epi(f)={(x,t): t≥f(x)}. f is a convex function iff epi(f) is a convex set. For f(x)=x², the region\nabove the parabola is convex. For f(x)=−x², the region above the downward bump is not convex\n(segment between (−1,−1) and (1,−1) goes through (0,−1) while f(0)=0 &gt; −1, so (0,−1)∉epi).</p>\n<p><em>Why epigraphs help:</em> set convexity language carries over to functions. What if f is logistic loss in the margin?\nepi is convex in that scalar argument — matching “convex surrogate” talk.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 1 · Jensen / chord above graph",
+      "lead": "Derive Jensen from the definition; cite StatProofBook for a clean writeup.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">From definition</p>\n<p>Convexity says f(λx+(1−λ)y)≤λf(x)+(1−λ)f(y) — the chord lies above the graph. For finite convex combinations (and expectations, under mild conditions) this becomes Jensen’s inequality f(E[Z])≤E[f(Z)] for convex f.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>f=exp, Z=±1 equiprobable: e^0=1 ≤ (e+e^{−1})/2≈1.54.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why sourced</p>\n<p><em>StatProofBook’s Jensen page is a real proof resource — summarize + link, per deep-teaching rules.</em></p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Jensen with a tiny average</p>\n<p>f(x)=e^x is convex. Jensen: f(0.3·0+0.7·2)=e^{1.4}≈4.06 ≤ 0.3 e^0 + 0.7 e^2 ≈ 0.3+0.7·7.389≈5.47.\nChord lies above the graph. For concave log, inequalities flip.</p>\n<p><em>Why SPML mentions Jensen here:</em> not to prove KL now, but to connect “chord above graph” with convex loss\nshaped bowls. What if f is linear? Equality always — linear is both convex and concave.</p>\n</aside>\n",
+      "sources": [
+        {
+          "label": "StatProofBook — Jensen",
+          "url": "https://statproofbook.github.io/P/jens-ineq.html"
+        },
+        {
+          "label": "Boyd convex opt",
+          "path": "resources/books/boyd-vandenberghe-convex-optimization.pdf"
+        }
+      ]
+    },
+    {
+      "title": "Warm-up: project onto [−ε,ε]^2 by clipping",
+      "lead": "PGD’s projection in coordinates.",
+      "html": "\n<aside class=\"box example\"><p class=\"box-title\">Numeric</p>\n<p>ε=0.1, point (0.25,−0.05) relative to clean x (as δ). Proj onto ‖δ‖∞≤0.1 is (0.1,−0.05). Unique; independent coordinates.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Box projection = clip — convexity makes that the Euclidean projection too.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Clipping as projection</p>\n<p>C=[−0.2,0.2]², z=(0.35,−0.05) → Π(z)=(0.2,−0.05). Only the first coordinate needed clipping.\nThis is exactly one PGD iterate’s projection under L∞ budget 0.2 about 0 (or about x₀ after a shift).</p>\n<p>What if C is an L₂ disk of radius 0.2 and z=(0.35,−0.05)? ‖z‖₂≈0.3536, Π(z)=0.2 z/‖z‖₂≈(0.198,−0.028).\nDifferent threat model, different Π. <em>Why I compute both:</em> notebooks sometimes clip while claiming L₂ attacks.</p>\n</aside>\n<aside class=\"box example\"><p class=\"box-title\">Clipping walk-through</p>\n<p>ε=0.15, z=(−0.2,0.4,0.05) → Π=(−0.15,0.15,0.05). Two coordinates clipped, one untouched.\nIn code, this is np.clip(z, -eps, eps) after shifting by x₀. Verify ‖Π(z)−x₀‖_∞≤ε always.</p>\n<p>What if I clip with the wrong ε (use α by mistake)? I project into a tinier box than the threat model allows\nand understate the attack — or the opposite error if I clip too loosely.</p>\n</aside>\n"
+    },
+    {
+      "title": "Diagram: convex vs nonconvex set",
+      "lead": "SVG segment test.",
+      "html": "\n<figure class=\"media\" aria-label=\"convexity\">\n<svg viewBox=\"0 0 440 200\" width=\"100%\" style=\"max-width:520px;background:#fffdf9;border:1px solid #ddd4c6;border-radius:8px\">\n  <ellipse cx=\"110\" cy=\"100\" rx=\"70\" ry=\"50\" fill=\"rgba(47,93,58,0.15)\" stroke=\"#2f5d3a\" stroke-width=\"2\"/>\n  <line x1=\"60\" y1=\"100\" x2=\"160\" y2=\"100\" stroke=\"#8b3a2b\" stroke-width=\"2\"/>\n  <text x=\"40\" y=\"30\" font-size=\"12\" fill=\"#2f5d3a\">convex: segment inside</text>\n  <path d=\"M280 60 Q320 100 280 140 Q340 100 380 60 Q340 100 380 140 Q320 100 280 60\" fill=\"rgba(139,58,43,0.12)\" stroke=\"#8b3a2b\" stroke-width=\"2\"/>\n  <line x1=\"290\" y1=\"70\" x2=\"370\" y2=\"130\" stroke=\"#5c3d6e\" stroke-width=\"2\" stroke-dasharray=\"4 3\"/>\n  <text x=\"260\" y=\"30\" font-size=\"12\" fill=\"#8b3a2b\">nonconvex: segment exits</text>\n</svg>\n<figcaption class=\"plot-cap\">Inline SVG: segment test for convexity.</figcaption>\n</figure>\n\n<aside class=\"box example\"><p class=\"box-title\">SVG: convex vs banana</p>\n<p>The convex panel should let every segment stay shaded; the nonconvex “C” or banana shape has a chord\nthat exits the set. Mentally pick two points on the banana tips and draw the segment — that is the failure.</p>\n<p>Warm-up: is a single point convex? Yes, trivially. Is the integers ℤ⊂ℝ convex? No — segment from 0 to 2\ncontains 1, wait, 1 is in ℤ; bad example. Segment from 0 to 1 contains 0.5∉ℤ. Good.\nWhat if we take a union of two balls? Usually nonconvex; projection may jump faces discontinuously.</p>\n</aside>\n"
+    },
+    {
+      "title": "History / applications",
+      "lead": "Boyd, Jensen, projections in PGD.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">History</p>\n<p>Convex optimization crystallized as a field in the late 20th century; Boyd &amp; Vandenberghe’s book became the standard ML-accessible reference. Jensen’s inequality is older probabilistic folklore with clean modern proofs (StatProofBook).</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Applications</p>\n<ul>\n<li>Projected gradient attacks.</li>\n<li>Regularization as convex penalties (Module 12).</li>\n<li>Knowing when attack inner max is still nonconvex in x.</li>\n</ul></aside>\n\n<aside class=\"box think\"><p class=\"box-title\">History / applications</p>\n<p>Convex optimization (Boyd/Vandenberghe culture) underpins SVM duals, logistic MLE, projection algorithms.\nIn adversarial ML, convexity of the perturbation set is what licenses clean PGD; convexity of the loss in θ\nlicenses nice training stories that need not transfer to x.</p>\n<p>What if a paper proposes a nonconvex threat set (e.g. natural image manifold only)? Then clipping is the wrong\nprojection and evaluation needs manifold-aware methods — out of scope for HW1, but a real research fork.</p>\n</aside>\n"
+    },
+    {
+      "title": "Corners: equality cases, discrete sets, nonconvex constraints",
+      "lead": "What-ifs.",
+      "html": "\n<aside class=\"box corner\"><p class=\"box-title\">Corners</p>\n<ul>\n<li>Projection onto two points: nonunique possible.</li>\n<li>Patch attacks with masks: still convex in the free pixels if the mask is fixed.</li>\n<li>What if C is open? Projection may not exist.</li>\n</ul></aside>\n\n<aside class=\"box corner\"><p class=\"box-title\">Corners</p>\n<p>Equality in projection uniqueness proof fails if we drop strict convexity of the norm squared —\nother norms can project onto whole faces. Discrete allowed sets (sparse supports with cardinality constraints)\nare nonconvex; “project by keeping top-k” is a heuristic, not Π onto a convex C.\nDeep-net loss nonconvex in x: PGD finds local maximizers, not certified worst cases.</p>\n<p>What if C is open, e.g. ‖δ‖_∞&lt;ε? Projection may not attain a point in C; we use closed balls in practice.</p>\n</aside>\n<aside class=\"box corner\"><p class=\"box-title\">Corner stories</p>\n<p>Cardinality-k sparse sets: nonconvex; “project” by keeping top-k magnitudes is a common heuristic in sparse attacks,\nbut it is not Euclidean projection onto a convex set, and uniqueness/stability stories fail.\nOpen balls: argmin may not exist inside C; use closed balls.\nEquality cases in Jensen: hold when f is linear on the segment or when points coincide.</p>\n<p>What if C is a nonconvex union of two boxes? PGD projection becomes ambiguous and implementations must pick a rule.</p>\n</aside>\n"
+    },
+    {
+      "title": "Code playground: clip projection + Jensen check",
+      "lead": "Numeric convexity toys.",
+      "html": "\n<pre class=\"playground\">\ndef proj_linf(delta, eps):\n    return tuple(max(-eps, min(eps, d)) for d in delta)\nprint(proj_linf((0.25,-0.05,0.0), 0.1))\nimport math\nxs=[-1,1]; p=[0.5,0.5]\nEf=sum(p[i]*math.exp(xs[i]) for i in range(2))\nfE=math.exp(sum(p[i]*xs[i] for i in range(2)))\nprint(\"Jensen for exp: f(E)=\",fE,\" E[f]=\",Ef, \" OK?\", fE<=Ef+1e-12)\n</pre>\n\n<aside class=\"box intuition\"><p class=\"box-title\">Playground checks</p>\n<p>Clip a few random z onto [−ε,ε]^d and verify ‖Π(z)−z‖ is minimal among neighbors you try.\nThen test Jensen numerically for f(t)=t² on a random pair — chord midpoint should sit above the parabola.\nWhat if you test f(t)=sin(t) on [0,π]? Not convex; Jensen can fail.</p>\n</aside>\n"
+    },
+    {
+      "title": "Practice + bridge",
+      "lead": "Drills.",
+      "html": "\n<aside class=\"box practice\"><p class=\"box-title\">Practice</p>\n<ol>\n<li>Is an annulus convex?</li>\n<li>Project (2,−2) onto ‖δ‖∞≤1.</li>\n<li>Name a loss convex in θ but not in x for a deep net.</li>\n</ol></aside>\n<aside class=\"box hwsol\"><p class=\"box-title\">Answers</p>\n<p>(1) No. (2) (1,−1). (3) Cross-entropy through a CNN in pixels.</p></aside>\n\n<aside class=\"box practice\"><p class=\"box-title\">Practice</p>\n<p>(1) Prove by coordinates that [−ε,ε]^d is convex. (2) Project (1.2,−0.7) onto [−1,1]².\n(3) Give a one-line reason PGD needs a closed convex set for “the” projection to make sense.\nBridge: Module 09 dual norms / projections continue the attack geometry; Module 10 already used clipping.</p>\n</aside>\n<aside class=\"box hwsol\"><p class=\"box-title\">Practice solutions</p>\n<p>(1) If x,y in the box, each coord x_i,y_i∈[−ε,ε], so (1−λ)x_i+λy_i∈[−ε,ε]. (2) Π=(1,−0.7) after clipping 1.2→1.\n(3) Closed convex ⇒ nonempty unique Euclidean projection (in Hilbert space / ℝ^d).\nBridge note: when Module 10 says “project,” translate to Π_C with C the threat set you wrote in the threat model sentence.</p>\n</aside>\n\n<aside class=\"box intuition\"><p class=\"box-title\">Why these three drills</p>\n<p>Warm-up before the formal answers: sketch an annulus and try to draw the segment between inner and outer points — it leaves the set, so convexity fails even though every ray looks “round.” Clipping (2,−2) onto the unit L∞ ball is the entire projected-gradient story in two coordinates. Naming a loss convex in θ but not in x stops the false slogan “deep nets are nonconvex, so forget convex sets” — the threat set C can still be a convex box while the loss landscape in pixels is wild. <em>Why uniqueness matters:</em> if C were a nonconvex union of two boxes, “the” projection could jump discontinuously and PGD’s Π_C step would need a tie-break rule you never wrote down. What if ε=0? Then C={0} after centering at x₀, projection is trivial, and you are no longer testing robustness — you are just evaluating clean loss.</p>\n</aside>\n"
+    },
+    {
+      "title": "Micro-quiz",
+      "lead": "Convexity checks.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Check yourself</p>\n<p>Answer without scrolling back if you can. If an item feels unfair, a hop-2 piece is still fuzzy: the segment test for convex sets, uniqueness of Euclidean projection onto closed convex C, or why convexity of logistic loss in θ does not gift convexity of a deep attack loss in x. Revisit the clip-to-[−ε,ε]^d picture rather than memorizing “PGD needs convexity.”</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up before you click</p>\n<p>Quick mental check: C is convex iff every segment between points of C stays in C. Projection onto a nonempty closed convex set in Euclidean space is unique — that is why “project after the sign step” is a well-defined map for the L₂ or L∞ ball. Euclidean projection onto {δ:‖δ‖∞≤ε} is just per-coordinate clipping. Logistic CE can be convex in θ for a linear model and still fail to be convex in x once features are φ(x) from a deep net.</p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">What breaks if…</p>\n<p>One item asks what fails if we treat deep-net loss as convex in x “because CE is convex.” The composition with a nonconvex feature map φ destroys the guarantee: local PGD can miss globally worst perturbations, and “unique projection” onto the threat set does not imply unique maximizers of a nonconvex loss on that set.</p></aside>\n<aside class=\"box practice\"><p class=\"box-title\">Quiz mindset</p>\n<p>Answer from the segment test and the clip formula, not from vibe. If two choices feel familiar, draw a two-point segment that exits a nonconvex C before clicking. What if C is closed but not convex? Projections may still exist but need not be unique — the neat “one nearest point” story that PGD write-ups lean on quietly used convexity. Mark any option that smuggles deep-in-x convexity from linear logistic as false.</p>\n</aside>\n",
+      "quiz": [
+        {
+          "q": "A set C is convex iff…",
+          "choices": [
+            "It is bounded",
+            "Every segment between points of C lies in C",
+            "It contains 0",
+            "It is a sphere"
+          ],
+          "answer": "Every segment between points of C lies in C",
+          "why": "Definition via convex combinations."
+        },
+        {
+          "q": "Projection onto a nonempty closed convex set in Euclidean space is…",
+          "choices": [
+            "Never unique",
+            "Always a whole face",
+            "Unique",
+            "Undefined"
+          ],
+          "answer": "Unique",
+          "why": "Strict convexity of squared distance + convex feasible set."
+        },
+        {
+          "q": "What breaks if we treat deep-net loss as convex in x because logistic is convex in θ?",
+          "choices": [
+            "Nothing",
+            "Convexity does not transfer through nonlinear feature maps in x",
+            "Jensen fails for exp",
+            "Boxes stop being convex"
+          ],
+          "answer": "Convexity does not transfer through nonlinear feature maps in x",
+          "why": "Argument of convexity matters."
+        },
+        {
+          "q": "Euclidean projection onto {δ:‖δ‖∞≤ε} is…",
+          "choices": [
+            "Softmax",
+            "Coordinate-wise clipping to [−ε,ε]",
+            "SVD",
+            "Sign only"
+          ],
+          "answer": "Coordinate-wise clipping to [−ε,ε]",
+          "why": "Product of intervals; clip each coordinate."
+        }
+      ]
+    },
+    {
+      "title": "Glossary / next",
+      "lead": "→ dual norms (already pass) / GD steps.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Glossary</p>\n<p>Convex set/function, combination, epigraph, Jensen, projection uniqueness.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Convex budgets make PGD’s projection sane; nonconvexity in x makes the inner max heuristic.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Next</p>\n<p>Module 09 dual norms (already deep-taught). Then Module 10 — GD / sign steps.</p></aside>\n\n<aside class=\"box result\"><p class=\"box-title\">Glossary</p>\n<p>Convex set, convex combination, epigraph, Jensen chord, Euclidean projection, box clipping.\nNext: dual norms (09) if not already done, then gradient steps (10) with projection language now justified.</p>\n</aside>\n<aside class=\"box result\"><p class=\"box-title\">Exit ticket</p>\n<p>Define convex set; project a point onto a box by clipping; explain why deep CE losses need not be convex in x;\nname one nonconvex threat set. Further: Boyd/Vandenberghe §§ on convex sets and projections; then revisit PGD code\nand label the projection line with the set C.</p>\n</aside>\n\n<aside class=\"box think\"><p class=\"box-title\">One more lap</p>\n<p>Say aloud: “Boxes and balls are convex, so clipping / radial scaling are Euclidean projections; deep losses can still be nonconvex in x.” If that sentence is fluent, the glossary stuck. If not, reopen the hop-2 uniqueness slide and the clipping warm-up before touching adversarial notebooks again.</p>\n</aside>\n"
     }
   ]
 }

@@ -1,18 +1,23 @@
 {
   "id": "16-patches-roadmap",
-  "title": "Patch attacks & next steps",
+  "title": "Patches & roadmap",
   "slides": [
     {
-      "title": "From dense noise to patches",
-      "html": "\n<p>Classical $L_p$ attacks change every pixel a little. <strong>Patch attacks</strong> change a localized region a lot — closer to physical stickers.</p>\n<p>Practical P03 asks whether defending at one patch location transfers when the patch moves.</p>\n",
+      "title": "What are we trying to understand?",
+      "lead": "Localized patch attacks vs dense noise — masks, EOT, physical printability, and where the course goes next.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Ask</p>\n<p>Dense ℓp attacks change every coordinate a little. <dfn>Adversarial patches</dfn> change a localized region a lot — a sticker, a printed pattern — aiming for universal or robust physical-world effects. Brown et al. 2017 popularized “Adversarial Patch.” This module connects that idea to PGD tooling you already have and maps next topics.</p></aside>\n<aside class=\"box def\"><p class=\"box-title\">Glossary</p>\n<ul>\n<li><strong>Dense perturbation</strong>: δ with ‖δ‖_p≤ε, usually affecting most pixels.</li>\n<li><strong>Patch / mask</strong>: free pixels only on a support M; outside M, x stays clean.</li>\n<li><strong>EOT</strong> (Expectation over Transformation): optimize expected loss under random poses/noise.</li>\n<li><strong>Universal patch</strong>: one pattern that fools many images/classes.</li>\n<li><strong>Printability</strong>: constraints so the patch survives cameras/printers.</li>\n</ul></aside>\n<aside class=\"box prereq\"><p class=\"box-title\">Two-hop</p>\n<p>Hop&nbsp;1: dense vs masked patch, EOT, printability. Hop&nbsp;2: PGD reused on patch pixels, universal vs per-image, location transfer failures.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Patches vs dense noise</p>\n<p>Dense L∞ ε=2/255 tweaks every pixel a little. A patch rewrites a localized mask with large amplitude — a sticker.\nBrown et al. 2017 made the universal physical patch famous. Math: still projected ascent, new feasible set.</p>\n<p>Warm-up: 4×4 image, mask on two pixels; attack only those coordinates. What if the mask is the whole image? You recovered dense attacks.</p>\n</aside>\n",
       "sources": [
         {
-          "label": "Brown et al. Adversarial Patch (local if present)",
+          "label": "Brown et al. 2017 arXiv",
+          "url": "https://arxiv.org/abs/1712.09665"
+        },
+        {
+          "label": "Brown et al. local PDF",
           "path": "resources/papers/brown2017-adversarial-patch.pdf"
         },
         {
-          "label": "Last-semester Lec14 — Adversarial Patch",
-          "path": "resources/slides/last-semester/Lec14.pdf"
+          "label": "arXiv HTML",
+          "url": "https://arxiv.org/html/1712.09665"
         },
         {
           "label": "P03 notebook",
@@ -21,16 +26,149 @@
       ]
     },
     {
-      "title": "How to add a new topic to this deck",
-      "html": "\n<ol>\n<li>Create <code>content/modules/NN-your-topic.json</code> with fields <code>id</code>, <code>title</code>, <code>slides[]</code>.</li>\n<li>Each slide: <code>title</code>, optional <code>lead</code>, <code>html</code> (MathJax OK), optional <code>plots</code>, <code>sources</code>, <code>videos</code>.</li>\n<li>Register the module id under a section in <code>content/manifest.json</code>.</li>\n<li>Drop any new PDFs into <code>resources/</code> and link them with relative paths.</li>\n<li>Refresh localhost — no bundler required.</li>\n</ol>\n<div class=\"box idea\">\n<p>Plot types currently supported in <code>js/teach.js</code>: <code>lp-balls-2d</code>, <code>logistic-loss</code>, <code>volume-shell</code>, <code>fgsm-box</code>. Add more drawers there as needed.</p>\n</div>\n",
+      "title": "Hop 2 · PGD optimizer reused on patch pixels",
+      "lead": "Same sign/grad steps — but gradients flow only through the mask.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Orientation</p>\n<p>If x′ = (1−M)⊙x + M⊙p for mask M∈{0,1}^{h×w} and patch p, then optimizing p with projected ascent on a box [0,1] (or printable set) is PGD on a smaller variable. Autograd yields ∇_p L automatically if the composite is differentiable.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>2×2 image, mask on the top-left pixel only. Attack updates that one pixel with sign(∂L/∂p) and clips to [0,1]. Other pixels untouched.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why hop 2</p>\n<p><em>You do not need a new optimizer family — you need a new feasible set (masked pixels + maybe location).</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Patches = PGD on a masked subspace.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">PGD on patch variables</p>\n<p>x′=(1−M)⊙x + M⊙p. Optimize p with ∇_p L through the composite; project p into [0,1] (or printable set).\nWarm-up 1-D: mask on index 2, sign step on that entry only. What if location is also optimized? Discrete search / relaxations — threat model must say.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 2 · Universal vs per-image patches",
+      "lead": "One p for many x vs a bespoke p(x).",
+      "html": "\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>Per-image: maximize L(x_p,y) for one x. Universal: maximize average loss over a dataset (or target a fixed class “toaster” everywhere). Universal is harder but scarier in physical settings.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why</p>\n<p><em>Brown et al. emphasize universality + EOT for real-world stickers. Course P03 explores the tooling.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>State whether the patch is shared across images.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Universal vs per-image</p>\n<p>Per-image: maximize L(x_p,y) for one x. Universal: average (or worst) over many x, sometimes targeting a fixed class (“toaster”).\nUniversal is harder but matches sticker-in-the-wild stories.</p>\n<p>Warm-up: two images, same patch; mean loss vs two separate patches. What if the dataset average hides a subclass that never fails? Report per-superclass rates.</p>\n</aside>\n\n<aside class=\"box intuition\"><p class=\"box-title\">Why universality changes the optimizer’s job</p>\n<p>Warm-up: two images x¹,x², same mask support. A per-image patch can overfit quirks of x¹’s textures; a universal patch must raise loss on both, so gradient steps usually average (or worst-case) ∇_p L across the batch. That averaging is why universal stickers train slower and need Expectation over Transformation later in this module. <em>Why physical demos care:</em> you cannot print a new sticker per webcam frame. What if the mean loss looks high only because one superclass collapses while another is untouched? Then the “universal” claim is a reporting artifact — break the metric down by class before calling the patch dataset-wide. Course P03 is where you practice stating per-image versus universal in the threat-model sentence.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 2 · Location transfer failures",
+      "lead": "A patch optimized at one place may fail when moved.",
+      "html": "\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>Optimize in the top-left corner; test on the bottom-right — success often collapses. EOT randomly translates/rotates during training to buy transfer.</p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if location is an adversary choice at test time?</p>\n<p>Then the threat model includes a search over placements — evaluation must match (try multiple locations).</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Placement is part of the threat model, not a footnote.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Location transfer</p>\n<p>Train patch top-left; test bottom-right → often fails. EOT randomly translates during training to buy robustness to placement.\nWarm-up: think of a QR sticker that must work under camera motion. What if the defender searches many locations at eval? Your attack eval must too.</p>\n</aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Location failure numeric parable</p>\n<p>Train a patch that exploits a top-left texture detector; move it to bottom-right and the detector never sees it — loss collapses.\nEOT samples translations so the optimizer cannot cheat a single pixel address. What if eval also randomizes location but train did not?\nYou will overstate robustness; match train/eval transforms.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 1 · Dense ℓp vs masked patch",
+      "lead": "Different sparsity / amplitude tradeoffs.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Contrast</p>\n<p>Dense L∞ ε=2/255 is imperceptible but global. A 50×50 patch can be blatantly visible yet tiny in fraction of pixels. Human noticeability ≠ ℓp size.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>Image 224×224: a 50×50 patch is ~5% of pixels but each may move by O(1) in [0,1], far beyond typical ε.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Threat models must name support + amplitude, not only ε.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Support vs amplitude</p>\n<p>Dense: tiny amplitude, full support. Patch: large amplitude, sparse support. Human visibility ≠ ℓp size.\nWarm-up: 224×224 with 50×50 patch ≈5% pixels but O(1) RGB changes. What if you constrain patch amplitude to ε too? Hybrid threat model — state it.</p>\n</aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Dense vs patch ledger</p>\n<p>Write three rows: support, amplitude, human visibility. Dense L∞: full, tiny, low. Patch: small mask, large, high.\nε alone cannot encode a patch. What if a “patch” is 90% of the image? Then you mostly have a dense attack with marketing.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 1 · Expectation over Transformation (EOT)",
+      "lead": "Optimize under a distribution of viewpoints.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">EOT</p>\n<p>Maximize E_{t∼T}[L(t(apply_patch(x,p)), y)] over transforms t (rotate, scale, noise, lighting). Monte Carlo: sample t each step, backprop through the rendered image.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>Without EOT, a digital patch fails when photographed at a slant. With EOT, the optimizer “sees” slants during learning.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why Brown et al. need this</p>\n<p><em>Physical world = random transforms. EOT is the math name for training under that randomness.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>EOT ≈ robust optimization over a transform distribution.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">EOT</p>\n<p>Maximize E_{t∼T} L(t(apply(x,p)),y). Monte Carlo: sample t each step. Without EOT, digital optima break under pose/noise.\nWarm-up: T={identity, rotate 15°}. What if T is too narrow? Overclaims physical robustness.</p>\n</aside>\n\n<aside class=\"box example\"><p class=\"box-title\">EOT expectation in practice</p>\n<p>Each SGD/PGD step: sample t, render t(apply(x,p)), backprop to p, average implicitly over time.\nIf T includes lighting and noise, digital patches transfer better to photos. What if you sample t only every 100 steps?\nHigh gradient noise — usually sample every step for small nets in homework.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 1 · Physical printability",
+      "lead": "Colors must survive printers and cameras.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Orientation</p>\n<p>Arbitrary RGB float patterns may be unprintable or out of gamut. Printability constraints / NPS (non-printability scores) push p toward realizable colors. Evaluation should include print–photo loops when claiming physical success — coursework may stop at digital EOT proxies.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>A patch with pixels outside [0,1] after updates is nonsense for images; clipping is the bare minimum printability proxy.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Digital success ≠ sticker success without print constraints + EOT.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Printability</p>\n<p>RGB float patterns may be unprintable. NPS / gamut constraints push p toward realizable colors; still need photo-loop eval for physical claims.\nWarm-up: clip to [0,1] as a weak proxy. What if coursework stops at digital EOT? Fine — just do not write “works as a sticker” in the report.</p>\n</aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Printability constraints</p>\n<p>Project p onto a printable palette or penalize distance to printable colors (NPS). Clip to [0,1] is necessary but not sufficient.\nClaim ladder: digital → EOT-digital → print-photo. Stop the claim where your experiments stop.\nWhat if printer gamut warps reds? A digitally perfect red sticker may photograph brown — EOT should include that if claimed.</p>\n</aside>\n"
+    },
+    {
+      "title": "Warm-up: tiny masked ascent on a linear score",
+      "lead": "Hand-sized patch algebra.",
+      "html": "\n<aside class=\"box example\"><p class=\"box-title\">Setup</p>\n<p>Score s=wᵀx with w&gt;0 on masked coordinates. To increase s, raise those pixels; to decrease, lower them. Masked FGSM: p←clip(p+ε sign(∇_p L)). Same dual-norm idea on the free coordinates only.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>If you can do dense FGSM, you can do masked FGSM — zero the grad outside M.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Masked linear ascent</p>\n<p>Score wᵀx, mask M, update x_i ← clip(x_i+ε sign(w_i)) for i in M. Same dual-norm idea on free coords.\nWarm-up: w=(0.5,−1,2), mask on last two, ε=0.1. What if w_i=0 on the mask? Patch cannot help that linear score.</p>\n</aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Masked ascent second example</p>\n<p>w=(0.2,−0.2,1.0,−1.0), mask on indices 0,1, ε=0.3. Free coords follow sign(w): δ=(0.3,−0.3,0,0).\nScore change 0.3·0.2+0.3·0.2=0.12. Masked L1 dual on the free set. What if mask includes a near-zero w_i? Budget wasted.</p>\n</aside>\n"
+    },
+    {
+      "title": "Diagram: dense noise vs patch mask",
+      "lead": "SVG comparison.",
+      "html": "\n<figure class=\"media\" aria-label=\"patch vs dense\">\n<svg viewBox=\"0 0 460 200\" width=\"100%\" style=\"max-width:540px;background:#fffdf9;border:1px solid #ddd4c6;border-radius:8px\">\n  <rect x=\"30\" y=\"40\" width=\"160\" height=\"120\" fill=\"#f7f3ea\" stroke=\"#5a5348\"/>\n  <g fill=\"#8b3a2b\">\n    <circle cx=\"50\" cy=\"60\" r=\"2\"/><circle cx=\"70\" cy=\"90\" r=\"2\"/><circle cx=\"110\" cy=\"70\" r=\"2\"/>\n    <circle cx=\"140\" cy=\"110\" r=\"2\"/><circle cx=\"90\" cy=\"130\" r=\"2\"/><circle cx=\"150\" cy=\"55\" r=\"2\"/>\n  </g>\n  <text x=\"40\" y=\"30\" font-size=\"12\" fill=\"#5a5348\">dense tiny δ everywhere</text>\n  <rect x=\"260\" y=\"40\" width=\"160\" height=\"120\" fill=\"#f7f3ea\" stroke=\"#5a5348\"/>\n  <rect x=\"300\" y=\"70\" width=\"50\" height=\"50\" fill=\"rgba(139,58,43,0.55)\" stroke=\"#8b3a2b\" stroke-width=\"2\"/>\n  <text x=\"270\" y=\"30\" font-size=\"12\" fill=\"#5a5348\">localized patch (mask)</text>\n</svg>\n<figcaption class=\"plot-cap\">Inline SVG: dense pepper noise vs a concentrated patch square.</figcaption>\n</figure>\n\n<aside class=\"box example\"><p class=\"box-title\">SVG dense vs patch</p>\n<p>Left: speckles everywhere. Right: solid square mask. Caption the threat model in words under the figure before coding.\nWhat if soft masks blend edges? Still disclose the support definition — soft masks are not “no patch.”</p>\n</aside>\n"
+    },
+    {
+      "title": "History: Brown et al. 2017 and physical attacks",
+      "lead": "From digital ε to stickers.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">History</p>\n<p>After digital adversarial examples (Szegedy, Goodfellow, Madry), Brown et al. 2017 showed a universal patch optimized with EOT can dominate model predictions across scenes — including physically printed versions in their experiments. That shifted threat models toward localized, visible, real-world adversaries.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Course application</p>\n<p>P03 walks through patch attacks in the homework stack. Use this module as the conceptual map before/while coding.</p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Ethics</p>\n<p>Coursework is for evaluation and defense understanding. Deploying patches to disrupt systems you do not own is out of scope and may be illegal.</p></aside>\n\n<aside class=\"box think\"><p class=\"box-title\">History Brown et al.</p>\n<p>After digital AE literature, Brown et al. showed universal patches with EOT, including printed demos.\nCourse P03 is the homework echo. Ethics: evaluate/defend, do not deploy on systems you do not own.</p>\n<p>What if a blog claims a patch without EOT or print tests? Treat as digital curiosity, not physical fact.</p>\n</aside>\n",
       "sources": [
         {
-          "label": "Teaching README",
-          "path": "README.md"
+          "label": "Brown et al. 2017",
+          "url": "https://arxiv.org/abs/1712.09665"
         },
         {
-          "label": "Resource catalog",
-          "path": "resources/catalog.html"
+          "label": "Local PDF",
+          "path": "resources/papers/brown2017-adversarial-patch.pdf"
+        }
+      ]
+    },
+    {
+      "title": "Applications + roadmap beyond HW1",
+      "lead": "Where SPML goes next after patches.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Applications</p>\n<ul>\n<li>Physical-world ML security evaluations.</li>\n<li>Detector architectures / masking defenses (research frontier).</li>\n<li>Comparing dense vs patch threat models honestly in reports.</li>\n</ul></aside>\n<aside class=\"box idea\"><p class=\"box-title\">Roadmap (course)</p>\n<ul>\n<li>Certified defenses / randomized smoothing (later lectures if offered).</li>\n<li>Adaptive attacks against defenses (evaluation hygiene from Module 15).</li>\n<li>Transferability and black-box queries.</li>\n<li>Revisit Lipschitz / dual norms whenever a new threat model appears.</li>\n</ul></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Patches close HW1’s attack trilogy (FGSM, PGD, patch) and open physical threat thinking.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Roadmap</p>\n<p>After patches: certified defenses / smoothing, adaptive attacks on defenses (Module 15 hygiene), transfer/black-box,\nrevisit Lip/dual norms whenever the threat set changes. Warm-up: write one sentence threat model for your P03 run.</p>\n<p>What if you skip dense PGD and only do patches? You miss the dual-norm algebra HW1 emphasizes — do both.</p>\n</aside>\n\n<aside class=\"box intuition\"><p class=\"box-title\">Why the roadmap is not “more of the same attack”</p>\n<p>Warm-up sentence I want in a report: “Threat model: printable square patch of side k, digital mask fixed, EOT over small rotations; success = top-1 flip on held-out images.” That sentence already points beyond HW1’s dense L_p ball. Certified defenses and randomized smoothing answer a different question (provable radii) and will look weak if you only evaluate non-adaptive attacks — Module 15’s hygiene still applies. Transfer and black-box queries matter when you cannot read ∇ at all. What if a detector crops suspected stickers? Then your evaluation must include an adaptive attacker that knows the detector, not only a frozen patch from Brown et al. Keep revisiting Lipschitz and dual-norm language whenever the allowed set C changes shape.</p>\n</aside>\n"
+    },
+    {
+      "title": "Corners: mask leakage, digital-only claims, tiny patches",
+      "lead": "What-ifs.",
+      "html": "\n<aside class=\"box corner\"><p class=\"box-title\">Corners</p>\n<ul>\n<li>Soft masks / blending still count — disclose them.</li>\n<li>Digital EOT success without print tests ≠ physical claim.</li>\n<li>Too-small patches may fail universality.</li>\n<li>What if the defender crops/detects stickers? Threat model changes.</li>\n</ul></aside>\n\n<aside class=\"box corner\"><p class=\"box-title\">Corners</p>\n<p>Soft masks; digital-only claims; tiny patches failing universality; defender cropping/stickers detection changing the game;\nmask leakage (updating outside M by bug). What if alpha blending uses a learned mask? Still a localized threat — disclose.</p>\n</aside>\n\n<aside class=\"box corner\"><p class=\"box-title\">Corner checklist for reports</p>\n<p>Disclose soft masks; never equate digital EOT success with physical stickers; tiny patches may fail universality;\ndetect+crop defenses change the feasible set mid-evaluation. What if a bug updates pixels outside M?\nPrint ‖(x′−x)⊙(1−M)‖ and demand ≈0.</p>\n</aside>\n<aside class=\"box watch\"><p class=\"box-title\">Report hygiene</p>\n<p>Before claiming success, paste: mask size, amplitude range, whether EOT was on, whether print tests exist, and whether eval searched locations.\nWhat if a reviewer asks for adaptive defenses? Point them to Module 15 rather than overstating P03 digital results.</p>\n</aside>\n"
+    },
+    {
+      "title": "Code playground: masked sign step on a toy score",
+      "lead": "Minimal patch update.",
+      "html": "\n<pre class=\"playground\">\n# 1-D 'image' of length 6; mask on indices 2,3\nx=[0.1,0.2,0.3,0.4,0.5,0.6]\nw=[0.5,-0.2,1.0,1.2,-0.1,0.0]  # score = dot(w,x)\nmask=[0,0,1,1,0,0]\neps=0.2\ns=sum(wi*xi for wi,xi in zip(w,x))\n# d(s)/d(x_i)=w_i; ascend score on masked coords\nx2=list(x)\nfor i,m in enumerate(mask):\n    if m:\n        step = eps if w[i]>0 else (-eps if w[i]<0 else 0.0)\n        x2[i]=max(0.0, min(1.0, x[i]+step))\ns2=sum(wi*xi for wi,xi in zip(w,x2))\nprint(\"s\",round(s,3),\"s_patched\",round(s2,3),\"x2\", [round(v,3) for v in x2])\n</pre>\n\n<aside class=\"box intuition\"><p class=\"box-title\">Playground</p>\n<p>Run the 1-D masked sign step; confirm untouched indices stay fixed. Flip mask and see different coordinates move.\nWhat if clip range is wrong ([0,255] vs [0,1])? Silent scaling bugs.</p>\n</aside>\n"
+    },
+    {
+      "title": "Practice + P03 sample",
+      "lead": "Drills.",
+      "html": "\n<aside class=\"box practice\"><p class=\"box-title\">Practice</p>\n<ol>\n<li>Name three differences dense L∞ vs patch threat models.</li>\n<li>What does EOT average over?</li>\n<li>How do you reuse PGD for patches?</li>\n</ol></aside>\n<aside class=\"box hwsol\"><p class=\"box-title\">Answers</p>\n<p>(1) Support sparsity, amplitude, visibility. (2) Random transforms of the patched scene. (3) Optimize p with mask compositing + projection/clipping (+ optional EOT samples).</p></aside>\n<aside class=\"box hwq\"><p class=\"box-title\">P03</p>\n<p>Open the patch notebook; identify where the mask is applied and whether transforms are sampled.</p></aside>\n\n<aside class=\"box practice\"><p class=\"box-title\">Practice / P03</p>\n<p>Name three dense-vs-patch differences; define EOT; explain masked PGD. Open the notebook and highlight mask apply + transform sampling lines.\nWhat if transforms are only at eval, not train? That is not EOT training.</p>\n</aside>\n\n<aside class=\"box hwsol\"><p class=\"box-title\">P03 practice answers</p>\n<p>Differences: support, amplitude, visibility. EOT averages random transforms of the patched scene.\nReuse PGD by optimizing p through masked compositing + projection (+ optional EOT samples).\nHighlight those lines in the notebook before modifying hyperparameters.</p>\n</aside>\n",
+      "sources": [
+        {
+          "label": "P03 notebook",
+          "path": "../hw1/practicals/P03_Patch_Attacks.ipynb"
+        }
+      ]
+    },
+    {
+      "title": "Micro-quiz",
+      "lead": "Patch checks.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Check yourself</p>\n<p>Answer without scrolling back if you can. If an item feels unfair, a hop-2 piece is still fuzzy: localized mask support versus dense ε-balls, what EOT averages over, or why patch location is part of the threat model rather than a free preprocessing detail. Revisit the masked-projection picture rather than memorizing “patches are stickers.”</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up before you click</p>\n<p>Quick mental check: an adversarial patch typically optimizes a localized support (a mask) rather than perturbing every pixel under a global ℓ_p budget. EOT — Expectation over Transformation — averages the loss over poses, scales, lighting, or placements so the patch survives the real world. Location is part of the threat model: a patch that only works at the exact training coordinates is a brittle demo. PGD still applies by ascending under the mask and projecting with masked constraints (and often box constraints on RGB).</p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">What breaks if…</p>\n<p>One item asks what fails if you evaluate a patch only at the training location. You overstate success: without EOT-style shifts, the “universal” claim collapses as soon as the sticker moves a few pixels or the camera zooms. Universality across images is a separate axis from universality across transforms — the quiz mixes both on purpose.</p></aside>\n<aside class=\"box practice\"><p class=\"box-title\">Quiz mindset</p>\n<p>Answer from mask + EOT + threat-model location, not from vibe. If two choices feel familiar, ask “is the support dense or masked?” before clicking. What if the mask is all ones? You have essentially returned to a dense perturbation with a fancy name. What if you skip projection onto valid pixel ranges? You get numerically strong but physically unrealizable patches. The quiz is a smoke test that you can place patches on the roadmap next to FGSM/PGD without erasing their different feasible sets.</p>\n</aside>\n",
+      "quiz": [
+        {
+          "q": "An adversarial patch typically…",
+          "choices": [
+            "Perturbs all pixels by at most ε only",
+            "Optimizes a localized support (mask), often with large per-pixel changes",
+            "Requires SVD each step",
+            "Is identical to weight decay"
+          ],
+          "answer": "Optimizes a localized support (mask), often with large per-pixel changes",
+          "why": "Patches trade spatial sparsity for amplitude."
+        },
+        {
+          "q": "EOT stands for optimizing under…",
+          "choices": [
+            "Exact Orthogonal Transforms only",
+            "Expectation over Transformation — random poses/noise during optimization",
+            "Euclidean Over Tuning",
+            "No transforms at all"
+          ],
+          "answer": "Expectation over Transformation — random poses/noise during optimization",
+          "why": "Brown et al. style physical robustness."
+        },
+        {
+          "q": "What breaks if you evaluate a patch only at the training location?",
+          "choices": [
+            "Nothing — location never matters",
+            "You may overstate robustness to placement; transfer can fail",
+            "Masks become dense",
+            "Printability is automatic"
+          ],
+          "answer": "You may overstate robustness to placement; transfer can fail",
+          "why": "Placement is part of the threat model."
+        },
+        {
+          "q": "PGD applies to patches by…",
+          "choices": [
+            "Throwing away gradients",
+            "Running projected ascent on patch pixels through the masked composite",
+            "Using only Frobenius penalties",
+            "Avoiding clipping"
+          ],
+          "answer": "Running projected ascent on patch pixels through the masked composite",
+          "why": "Same optimizer, masked variables."
+        }
+      ]
+    },
+    {
+      "title": "Glossary / course bridge",
+      "lead": "Term sweep + how to continue studying.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Glossary</p>\n<p>Dense vs patch, mask, EOT, universal, printability, masked PGD.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Final takeaway</p>\n<p>Patches reuse PGD under a different feasible set and, for physical claims, under EOT + print constraints. Evaluate location and transforms honestly.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Further study</p>\n<ul>\n<li>Brown et al. 2017 paper (local PDF + HTML).</li>\n<li>P03 end-to-end.</li>\n<li>Revisit Modules 14–15 whenever evaluation hygiene matters.</li>\n<li>Optional: later lecture topics on certified defenses / adaptive attacks as the course continues.</li>\n</ul></aside>\n\n<aside class=\"box result\"><p class=\"box-title\">Glossary / bridge</p>\n<p>Mask, universal patch, EOT, printability, dense vs localized. Course bridge: you now have FGSM, PGD, and patches as an attack trilogy —\nrevisit Lip, margins, and evaluation hygiene whenever a new feasible set appears.</p>\n</aside>\n\n<aside class=\"box result\"><p class=\"box-title\">Course bridge exit</p>\n<p>Attack trilogy complete conceptually: FGSM, PGD, patches. Whenever the feasible set changes, reopen dual norms,\nprojection/convexity, and evaluation hygiene. Further: Brown et al. 2017; then certified defenses if offered.</p>\n</aside>\n",
+      "sources": [
+        {
+          "label": "Brown et al. HTML",
+          "url": "https://arxiv.org/html/1712.09665"
+        },
+        {
+          "label": "P03",
+          "path": "../hw1/practicals/P03_Patch_Attacks.ipynb"
         }
       ]
     }

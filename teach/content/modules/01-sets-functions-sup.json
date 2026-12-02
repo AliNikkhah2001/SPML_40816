@@ -3,32 +3,183 @@
   "title": "Sets, functions, supremum",
   "slides": [
     {
-      "title": "Functions as maps",
-      "lead": "A function $f:\\mathcal{X}\\to\\mathcal{Y}$ assigns to each input exactly one output. Distances between outputs vs inputs are the seed of Lipschitz continuity.",
-      "html": "\n<div class=\"box prereq\"><strong>Prerequisites.</strong> Comfortable with “set of points,” coordinates in $\\mathbb{R}^d$, and reading nested symbols.</div>\n<p>Examples in this course:</p>\n<ul>\n<li>Linear layer $f_W(x)=Wx$ with $W\\in\\mathbb{R}^{m\\times n}$.</li>\n<li>Loss $L(z,y)$ mapping a prediction and label to a real number.</li>\n<li>Classifier $f_\\theta$ mapping an image to logits.</li>\n</ul>\n<p>When we say $f$ is “stable,” we mean nearby inputs cannot produce wildly different outputs — made precise by a Lipschitz constant later.</p>\n",
+      "title": "What are we trying to understand?",
+      "lead": "Stability means nearby inputs cannot stretch outputs too much — made precise with a supremum.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">What is this asking?</p>\n<p>How do you turn “f does not stretch distances too much” into a <em>single real number</em>? Vague English is useless for HW1. We need a set of stretch ratios, then the least upper bound of that set. That number — when finite — is the <dfn>Lipschitz constant</dfn> of f.</p></aside>\n<aside class=\"box def\"><p class=\"box-title\">Glossary (first pass)</p>\n<ul>\n<li><strong>Set</strong> S: a collection of objects (here, usually real numbers or points in ℝ<sup>d</sup>).</li>\n<li><strong>Function / map</strong> f:X→Y: assigns to each input x∈X exactly one output f(x)∈Y.</li>\n<li><strong>Upper bound</strong> of S⊂ℝ: a number M with s≤M for every s∈S.</li>\n<li><strong>Supremum</strong> sup S: the <em>least</em> upper bound of S (may or may not lie in S).</li>\n<li><strong>Lipschitz constant</strong> L(f): sup of stretch ratios ‖f(x)−f(y)‖/‖x−y‖ over x≠y.</li>\n</ul></aside>\n<aside class=\"box prereq\"><p class=\"box-title\">Two-hop roadmap</p>\n<p>Hop&nbsp;1: functions as maps, upper bounds vs least upper bounds, and L(f) as a supremum of ratios. Hop&nbsp;2: real-line order / “least” meaning, domain vs codomain, and a ratio of differences as a slope. We teach hop-2 first so “sup” is not a spell.</p></aside>\n<p>Course bridge: HW1 Problem 1 defines L(W)=sup<sub>x≠y</sub> ‖Wx−Wy‖₂/‖x−y‖₂. This module is the language; Module 03 identifies that number with σ_max(W).</p>\n",
       "sources": [
         {
-          "label": "Boyd & Vandenberghe — Convex Optimization (local)",
-          "path": "resources/books/boyd-vandenberghe-convex-optimization.pdf",
-          "pages": "1–8",
-          "note": "optimization language for maps"
-        }
-      ],
-      "videos": [
+          "label": "Course Lec2 — Lipschitz",
+          "path": "resources/slides/current/Lec2.pdf",
+          "pages": "≈29–34"
+        },
         {
-          "label": "Khan Academy — Functions (intro)",
-          "url": "https://www.youtube.com/watch?v=kvGsIo1TmsM"
+          "label": "Boyd convex opt (local)",
+          "path": "resources/books/boyd-vandenberghe-convex-optimization.pdf",
+          "pages": "1–8"
         }
       ]
     },
     {
-      "title": "Supremum: the least upper bound",
-      "html": "\n<p>The <strong>supremum</strong> $\\sup S$ is the least upper bound of a set of real numbers $S$ (may or may not be attained).</p>\n<div class=\"box idea\">\n<p>Lipschitz constant of $f$:</p>\n$$L(f)=\\sup_{x\\neq y}\\frac{\\|f(x)-f(y)\\|}{\\|x-y\\|}.$$\n<p>We look at <em>all</em> pairs and take the worst stretch ratio. If the max is attained, $\\sup=\\max$; if not, $\\sup$ still exists in $[0,\\infty]$.</p>\n</div>\n<p><strong>Mini-example.</strong> $f(x)=3x$ on $\\mathbb{R}$: every ratio equals $3$, so $\\sup=3$.</p>\n",
+      "title": "Hop 2 · Real-line order and “least” upper bound",
+      "lead": "You need this because supremum is an order idea, not a calculus trick.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Orientation</p>\n<p>On the real line, numbers compare: a&lt;b means a is left of b. An <dfn>upper bound</dfn> of a nonempty set S⊂ℝ is any M that sits to the right of every point of S (or on the rightmost point). Many upper bounds exist if one does — if 5 works, so does 100. The interesting object is the <em>smallest</em> such M.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>Let S=(0,1)={x:0&lt;x&lt;1}. Every M≥1 is an upper bound. The least upper bound is 1, even though 1∉S. So sup S can fail to be a maximum. Let T={1,2,3}: then max T exists and equals 3, and that max is also the supremum.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why “least” matters for Lipschitz</p>\n<p><em>Any number larger than the true worst stretch is still “an” upper bound on ratios. Calling 1000 a Lipschitz constant for f(x)=3x is technically an upper bound on stretches, but it is dishonestly loose. The Lipschitz constant is the least upper bound — the tight number.</em></p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if S is unbounded above?</p>\n<p>Then no real upper bound exists; we write sup S=+∞. Same for stretch ratios of f(x)=x² on ℝ: ratios grow without bound, so L(f)=∞ (not Lipschitz on the whole line).</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Supremum = tightest ceiling. Maximum = ceiling that is attained. HW1 cares about the tight ceiling even when a maximizing pair is not exhibited.</p></aside>\n"
+    },
+    {
+      "title": "Hop 2 · Domain, codomain, and reading f:X→Y",
+      "lead": "Maps have a place inputs live and a place outputs live — do not mix the norms later.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Definitions</p>\n<p>The <dfn>domain</dfn> X is the set of legal inputs. The <dfn>codomain</dfn> Y is the set where outputs are declared to live (the actual <dfn>image</df> f(X) may be smaller). Writing f:ℝⁿ→ℝᵐ says “n coordinates in, m coordinates out.”</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>A linear layer with W∈ℝ^{m×n} defines f_W:ℝⁿ→ℝᵐ by f_W(x)=Wx. A loss L(z,y) might map a prediction and label to a real number, L:ℝᵐ×Labels→ℝ. A classifier f_θ maps an image in [0,1]^{784} to logits in ℝ^{10}.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why domain/codomain show up in attacks</p>\n<p><em>When we write ‖f(x)−f(y)‖/‖x−y‖, the numerator uses a norm on the codomain and the denominator a norm on the domain. Mixing ℓ₂ on outputs with ℓ∞ on inputs is allowed — but then L(f) is a different number. Always ask: which spaces’ rulers?</em></p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Corner</p>\n<p>Adversarial ML often treats the network as a map on inputs with parameters frozen. Training instead differentiates w.r.t. parameters. Same architecture graph; different domain of interest.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Read f:X→Y as a contract about where points live before you take ratios of distances.</p></aside>\n"
+    },
+    {
+      "title": "Hop 2 · Ratio of differences as a slope",
+      "lead": "Stretch ratios are slopes; the Lipschitz constant is the steepest slope magnitude.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Orientation</p>\n<p>In 1D, the difference quotient (f(x)−f(y))/(x−y) is the slope of the chord between x and y. Absolute value |(f(x)−f(y))/(x−y)| is how steep that chord is. The Lipschitz story is: look at all chords, take the steepest magnitude.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>f(x)=3x, x=2, y=5: |(6−15)/(2−5)|=1. Same for every pair — every chord has slope 3. For f(x)=x² on [0,2], chord from 0 to 2 has slope 2; chord from 1.9 to 2 has slope 3.9. Steeper chords appear near the right end — on a larger domain they get arbitrarily steep.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why this is hop 2 for the sup formula</p>\n<p><em>The multivariable ratio ‖f(x)−f(y)‖/‖x−y‖ is the same idea with vector rulers. If you only memorize the sup symbol, you miss that it is “worst chord steepness.”</em></p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if x=y?</p>\n<p>The ratio is undefined (division by zero). That is why the supremum is over x≠y only. Continuity concerns about diagonal limits are separate; Lipschitz controls finite gaps.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>When you see L(f)=sup …, silently say “worst chord steepness.”</p></aside>\n"
+    },
+    {
+      "title": "Hop 1 · Functions as maps in SPML",
+      "lead": "Networks, losses, and linear layers are all maps — stability is about the map on inputs.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Orientation</p>\n<p>Examples you will meet constantly: linear layer f_W(x)=Wx; loss L(z,y); full classifier f_θ. When we say f is “stable,” we mean a bound ‖f(x)−f(y)‖≤L‖x−y‖ for every pair. The smallest such L (if it exists) is the Lipschitz constant.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up: f(x)=3x</p>\n<p>Pick x=2, y=5. Output gap |6−15|=9, input gap 3, ratio 3. Every other pair gives ratio 3. So the worst stretch is not mysterious: it is exactly 3. The general definition will ask the same question over all pairs.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why maps, not just formulas?</p>\n<p><em>Adversarial ML cares about how the whole pipeline moves when the input moves — so we treat networks as functions first, parameters second. FGSM later differentiates the loss as a function of x with θ frozen.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Stability claims are claims about a map. Name the map before naming the constant.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Functions that show up in SPML</p>\n<p>f_W(x)=Wx, f(x)=‖x‖_p, losses ℓ(y,f(x)), attack maps x↦x+δ. Each needs domain clarity.\nI annotate “this f is linear in x” vs “this f is the loss in δ” so I do not differentiate the wrong leaf.</p>\n<p>What if two notes use f for both the classifier and the loss? Rename one to L or ℓ immediately.</p>\n</aside>\n",
       "sources": [
         {
-          "label": "Course Lec2 — Lipschitz continuity",
+          "label": "Boyd & Vandenberghe (local)",
+          "path": "resources/books/boyd-vandenberghe-convex-optimization.pdf",
+          "pages": "1–8"
+        }
+      ]
+    },
+    {
+      "title": "Hop 1 · Supremum as least upper bound (formal)",
+      "lead": "Collect numbers into a set; the tight ceiling is the supremum.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Definition</p>\n<p>Let S⊂ℝ be nonempty. An upper bound is any M with s≤M for all s∈S. The <dfn>supremum</dfn> sup S is the least upper bound. If a greatest element exists, max S = sup S; otherwise sup may still be finite while max fails to exist.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up set of ratios</p>\n<p>For f(x)=3x under absolute value, the set of stretch ratios is R={3}. Then sup R=3. For a map with ratios {1.0, 1.7, 2.1, …} approaching 2.5 but never exceeding it, sup can be 2.5 even if 2.5 is never attained as a ratio for a concrete pair.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why not always write max?</p>\n<p><em>Max demands attainment. Analysis proofs often get a clean least upper bound without exhibiting a maximizing pair. HW1’s L(W) is defined with sup for that reason — later you show it equals σ_max, which is attained on a singular vector.</em></p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Watch</p>\n<p>Do not confuse sup of a set of numbers with “the max of f at one point.” Here the set is a set of ratios, one per pair (x,y).</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>sup = tight ceiling of a set of reals. Our set will be stretch ratios.</p></aside>\n"
+    },
+    {
+      "title": "Hop 1 · Lipschitz constant as a supremum",
+      "lead": "L(f) packages every chord’s steepness into one number.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Definition we will reuse all course</p>\n<p>Collect stretch ratios, then take supremum:</p>\n$$L(f)=\\sup_{x\\neq y}\\frac{\\|f(x)-f(y)\\|}{\\|x-y\\|}.$$\n<p>If a maximizing pair exists, sup=max; if not, sup can still be finite (or +∞ if unbounded).</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up again</p>\n<p>For f(x)=3x, every ratio equals 3, so L(f)=3. For a constant map, every numerator is 0, so L(f)=0. For f(x)=5x−1, the constant shift cancels in f(x)−f(y), leaving L(f)=5.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why this formula showed up in SPML</p>\n<p><em>HW1 Problem 1 writes exactly this for f_W(x)=Wx with Euclidean norms. Later you rewrite the two-point ratio as a one-vector ratio ‖Wv‖₂/‖v‖₂ by linearity (set v=x−y). Module 03 then identifies the sup with σ_max(W). Sit with “worst pair stretch” first.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway so far</p>\n<p>L(f) is the least number L such that ‖f(x)−f(y)‖≤L‖x−y‖ for all x,y — when that least number is finite.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Lipschitz constant as that special sup</p>\n<p>L(f)=sup_{x≠y} d_Y(f(x),f(y))/d_X(x,y). For absolute value on ℝ and f(x)=ax+b, L=|a|.\nHW1’s L(W) is the same sentence with f(x)=Wx and Euclidean metrics.</p>\n<p><em>Why not “max”:</em> the supremum may not be attained; operator-norm proofs sometimes use sequences of unit vectors.\nWhat if L=∞? Then f is not (globally) Lipschitz — e.g. x² on ℝ.</p>\n</aside>\n",
+      "sources": [
+        {
+          "label": "Course Lec2 — Lipschitz",
           "path": "resources/slides/current/Lec2.pdf",
           "pages": "≈29–34"
+        },
+        {
+          "label": "Vershynin HDP analysis refresher",
+          "url": "https://www.math.uci.edu/~rvershyn/papers/HDP-book/HDP-book.pdf"
+        }
+      ]
+    },
+    {
+      "title": "Warm-up numeric + diagram of stretch ratios",
+      "lead": "Picture chords on a graph and the ceiling of their slopes.",
+      "html": "\n<aside class=\"box example\"><p class=\"box-title\">Worked numbers</p>\n<p>Take f(x)=x² on [0,1]. For pair (0,1): ratio |0−1|/1=1. For pair (0.5,0.6): |0.25−0.36|/0.1=1.1. For pair (0.9,1.0): |0.81−1|/0.1=1.9. On [0,1] the derivative f'(x)=2x ≤2, and indeed L(f)=2 on this interval (worst chords approach slope 2 near x=1). On all of ℝ, slopes become arbitrarily large → L=∞.</p></aside>\n<figure class=\"media\" aria-label=\"chords and slopes\">\n<svg viewBox=\"0 0 420 240\" width=\"100%\" style=\"max-width:520px;background:#fffdf9;border:1px solid #ddd4c6;border-radius:8px\">\n  <line x1=\"40\" y1=\"200\" x2=\"380\" y2=\"200\" stroke=\"#ccc\"/>\n  <line x1=\"40\" y1=\"200\" x2=\"40\" y2=\"20\" stroke=\"#ccc\"/>\n  <path d=\"M40 200 Q200 200 380 40\" fill=\"none\" stroke=\"#8b3a2b\" stroke-width=\"2\"/>\n  <line x1=\"40\" y1=\"200\" x2=\"380\" y2=\"40\" stroke=\"#2f5d3a\" stroke-dasharray=\"4 3\"/>\n  <line x1=\"280\" y1=\"110\" x2=\"380\" y2=\"40\" stroke=\"#5c3d6e\" stroke-width=\"2\"/>\n  <text x=\"200\" y=\"28\" font-size=\"12\" fill=\"#5a5348\">f(x)=x² on [0,1]: chords; steepest near the right</text>\n  <text x=\"50\" y=\"230\" font-size=\"12\" fill=\"#5a5348\">L(f)=sup |slope of chord| (=2 on [0,1])</text>\n</svg>\n<figcaption class=\"plot-cap\">Inline SVG: graph of x² with a shallow and a steep chord — Lipschitz looks at the worst |slope|.</figcaption>\n</figure>\n<aside class=\"box intuition\"><p class=\"box-title\">Why the picture helps</p>\n<p><em>Suprema feel abstract until you see a family of chords and a ceiling. The same picture in higher dimension replaces chords by pairs of points and Euclidean (or other) rulers.</em></p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if we change the interval?</p>\n<p>On [0,10], f(x)=x² has L=20 because |f'(x)|≤20. Domain restrictions change Lipschitz constants — always state the domain.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Stretch-ratio diagram narrative</p>\n<p>Each chord is a slope sample; the dashed horizontal at height L is a proposed upper bound. If any chord sticks above,\nL is too small. If all sit below and you can prove a matching lower bound via a single direction, you have the constant.</p>\n<p>What if the diagram is only 1-D but HW1 is matrices? Replace chords by ‖Wx−Wy‖/‖x−y‖ and use linearity to set v=x−y.</p>\n</aside>\n"
+    },
+    {
+      "title": "History / applications of Lipschitz language",
+      "lead": "From classical analysis to robust ML certificates and HW1.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">How the idea showed up</p>\n<p>Lipschitz continuity is classical 19th–20th century analysis (control of increments by a linear gauge). In optimization and ML it reappears as a regularity assumption for gradient methods and as a stability certificate: if L(f) is small, tiny input changes cannot flip outputs much in the chosen norms. Adversarial examples can be read as exhibiting large local stretch even when average-case behavior looks smooth.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">In-course applications</p>\n<ul>\n<li>HW1 Problem 1: L(W) for linear maps.</li>\n<li>Later Lipschitz module: compose layer Lipschitz constants for a crude network bound.</li>\n<li>Attack side: large ‖∇ₓ L‖ means the first-order model predicts large loss change under a budgeted δ.</li>\n</ul></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why cite Boyd / Vershynin here</p>\n<p><em>Boyd’s early pages treat maps and constraints in optimization language; Vershynin’s HDP refreshes analysis habits used in high-d probability. Neither is “about adversarial examples,” but both supply the dialect HW1 speaks.</em></p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Outside applications</p>\n<p>Lipschitz bounds appear in certified robustness (e.g. randomized smoothing cousins, Lipschitz networks), in GAN training lore, and in any setting where you need uniform control of sensitivity — not only attacks.</p></aside>\n",
+      "sources": [
+        {
+          "label": "Boyd convex opt",
+          "path": "resources/books/boyd-vandenberghe-convex-optimization.pdf"
+        },
+        {
+          "label": "Vershynin HDP",
+          "url": "https://www.math.uci.edu/~rvershyn/papers/HDP-book/HDP-book.pdf"
+        }
+      ]
+    },
+    {
+      "title": "Corners & what-ifs",
+      "lead": "Constant maps, polynomials on ℝ, unattained suprema, norm choices.",
+      "html": "\n<aside class=\"box corner\"><p class=\"box-title\">Corners &amp; what-ifs</p>\n<ul>\n<li><strong>Constant f?</strong> Every numerator 0 ⇒ L(f)=0.</li>\n<li><strong>f(x)=x² on ℝ?</strong> Ratios unbounded ⇒ L=∞.</li>\n<li><strong>Sup never attained?</strong> Still can be finite; “least upper bound” does not require a maximizing pair.</li>\n<li><strong>Different norms?</strong> Same template; the number depends on domain/codomain norms.</li>\n<li><strong>What if ε→0 locally?</strong> Local Lipschitz constants can be smaller than global ones — attacks often care about a neighborhood of a clean x.</li>\n</ul></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Watch</p>\n<p>A finite global L is a strong statement. Many deep nets are locally well-behaved yet globally high-Lipschitz on large domains — another reason empirical attacks probe a ball around x rather than claiming a global L.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Always state domain and norms with L(f). Infinity is a legal answer.</p></aside>\n\n<aside class=\"box corner\"><p class=\"box-title\">Corners that break slogans</p>\n<p>Open domains, missing maxima, infinite L, metric mismatch (Lip for ‖·‖₂ vs ‖·‖_∞ are different numbers),\nand “almost Lipschitz” empirical estimates. Also: composing maps multiplies Lip constants — L(g∘f)≤L(g)L(f) —\nwhich is why deep nets can amplify.</p>\n<p>What if I prove L≤5 and someone finds a chord of slope 5.1? My proof has a bug; the definition wins.</p>\n</aside>\n<aside class=\"box whatif\"><p class=\"box-title\">One more what-if</p>\n<p>What if the codomain metric is ‖·‖_∞ while domain is ‖·‖₂? The Lip constant changes; HW1’s Euclidean story is a choice, not destiny.\nName that choice when writing threat models later.</p>\n</aside>\n"
+    },
+    {
+      "title": "Code playground: estimate L for f(x)=ax+b on a grid",
+      "lead": "Numeric check that shifts cancel and L equals |a|.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">What to do</p>\n<p>The snippet samples pairs on a grid for f(x)=5x−1 and prints the max observed |Δf|/|Δx|. It should sit at 5. Change a, or try f(x)=x**2 on a bounded grid and watch the empirical max slope track 2·max|x|.</p></aside>\n<pre class=\"playground\">\nimport itertools\ndef empirical_L(f, xs):\n    best = 0.0\n    for x, y in itertools.combinations(xs, 2):\n        num = abs(f(x) - f(y))\n        den = abs(x - y)\n        best = max(best, num / den)\n    return best\n\nxs = [i / 10 for i in range(-20, 21)]\na, b = 5.0, -1.0\nf = lambda x: a * x + b\nprint(\"empirical L for 5x-1 on grid:\", round(empirical_L(f, xs), 6))\ng = lambda x: x * x\nxs01 = [i / 20 for i in range(0, 21)]\nprint(\"empirical L for x^2 on [0,1] grid:\", round(empirical_L(g, xs01), 6))\nprint(\"theory on [0,1]: L=2; on finer grids near 1 the estimate rises toward 2\")\n</pre>\n<aside class=\"box practice\"><p class=\"box-title\">Practice</p>\n<p>Replace g with x³ on [0,1]. What L do you expect from |g'(x)|≤3? Does the grid estimate approach 3?</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why this playground</p>\n<p><em>It makes “sup over pairs” finite and computable. Later operator norms need SVD; here brute force pairs are honest.</em></p></aside>\n\n<aside class=\"box intuition\"><p class=\"box-title\">Playground reading</p>\n<p>Fit slopes for f(x)=ax+b on a grid; recover |a|. Then try f(x)=x² on [−2,2] and watch the empirical max slope\nsit near 4. Compare to the analytic Lip on that interval: L=4.</p>\n<p>What if the grid is coarse near the steep end? Empirical L underestimates — print more points before trusting.</p>\n</aside>\n"
+    },
+    {
+      "title": "Practice + HW1 sample reading L(W)",
+      "lead": "Drill, then the homework fragment.",
+      "html": "\n<aside class=\"box practice\"><p class=\"box-title\">Practice</p>\n<ol>\n<li>For f(x)=5x−1 under |·|, what is L(f)?</li>\n<li>For f(x)=x on ℝ, is L(f)=1?</li>\n<li>True/false: L(f)≤2 means |f(x)−f(y)|≤2|x−y| for all x,y.</li>\n</ol></aside>\n<aside class=\"box hwsol\"><p class=\"box-title\">Sketched answers</p>\n<p>(1) 5 (shift cancels). (2) Yes. (3) True — that is the definition of an upper bound on stretch ratios; L(f) is the least such bound.</p></aside>\n<aside class=\"box hwq\"><p class=\"box-title\">HW1 Problem 1 fragment</p>\n<p>For W∈ℝ^{m×n} and f_W(x)=Wx, the homework writes L(W)=sup<sub>x≠y</sub> ‖Wx−Wy‖₂/‖x−y‖₂. What set of real numbers is this a supremum over? (Before singular values!)</p></aside>\n<aside class=\"box hwsol\"><p class=\"box-title\">Walkthrough hint</p>\n<p>The set of all stretch ratios of the linear map, one number per ordered pair (x,y) with x≠y. Warm-up W=(3) makes every ratio 3. Identification with ‖W‖₂=σ_max comes in Module 03.</p></aside>\n\n<aside class=\"box practice\"><p class=\"box-title\">HW1 reading L(W)</p>\n<p>Translate the homework line into the definition: set of stretch ratios of f_W, then later equate to σ_max.\nDo not start from SVD if the problem asks for the definition first — graders watch that order.</p>\n<p>Practice: for W=diag(2,0.5), guess L=2 before proving. What if W is not diagonal? Still L=σ_max; compute via SVD or power iteration.</p>\n</aside>\n",
+      "sources": [
+        {
+          "label": "HW1 theoretical PDF",
+          "path": "../hw1/SPML-HW1-Theoretical.pdf"
+        },
+        {
+          "label": "HW1 theory solutions",
+          "path": "../hw1/theory-solutions.html"
+        },
+        {
+          "label": "HW1 theory walkthrough PDF",
+          "path": "../hw1/theory/hw1-theory-qa.pdf"
+        }
+      ]
+    },
+    {
+      "title": "Micro-quiz",
+      "lead": "Conceptual + numeric + what-breaks-if.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Check yourself</p>\n<p>If an item feels unfair, revisit hop-2: least upper bound vs max, domain/codomain norms, or chord slopes.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>For f(x)=3x, every stretch ratio is 3, so the set of ratios is {3} and L(f)=3. Keep that toy in mind.</p></aside>\n\n<aside class=\"box practice\"><p class=\"box-title\">Quiz warm-up</p>\n<p>sup(0,1)=1 without max; L(5x−1)=5; x² on ℝ not globally Lip; HW1 L(W) is a sup over pairs.\nIf a choice claims “sup never exists for open intervals,” it confuses max with sup.</p>\n</aside>\n<aside class=\"box example\"><p class=\"box-title\">Before clicking answers</p>\n<p>Compute L for f(x)=5x−1 in your head (=5). State whether max exists for S=(0,1) (no) while sup does (1).\nThose two anchors kill half the trap choices. What if a choice conflates Lip of Wx with Frobenius? Send them to Module 03.</p>\n</aside>\n",
+      "quiz": [
+        {
+          "q": "For S=(0,1), which statement is correct?",
+          "choices": [
+            "sup S does not exist",
+            "sup S=1 even though 1∉S",
+            "sup S=0",
+            "max S=1"
+          ],
+          "answer": "sup S=1 even though 1∉S",
+          "why": "1 is the least upper bound but not an element of the open interval, so max fails while sup is 1."
+        },
+        {
+          "q": "For f(x)=5x−1 on ℝ with absolute value, L(f) equals…",
+          "choices": [
+            "4",
+            "5",
+            "6",
+            "∞"
+          ],
+          "answer": "5",
+          "why": "f(x)−f(y)=5(x−y); the shift −1 cancels. Every stretch ratio is 5."
+        },
+        {
+          "q": "What breaks if you claim a global Lipschitz constant for f(x)=x² on all of ℝ?",
+          "choices": [
+            "The definition of sup fails",
+            "Difference quotients become unbounded, so L(f)=∞",
+            "Domain and codomain stop making sense",
+            "Upper bounds cannot exist for any set"
+          ],
+          "answer": "Difference quotients become unbounded, so L(f)=∞",
+          "why": "Chords get arbitrarily steep as |x| grows. Restrict the domain (e.g. [0,1]) to get a finite L."
+        },
+        {
+          "q": "HW1’s L(W)=sup ‖Wx−Wy‖₂/‖x−y‖₂ is a supremum over…",
+          "choices": [
+            "Only the singular values of W",
+            "Only the diagonal entries of W",
+            "The set of stretch ratios of the map x↦Wx for all pairs x≠y",
+            "Only training-set pairs"
+          ],
+          "answer": "The set of stretch ratios of the map x↦Wx for all pairs x≠y",
+          "why": "It is exactly the Lipschitz definition for f_W. Connecting to σ_max is a later theorem, not the definition."
+        }
+      ]
+    },
+    {
+      "title": "Glossary, further study, next bridge",
+      "lead": "Term sweep, then vectors & ℓp norms.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Glossary (module sweep)</p>\n<ul>\n<li><strong>Map f:X→Y</strong> — each input one output.</li>\n<li><strong>Upper bound / supremum</strong> — ceiling / least ceiling of a set of reals.</li>\n<li><strong>Stretch ratio</strong> — ‖f(x)−f(y)‖/‖x−y‖ for x≠y.</li>\n<li><strong>Lipschitz constant L(f)</strong> — sup of stretch ratios.</li>\n<li><strong>Domain / codomain</strong> — where inputs / outputs live (norms live there too).</li>\n</ul></aside>\n<aside class=\"box result\"><p class=\"box-title\">Final takeaway</p>\n<p>Stability is a least upper bound on chord steepness. HW1’s L(W) is that idea for linear maps; singular values come next.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Further / next</p>\n<p>Reopen Lec2 Lipschitz pages after Module 03. Next: <strong>02 — Vectors &amp; ℓp norms</strong> (already deep-taught) for measuring ‖x−y‖ and attack budgets. Then Module 03 for matrices/SVD.</p></aside>\n\n<aside class=\"box result\"><p class=\"box-title\">Glossary exit</p>\n<p>Domain/codomain, absolute slope, supremum vs maximum, Lipschitz constant, composition inequality.\nNext: vectors/ℓp norms (02) and matrices/SVD (03) to compute L(W).</p>\n</aside>\n<aside class=\"box think\"><p class=\"box-title\">Carry into Module 02/03</p>\n<p>I want the sentence “L(f) is a supremum of stretch ratios” fluent before nesting balls or SVD.\nFurther: reopen any analysis notes on lub/sup; then jump to vectors ℓp.</p>\n</aside>\n",
+      "sources": [
+        {
+          "label": "Course Lec2",
+          "path": "resources/slides/current/Lec2.pdf",
+          "pages": "≈29–34"
+        },
+        {
+          "label": "SPML Lec1-1",
+          "path": "resources/slides/current/Lec1-1.pdf"
         }
       ]
     }

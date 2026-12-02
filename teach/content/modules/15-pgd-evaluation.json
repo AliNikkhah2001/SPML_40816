@@ -3,8 +3,30 @@
   "title": "PGD & evaluating robustness",
   "slides": [
     {
-      "title": "Projected gradient descent attack",
-      "html": "\n$$x^{k+1}=\\Pi_C\\big(x^k+\\alpha\\,\\mathrm{sign}(\\nabla L(x^k))\\big),\\quad C=B_\\infty(x,\\varepsilon)\\cap[0,1]^d.$$\n<p>Re-linearize each step; project back into the budget box.</p>\n",
+      "title": "What are we trying to understand?",
+      "lead": "Multi-step attacks, best-iterate bookkeeping, and why a failed attack is not a certificate.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">What is this asking?</p>\n<p>FGSM takes one linear step inside the budget set. <dfn>Projected gradient descent (PGD)</dfn> as an attack repeats: ascend the loss, project back into the feasible set C, re-linearize. Separately we ask how to <em>report</em> attack success (best iterate vs last iterate) and what we may conclude if the attack fails. Madry et al. (2018) treat PGD as a universal first-order adversary for both evaluation and adversarial training; Carlini &amp; Wagner (2017) warn that weak evaluations create false robustness claims.</p></aside>\n<aside class=\"box def\"><p class=\"box-title\">Glossary (first pass)</p>\n<ul>\n<li><strong>Feasible set C</strong> — usually B∞(x,ε)∩[0,1]<sup>d</sup> for images.</li>\n<li><strong>Step size α</strong> — how far each signed/grad step moves before projection.</li>\n<li><strong>Projection Π_C</strong> — clamp back into C (module 09).</li>\n<li><strong>Best-iterate loss</strong> — max of losses among visited points so far.</li>\n<li><strong>Certificate</strong> — a proof that every point of C is safe; heuristic attacks do not provide one.</li>\n</ul></aside>\n<aside class=\"box prereq\"><p class=\"box-title\">Two-hop roadmap</p>\n<p>Hop&nbsp;1: iterated ascent + projection, the ε-ball constraint, and “attack success ≠ certified robustness.” Hop&nbsp;2: FGSM as one-step baseline, dual-norm step directions, and restarts / step size / iteration count as evaluation knobs. We teach the scalar HW1 oscillation example so “best-iterate is monotone but not global” is felt, not memorized.</p></aside>\n<p>Course bridge: Lec3 ≈pp.&nbsp;32–36; HW1 Problem&nbsp;4(2)–(3); P02 decision-boundary notebook; Madry &amp; Carlini local PDFs.</p>\n"
+    },
+    {
+      "title": "Hop 2 · FGSM as the one-step baseline",
+      "lead": "PGD is iterated FGSM-like steps with projection — start from the one-step case.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Orientation</p>\n<p>Module 14 derived FGSM: x′ = x + ε sign(∇_x L) for an L∞ budget (untargeted). That step is optimal for the <em>linear</em> model of the loss at the clean point. If the loss curves inside the box, one full-budget jump can miss better points. PGD’s answer: take a smaller step α, project, compute a fresh gradient, repeat.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>Think of climbing a hill in a square pen while blindfolded except for the local slope. FGSM sprints once in the initial slope’s sign pattern to a corner. PGD takes several shorter sprints, each time feeling the slope again and staying inside the pen by projection.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why re-linearize</p>\n<p><em>After you move, the local gradient changes. Using the old sign pattern forever is like trusting one tangent forever. Multi-step methods pay for more backprops to track curvature.</em></p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if α=ε and K=1?</p>\n<p>Then (for L∞ sign steps) PGD reduces to FGSM — one projected sign step of size ε. PGD literally generalizes FGSM.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Read PGD as “FGSM machinery in a loop,” not as an unrelated optimizer brand.</p></aside>\n",
+      "sources": [
+        {
+          "label": "Madry lab Lecture 11",
+          "url": "https://people.csail.mit.edu/madry/6.883-Spring18/files/lecture_11.pdf"
+        }
+      ]
+    },
+    {
+      "title": "Hop 2 · Dual-norm step directions inside the loop",
+      "lead": "Each iterate still uses the linear maximizer for the current gradient.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Orientation</p>\n<p>At iterate x<sup>k</sup>, let g<sup>k</sup>=∇L(x<sup>k</sup>). A first-order model says increase g<sup>k</sup>ᵀδ under a step-size budget. For L∞, the dual-norm step is α sign(g<sup>k</sup>). For L², it is α g<sup>k</sup>/‖g<sup>k</sup>‖₂. Projection then enforces membership in C. So every PGD step reuses module 09’s geometry.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>If g=(3,−1) and α=0.05, the L∞ step is (0.05,−0.05). After adding to x<sup>k</sup>, clamp each coordinate into [x_i−ε,x_i+ε]∩[0,1]. The clamp may shrink a coordinate that tried to leave the box — that is the “projected” in PGD.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why this hop sits under PGD</p>\n<p><em>Without dual norms, the sign update looks like a heuristic. With them, each step is the exact maximizer of the current linear model under a local step constraint (before the global projection onto C).</em></p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Random starts</p>\n<p>Madry-style evaluation often starts from a random point inside C (or several restarts). That is another knob: the loop’s initialization, not only α and K.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>PGD = dual-norm step + projection, repeated with fresh gradients.</p></aside>\n"
+    },
+    {
+      "title": "Hop 1 · Projected gradient descent attack update",
+      "lead": "Write the L∞ iteration and why Π_C is a clamp.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Update</p>\n<p>Feasible set C=B∞(x,ε)∩[0,1]<sup>d</sup>. The standard L∞ PGD attack step is</p>\n$$x^{k+1}=\\Pi_C\\big(x^k+\\alpha\\,\\mathrm{sign}(\\nabla L(x^k))\\big).$$\n<p>After K steps (possibly with restarts), return the iterate with best attack loss / success — details next.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up: why one step may not be enough</p>\n<p>Imagine a loss that rises then curves down inside the ε-box. FGSM jumps to a corner and can overshoot the peak. A smaller α, then another gradient, can climb more carefully — that is the PGD intuition before any theorem.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why project</p>\n<p><em>The raw sign step can leave the budget box or the valid pixel cube. Euclidean projection onto this C is coordinate-wise clipping — cheap and exact (module 09).</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Algorithm shape</p>\n<p>Re-linearize each step; stay feasible by projection. Madry et al. use this adversary both for evaluation and inside adversarial training’s inner max.</p></aside>\n",
       "sources": [
         {
           "label": "Course Lec3 — PGD",
@@ -14,6 +36,10 @@
         {
           "label": "Madry et al. 2018 (local)",
           "path": "resources/papers/madry2018-towards-deep-learning-resistant.pdf"
+        },
+        {
+          "label": "Madry et al. arXiv",
+          "url": "https://arxiv.org/abs/1706.06083"
         }
       ],
       "videos": [
@@ -24,23 +50,146 @@
       ]
     },
     {
-      "title": "Best-iterate tracking",
-      "html": "\n<p>Report $\\max_{j\\le k} L(x^{(j)})$. Monotone in $k$, but does <strong>not</strong> guarantee a global max on $C$ (HW1 Problem 4(2)–(3) oscillation example).</p>\n"
+      "title": "Hop 1 · Best-iterate tracking",
+      "lead": "Report the max loss among visited points — monotone in K, still not global.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Best-so-far</p>\n<p>Define</p>\n$$L_{\\mathrm{best}}^{(k)}=\\max_{0\\le j\\le k} L(x^{(j)}).$$\n<p>As k grows, the candidate set only enlarges, so L_best is nondecreasing in k. That is a bookkeeping theorem, not an optimality theorem.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Why not just the last iterate?</p>\n<p>With large step size, later iterates can be worse than earlier ones (oscillation). Reporting only x<sup>(K)</sup> can understate the attack. Best-so-far records the most damaging visited point.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why monotone ≠ solved</p>\n<p><em>You only maximize over the finite set of points you visited. A better point in C may never appear in the trajectory. HW1’s scalar quadratic example makes this painfully concrete.</em></p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Watch</p>\n<p>Implementations differ: some track best loss, some track best misclassification, some return the last iterate only. Align your evaluator with the claim you want to make.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Best-iterate reporting is honest bookkeeping for a heuristic search — still not a global max over C.</p></aside>\n"
     },
     {
-      "title": "Attack failure ≠ proof of robustness",
-      "html": "\n<p>If PGD/FGSM/CW fails, you learned that <em>those adversaries with those hyperparameters</em> failed. Certificates need other tools (exact on linear models, convex relaxations, randomized smoothing, …).</p>\n",
+      "title": "Hop 1 · Attack failure ≠ certified robustness",
+      "lead": "Heuristics can miss adversarial examples; certificates need different tools.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">The evaluation moral</p>\n<p>If PGD/FGSM/CW fails, you learned that <em>those adversaries with those hyperparameters</em> failed. You did not prove every point of C is safe. Carlini &amp; Wagner (2017) showed that several “robust” defenses collapsed under stronger attacks — defensive distillation being a famous example. The community’s hardened habit: evaluate with a strong, carefully tuned adversary, and still speak carefully about what failure means.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Knobs that change outcomes</p>\n<ul>\n<li>Step size α too large → oscillation / overshoot.</li>\n<li>Too few iterations K or restarts → incomplete search.</li>\n<li>Wrong loss (e.g. not matching the threat) → weak adversary.</li>\n<li>Gradient masking → first-order methods see useless gradients.</li>\n</ul></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">What would be a certificate?</p>\n<p><em>Exact solvers on simple models, convex relaxations, randomized smoothing, Lipschitz/margin bounds — tools that argue about all of C, not about a trajectory. SPML’s HW1 asks you to state the distinction clearly even if you do not implement a certificate.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Absence of evidence from one attacker is not evidence of absence of adversarial examples.</p></aside>\n",
       "sources": [
         {
           "label": "Carlini & Wagner 2017 (local)",
           "path": "resources/papers/carlini2017-towards-evaluating-robustness.pdf"
         },
         {
-          "label": "Last-semester Lec12 — evaluating robustness",
+          "label": "Carlini & Wagner arXiv",
+          "url": "https://arxiv.org/abs/1608.04644"
+        }
+      ]
+    },
+    {
+      "title": "Numerical example: scalar PGD oscillation (HW1 style)",
+      "lead": "Work the quadratic on [0,1] end-to-end.",
+      "html": "\n<aside class=\"box example\"><p class=\"box-title\">Setup</p>\n<p>Let L(z)=1+10z−8z² on [0,1], start at x⁰=1/2, α=1/2. Then L(1/2)=4. Derivative L′(z)=10−16z, so L′(1/2)=2&gt;0. A signed ascent step of size α moves toward 1: x¹=Π_{[0,1]}(1/2+1/2)=1, and L(1)=3. Loss <em>decreased</em>. Continuing, L′(1)=−6&lt;0 so the next step goes back toward 0: x²=Π(1−1/2)=1/2. The trajectory oscillates 1/2 ↔ 1. The true max on [0,1] is at z=5/8 with L=33/8=4.125 — never visited.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why this hurts</p>\n<p><em>Best-iterate reports 4 forever — monotone, still suboptimal. A failed “improvement” at step 1 does not mean the model (here, the scalar landscape) is robust at radius covering [0,1]; it means this α was a bad match to curvature.</em></p></aside>\n<aside class=\"box practice\"><p class=\"box-title\">What if α is smaller?</p>\n<p>With tiny α you may crawl toward 5/8 successfully. Evaluation papers therefore tune α and K; reporting a single untuned run is fragile.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>This is HW1 Problem 4(2)’s spirit: oscillation, best-iterate bookkeeping, and the gap to the true max.</p></aside>\n\n<aside class=\"box think\"><p class=\"box-title\">Slow replay</p>\n<p>Write a table with columns k, x^k, L(x^k), L′(x^k), proposed step, projected x^{k+1}. Fill three rows by hand with α=1/2. The pattern 0.5→1→0.5 becomes obvious, and so does the fact that 5/8 never appears. That table is worth more than rereading the prose when you revisit Problem 4 the night before due.</p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Reporting discipline</p>\n<p>If your code printed only the last loss, you would report 3 or 4 alternating and maybe claim the attack “failed to increase loss,” while best-iterate still remembers 4 — which is still below the true 4.125. Even careful bookkeeping can be suboptimal; careless bookkeeping is worse.</p></aside>\n"
+    },
+    {
+      "title": "Diagram: PGD iterates inside the L∞ box",
+      "lead": "Sketch a trajectory that re-linearizes and projects.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">How to read the figure</p>\n<p>The square is C in 2D (ignore the pixel cube for a moment). Stars mark iterates. Each arrow is an α sign(∇L) step; dashed segments show projection when a raw step would leave the square. FGSM would be a single jump toward a corner from x⁰.</p></aside>\n<figure class=\"media\" aria-label=\"PGD trajectory\">\n<svg viewBox=\"0 0 420 260\" width=\"100%\" style=\"max-width:520px;background:#fffdf9;border:1px solid #ddd4c6;border-radius:8px\">\n  <rect x=\"80\" y=\"40\" width=\"200\" height=\"200\" fill=\"rgba(90,83,72,0.06)\" stroke=\"#5a5348\" stroke-width=\"2\"/>\n  <text x=\"88\" y=\"32\" font-size=\"12\" fill=\"#5a5348\">C = L∞ ball (schematic)</text>\n  <circle cx=\"140\" cy=\"160\" r=\"4\" fill=\"#1a1814\"/>\n  <text x=\"148\" y=\"156\" font-size=\"12\">x0</text>\n  <line x1=\"140\" y1=\"160\" x2=\"200\" y2=\"100\" stroke=\"#2f5d3a\" stroke-width=\"2\"/>\n  <circle cx=\"200\" cy=\"100\" r=\"4\" fill=\"#2f5d3a\"/>\n  <text x=\"208\" y=\"96\" font-size=\"12\" fill=\"#2f5d3a\">x1</text>\n  <line x1=\"200\" y1=\"100\" x2=\"260\" y2=\"60\" stroke=\"#2f5d3a\" stroke-width=\"2\"/>\n  <line x1=\"260\" y1=\"60\" x2=\"280\" y2=\"40\" stroke=\"#8b3a2b\" stroke-width=\"2\" stroke-dasharray=\"4 3\"/>\n  <circle cx=\"280\" cy=\"40\" r=\"4\" fill=\"#8b3a2b\"/>\n  <text x=\"288\" y=\"44\" font-size=\"12\" fill=\"#8b3a2b\">raw step</text>\n  <circle cx=\"260\" cy=\"60\" r=\"4\" fill=\"#2f5d3a\"/>\n  <text x=\"200\" y=\"78\" font-size=\"12\" fill=\"#2f5d3a\">x2=Π(raw)</text>\n  <text x=\"40\" y=\"250\" font-size=\"12\" fill=\"#5a5348\">solid: ascent · dashed: projection onto C</text>\n</svg>\n<figcaption class=\"plot-cap\">Inline SVG: multi-step ascent with projection when a step would leave C.</figcaption>\n</figure>\n<aside class=\"box intuition\"><p class=\"box-title\">Why the picture matters for P02</p>\n<p><em>P02 plots decision boundaries under PGD — geometrically you see regions that look safe under a weak run and fall under a stronger one.</em></p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if we track best-iterate?</p>\n<p>Among x0,x1,x2 mark the one with largest L (or first misclassification). That marker — not necessarily the last — is what an honest attack report should highlight.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Narrate one full step</p>\n<p>At x1, compute sign(∇L), step by α, and if you land outside the square, slide horizontally/vertically back to the boundary (clamp). That slide is Π_C. Nothing about neural nets entered yet — pure geometry. Deep-net PGD is the same diagram with ∇L coming from autograd.</p></aside>\n<aside class=\"box think\"><p class=\"box-title\">Link to P02</p>\n<p>When the notebook colors a region “robust,” ask robust to which (K,α,restarts)? The diagram’s trajectory is one sample path; another random start could end elsewhere inside C.</p></aside>\n"
+    },
+    {
+      "title": "History: from weak FGSM evals to Madry’s saddle point",
+      "lead": "Why the community standardized on multi-step adversaries.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">How the evaluation idea arose</p>\n<p>Early papers often reported FGSM-only robustness. Iterative attacks (BIM/PGD) and better losses (CW) kept breaking “robust” claims. Madry et al. framed robustness as a saddle-point problem: minimize parameters against an inner maximizer over C, with PGD as a practical stand-in for that inner max. Lecture notes (Madry lab Lecture 11; SPML Lec3) teach FGSM first, then PGD as the stronger first-order baseline.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Applications</p>\n<ul>\n<li>HW1 Problem 4: Taylor/FGSM bounds; scalar oscillation; best-iterate vs certificate language.</li>\n<li>P02: visualize PGD vs decision boundaries.</li>\n<li>Adversarial training: replace clean minibatches by PGD-perturbed ones.</li>\n<li>Modern AutoAttack-style suites: ensembles of strong attacks for leaderboard honesty.</li>\n</ul></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why Madry’s framing stuck</p>\n<p><em>It made the threat model a clear optimization problem and forced training to confront a multi-step adversary, not only a one-step cartoon.</em></p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Still not a certificate</p>\n<p>Even PGD-trained models need careful evaluation; first-order adversaries can still miss things. Speak in degrees of evidence.</p></aside>\n",
+      "sources": [
+        {
+          "label": "Madry et al. 2018 (local)",
+          "path": "resources/papers/madry2018-towards-deep-learning-resistant.pdf"
+        },
+        {
+          "label": "Last-semester Lec12",
           "path": "resources/slides/last-semester/Lec12.pdf"
         },
         {
-          "label": "P02 notebook — decision boundary maps",
+          "label": "Carlini & Wagner 2017 (local)",
+          "path": "resources/papers/carlini2017-towards-evaluating-robustness.pdf"
+        }
+      ]
+    },
+    {
+      "title": "Evaluation knobs: steps, step size, restarts",
+      "lead": "What to tune before claiming “robust to PGD.”",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Orientation</p>\n<p>A PGD claim without hyperparameters is incomplete. Common knobs: number of iterations K, step size α (often ≈ ε/(K/something) or a fixed fraction of ε), number of random restarts, choice of loss (cross-entropy vs CW margin), and whether you track best iterate. Madry’s MNIST tables famously used dozens of steps; tiny K can look overly robust.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Toy comparison</p>\n<p>On the scalar L(z)=1+10z−8z², α=1/2 oscillates; a smaller α can approach 5/8. Same “PGD,” opposite qualitative story. In deep nets the landscape is worse — hence restarts.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why restarts help</p>\n<p><em>Nonconvex inner max: different seeds explore different basins inside C. Reporting the best across restarts is closer to “strong adversary” than a single unlucky run.</em></p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if training used FGSM but eval used PGD?</p>\n<p>You may see a large train/eval gap (label leaking / overfitting the one-step adversary). Madry argues for training against the multi-step inner max you care about at test time.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Publish K, α, restarts, loss, and best-vs-last policy with every robust-accuracy number.</p></aside>\n"
+    },
+    {
+      "title": "Code playground: scalar PGD + best-iterate",
+      "lead": "Reproduce the HW1 oscillation in Pyodide.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">What to do here</p>\n<p>Run the scalar attack with α=0.5 and watch oscillation. Then set alpha=0.05 and more steps to approach the true max at 0.625. Print best-iterate loss each time.</p></aside>\n<pre class=\"playground\">\ndef L(z):\n    return 1 + 10*z - 8*z*z\n\ndef dL(z):\n    return 10 - 16*z\n\ndef project(z):\n    return min(1.0, max(0.0, z))\n\ndef pgd(x0, alpha, steps):\n    x = x0\n    best_L = L(x)\n    best_x = x\n    traj = [x]\n    for t in range(steps):\n        g = dL(x)\n        step = alpha if g > 0 else (-alpha if g < 0 else 0.0)\n        x = project(x + step)\n        traj.append(x)\n        if L(x) > best_L:\n            best_L, best_x = L(x), x\n    return traj, best_x, best_L\n\ntrue_max_z = 10/16  # 5/8\nprint(\"true maximizer z=\", true_max_z, \"L=\", L(true_max_z))\n\nfor alpha, steps in [(0.5, 6), (0.05, 40)]:\n    traj, bx, bL = pgd(0.5, alpha, steps)\n    print(f\"\\nalpha={alpha}, steps={steps}\")\n    print(\"traj\", [round(z,4) for z in traj[:8]], (\"...\" if len(traj)>8 else \"\"))\n    print(\"last L\", round(L(traj[-1]),4), \"best L\", round(bL,4), \"best z\", round(bx,4))\n</pre>\n<aside class=\"box practice\"><p class=\"box-title\">Practice inside the playground</p>\n<p>Start from x0=0.1 with α=0.5. Does best-iterate still miss 33/8? Try α=0.1.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why this belongs here</p>\n<p><em>Feeling oscillation once in code makes Problem 4(2)–(3)’s wording obvious: monotone best-loss, still not a global max, failure ≠ certificate.</em></p></aside>\n"
+    },
+    {
+      "title": "Practice + sample from HW1 Problem 4 + P02",
+      "lead": "Textbook drill, then theory/practical bridge.",
+      "html": "\n<aside class=\"box practice\"><p class=\"box-title\">Practice</p>\n<p>Scalar L(z)=1+10z−8z² on [0,1], x⁰=1/2, α=1/2. Compute x¹ and compare L(x⁰) vs L(x¹). Did the step help? What does best-iterate report after many steps?</p></aside>\n<aside class=\"box hwsol\"><p class=\"box-title\">Sketched solution</p>\n<p>L(1/2)=4, x¹=1, L(1)=3 — step hurt. Oscillation 1/2↔1 thereafter; best-iterate stays 4; true max 33/8 at 5/8 never visited.</p></aside>\n<aside class=\"box hwq\"><p class=\"box-title\">Sample from homework</p>\n<p><strong>Theory.</strong> HW1 Problem 4(2)–(3): scalar oscillation; prove best-iterate loss is nondecreasing; explain why that is not a global max; state whether attack failure proves robustness on C. <strong>Practical.</strong> P02 maps decision boundaries under PGD — use it to see “looks robust to my run” ≠ “certified.”</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Put together</p>\n<p>PGD = iterated dual-norm steps + projection; best-iterate is honest bookkeeping; only certificates speak for all of C.</p></aside>\n\n<aside class=\"box think\"><p class=\"box-title\">Theory and practical in one sitting</p>\n<p>Do the scalar oscillation on paper first, then open P02 and deliberately run a weak PGD (tiny K) vs a stronger one on the same model. Write one sentence connecting them: “My weak run looked fine; my strong run found boundary crossings; neither run certifies the complement.” That sentence is Problem 4(3)’s moral in visual form.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why the course pairs these</p>\n<p><em>Theory without P02 stays verbal. P02 without Problem 4’s certificate language invites overclaiming from a heatmap. Together they train honest evaluation habits.</em></p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Hyperparameter checklist for your writeup</p>\n<p>Whenever you quote a robust accuracy, list ε, p-norm, K, α, restarts, loss, and best-vs-last policy. Graders — and future you — need that list.</p></aside>\n",
+      "sources": [
+        {
+          "label": "HW1 theory solutions — Problem 4",
+          "path": "../hw1/theory-solutions.html"
+        },
+        {
+          "label": "P02 notebook",
+          "path": "../hw1/practicals/P02_PGD_Decision_Boundary.ipynb"
+        }
+      ]
+    },
+    {
+      "title": "Micro-quiz",
+      "lead": "Conceptual + numeric + what-breaks-if.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Check yourself</p>\n<p>If the scalar item fails, recompute L(1/2) and L(1) by hand. If the certificate item fails, reread Carlini’s moral: strong attacks reduce false claims but still are not proofs.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up before you click</p>\n<p>PGD with K=1 and α=ε (L∞ sign) is FGSM. Best-iterate after a bad step can still remember an earlier better loss.</p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">What breaks if…</p>\n<p>α too large on a curved loss can make “more steps” look useless because of oscillation — tune before concluding robustness.</p></aside>\n\n<aside class=\"box think\"><p class=\"box-title\">After the quiz</p>\n<p>Explain to an imaginary classmate why best-iterate can be monotone while still missing the global max, using the scalar quadratic as the example. If you can do that without notes, Problem 4(3) is mostly done. Then add one sentence on Carlini’s evaluation moral so FGSM-only claims make you suspicious on sight.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Knob sanity check</p>\n<p>If someone reports “PGD robust accuracy” with K=1, translate mentally to FGSM and ask whether that matches the threat they advertise. If α&gt;ε on an L∞ box, the projection will dominate every step — another red flag to spot in blog posts.</p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Language hygiene</p>\n<p>Prefer “no adversarial example found by PGD-40 with 5 restarts” over “the model is robust.” The second sentence needs a certificate.</p></aside>\n",
+      "quiz": [
+        {
+          "q": "On L(z)=1+10z−8z², x0=0.5, α=0.5, what is x1 after projected signed ascent on [0,1]?",
+          "choices": [
+            "0.5 with higher loss",
+            "1.0 with L=3 < L(0.5)=4",
+            "0.625 the true maximizer",
+            "0.0"
+          ],
+          "answer": "1.0 with L=3 < L(0.5)=4",
+          "why": "L'(0.5)=2>0 so step toward 1; L drops from 4 to 3."
+        },
+        {
+          "q": "Best-iterate loss L_best^(k) is…",
+          "choices": [
+            "Always equal to the global max on C",
+            "Nondecreasing in k but only maxes over visited points",
+            "Always equal to the last iterate’s loss",
+            "Independent of the trajectory"
+          ],
+          "answer": "Nondecreasing in k but only maxes over visited points",
+          "why": "Candidate set grows, so the running max cannot fall — yet unvisited points in C may be better."
+        },
+        {
+          "q": "If PGD with your chosen (K,α,restarts) fails to find an adversarial example…",
+          "choices": [
+            "The model is certifiably robust on C",
+            "Those adversaries failed; you do not have a proof for all of C",
+            "FGSM must also fail forever",
+            "Dual norms are false"
+          ],
+          "answer": "Those adversaries failed; you do not have a proof for all of C",
+          "why": "Evaluation moral from Carlini/Madry/HW1: heuristic failure ≠ certificate."
+        },
+        {
+          "q": "PGD with K=1 and α=ε under L∞ sign steps is essentially…",
+          "choices": [
+            "CW attack",
+            "FGSM",
+            "randomized smoothing",
+            "SVD"
+          ],
+          "answer": "FGSM",
+          "why": "One projected full-budget sign step recovers the FGSM update."
+        }
+      ]
+    },
+    {
+      "title": "Glossary, further study, next bridge",
+      "lead": "Term sweep; then patch attacks in module 16.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Glossary (module sweep)</p>\n<ul>\n<li><strong>PGD attack</strong> — iterated ascent + Π_C with fresh gradients.</li>\n<li><strong>Step size α / iterations K / restarts</strong> — evaluation knobs.</li>\n<li><strong>Best-iterate</strong> — running max of loss (or success) over visited points.</li>\n<li><strong>Saddle-point robustness</strong> — min_θ max_{x′∈C} loss (Madry framing).</li>\n<li><strong>Certificate</strong> — guarantee for all of C; not implied by attack failure.</li>\n<li><strong>Gradient masking</strong> — gradients useless to first-order attackers.</li>\n</ul></aside>\n<aside class=\"box result\"><p class=\"box-title\">Final takeaway</p>\n<p>PGD reuses dual-norm steps inside a projection loop; track best iterates; publish hyperparameters; never confuse a failed heuristic with a robustness proof.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Further study</p>\n<ul>\n<li>Madry et al. 2018; Carlini &amp; Wagner 2017; Madry lab Lecture 11; Lec3 PGD pages.</li>\n<li>Work P02 beside Problem 4(3)’s “failure ≠ certificate” sentence.</li>\n<li>Next: module 16 — localized patch attacks and how to extend this deck.</li>\n</ul></aside>\n\n<aside class=\"box think\"><p class=\"box-title\">Carry-forward checklist</p>\n<p>You should be able to write the L∞ PGD update, explain Π_C as clamping, define L_best, list evaluation knobs, and refuse to equate attack failure with a proof. Module 16 leaves dense ℓ_p noise for localized patch threat models — same honesty about evaluation, different feasible set.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Reading order suggestion</p>\n<p><em>Skim Madry’s abstract + PGD figures, then Carlini’s evaluation warnings, then redo the playground oscillation. Papers → numeric toy → homework language is a kinder path than homework first when you feel behind.</em></p></aside>\n",
+      "sources": [
+        {
+          "label": "Madry et al. 2018 (local)",
+          "path": "resources/papers/madry2018-towards-deep-learning-resistant.pdf"
+        },
+        {
+          "label": "Course Lec3 — PGD",
+          "path": "resources/slides/current/Lec3.pdf",
+          "pages": "≈32–36"
+        },
+        {
+          "label": "P02 notebook",
           "path": "../hw1/practicals/P02_PGD_Decision_Boundary.ipynb"
         }
       ]

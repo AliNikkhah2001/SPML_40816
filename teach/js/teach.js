@@ -215,22 +215,48 @@
     }
 
     if (plot.type === "fgsm-box") {
-      const x0 = w * 0.2, y0 = h * 0.2, bw = w * 0.45, bh = h * 0.55;
+      const x0 = w * 0.18, y0 = h * 0.18, bw = w * 0.42, bh = h * 0.58;
+      // L∞ box
       ctx.strokeStyle = "#5a5348";
       ctx.lineWidth = 2;
       ctx.strokeRect(x0, y0, bw, bh);
-      const cx = x0 + bw * 0.4, cy = y0 + bh * 0.6;
+      ctx.fillStyle = "rgba(90,83,72,0.06)";
+      ctx.fillRect(x0, y0, bw, bh);
+      // clean point x
+      const cx = x0 + bw * 0.42, cy = y0 + bh * 0.58;
       ctx.fillStyle = "#1a1814";
       ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.font = "14px system-ui";
       ctx.fillText("x", cx + 8, cy - 8);
+      // gradient arrow (not necessarily to corner)
+      const gx = cx + 55, gy = cy - 35;
+      ctx.strokeStyle = "#2f5d3a";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(gx, gy); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#2f5d3a";
+      ctx.fillText("∇L (raw)", gx + 6, gy);
+      // FGSM step to corner matching sign pattern (+, −) → top-right of box in canvas y-down
+      const cornerX = x0 + bw - 6, cornerY = y0 + 6;
       ctx.strokeStyle = "#8b3a2b";
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(cx, cy);
-      ctx.lineTo(x0 + bw - 8, y0 + 8);
+      ctx.lineTo(cornerX, cornerY);
       ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cornerX, cornerY);
+      ctx.lineTo(cornerX - 12, cornerY + 4);
+      ctx.lineTo(cornerX - 4, cornerY + 12);
+      ctx.closePath();
       ctx.fillStyle = "#8b3a2b";
-      ctx.fillText("ε sign(∇L) → corner", x0 + bw + 12, y0 + 20);
+      ctx.fill();
+      ctx.fillText("ε sign(∇L) → corner", x0 + bw + 10, y0 + 18);
+      ctx.fillStyle = "#5a5348";
+      ctx.font = "12px system-ui";
+      ctx.fillText("‖δ‖∞ ≤ ε", x0, y0 + bh + 18);
+      ctx.fillText("sign pattern picks a vertex", x0, y0 + bh + 36);
       return;
     }
   }
@@ -252,6 +278,17 @@
     host.innerHTML = html.join("");
 
     renderPlots(host, s.plots);
+
+    if (s.quiz && s.quiz.length) {
+      const quizHost = document.createElement("div");
+      quizHost.setAttribute("data-quiz", JSON.stringify(s.quiz));
+      host.appendChild(quizHost);
+    }
+
+    if (window.CoursePlayground) {
+      window.CoursePlayground.enhance(host);
+      window.CoursePlayground.enhanceQuizzes(host);
+    }
 
     if (s.sources && s.sources.length) {
       const div = document.createElement("div");

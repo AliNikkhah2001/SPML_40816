@@ -3,13 +3,43 @@
   "title": "FGSM",
   "slides": [
     {
-      "title": "One-step L∞ attack",
-      "lead": "Linearize the loss, then take the optimal L∞ step.",
-      "html": "\n$$x'=x+\\varepsilon\\,\\mathrm{sign}(\\nabla_x L(x,y)).$$\n<p>Exact for linear models under $\\|\\delta\\|_\\infty\\le\\varepsilon$. For deep nets it is a fast first-order heuristic.</p>\n",
+      "title": "What are we trying to understand?",
+      "lead": "One cheap first-order step that maximizes a linear model of the loss inside an L∞ box.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">What is this asking?</p>\n<p>I have a trained classifier and a clean input <dfn>x</dfn> (for images: a vector of pixel intensities). An <dfn>adversarial perturbation</dfn> is a small change δ I am allowed to add so that the model’s prediction flips or the loss jumps. The budget we care about here is the <dfn>L∞ ball</dfn>: every coordinate of δ can move by at most ε, written ‖δ‖∞ ≤ ε. The question FGSM answers is: if I am only allowed <em>one</em> gradient evaluation, which δ should I pick?</p></aside>\n<aside class=\"box def\"><p class=\"box-title\">Glossary (first pass)</p>\n<ul>\n<li><strong>Loss</strong> L(x, y): a scalar that is large when the model is wrong on label y (e.g. cross-entropy).</li>\n<li><strong>Input gradient</strong> ∇<sub>x</sub> L: the vector of partial derivatives of the loss w.r.t. each coordinate of x.</li>\n<li><strong>Sign pattern</strong> sign(g): coordinate-wise +1, −1, or 0 according to the sign of each entry of g.</li>\n<li><strong>FGSM</strong> (Fast Gradient Sign Method): set δ = ε sign(∇<sub>x</sub> L) and attack with x′ = x + δ.</li>\n</ul></aside>\n<aside class=\"box prereq\"><p class=\"box-title\">Two-hop roadmap (why these slides come next)</p>\n<p>Hop&nbsp;1 ideas we need for FGSM itself: the input gradient, the L∞ box / sign vector, a first-order (linear) Taylor model of the loss, and untargeted vs targeted goals. Hop&nbsp;2 ideas underneath those: partial derivatives and the chain rule through a network, the pair of norms ‖·‖∞ and its dual ‖·‖₁, maximizing a linear function over a box, and projection / clipping onto [−ε, ε]<sup>d</sup>. We teach the hop-2 pieces <em>before</em> writing the FGSM formula, so “by dual norms” is never a black box.</p></aside>\n<p>Course bridge: Lec3 (≈pp.&nbsp;14–29) presents FGSM as the one-step attack; HW1 Problem&nbsp;4 and practical P01 ask you to derive a Taylor lower bound and implement sign(grad). This module is the slow walkthrough that makes those pages feel inevitable rather than memorized.</p>\n"
+    },
+    {
+      "title": "Hop 2 · Partial derivatives and ∇ₓ L through a network",
+      "lead": "You need the input gradient because FGSM’s entire recipe is “follow the sign of that vector.”",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Orientation</p>\n<p>Before talking about attacks, I want to be honest about what ∇ₓ L even is. A neural net is a composition of layers. The <dfn>partial derivative</dfn> ∂L/∂x<sub>i</sub> asks: if I nudge only pixel i by a tiny amount and keep every other pixel fixed, how fast does the loss change? Stacking those numbers into a vector gives the <dfn>gradient with respect to the input</dfn>, written ∇ₓ L(x, y).</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up (scalar)</p>\n<p>Suppose a toy “network” is just s = w₁x₁ + w₂x₂ and the loss is L = ½(s − y)² with y fixed. Then ∂L/∂x₁ = (s − y)·w₁ by the chain rule: differentiate L w.r.t. s, then s w.r.t. x₁. Same story for x₂. Numerically, if w=(2,−1), x=(1,0), y=0, then s=2, L=2, and ∇ₓ L = 2·(2,−1)=(4,−2). That vector points in the direction of steepest local increase of L in input space.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why the chain rule matters here</p>\n<p><em>Training usually backprops to the weights. For adversarial examples we stop the backward pass at the input: treat weights as frozen constants and ask how the loss reacts to the pixels themselves. Same autodiff graph, different leaf we care about.</em></p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if ReLU zeros a path?</p>\n<p>If a ReLU is off, that path contributes 0 to ∂L/∂x<sub>i</sub>. The gradient can be sparse or change abruptly when a unit switches. FGSM still uses whatever gradient autodiff returns at the current x — it does not “know” about inactive paths except through those zeros. That is one reason a single linear step can miss curvature later.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway for hop 2 → hop 1</p>\n<p>Whenever we write g = ∇ₓ L, we mean “run one backward pass with x as the differentiable leaf.” FGSM never needs a second pass; it only needs the sign of that one vector.</p></aside>\n"
+    },
+    {
+      "title": "Hop 2 · L∞ balls and the dual L¹ norm",
+      "lead": "The attack budget is a box; the dual of that box’s norm is L¹.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Definitions (from scratch)</p>\n<p>For a vector v ∈ ℝ<sup>d</sup>, the <dfn>L∞ norm</dfn> is ‖v‖∞ = max<sub>i</sub> |v<sub>i</sub>| — the largest absolute coordinate. The closed <dfn>L∞ ball</dfn> of radius ε around 0 is {δ : ‖δ‖∞ ≤ ε} = [−ε, ε]<sup>d</sup>, a hypercube (a square in 2D). The <dfn>L¹ norm</dfn> is ‖v‖₁ = Σ<sub>i</sub> |v<sub>i</sub>|. These two norms are <dfn>dual</dfn> in the sense that the Hölder pairing with exponents ∞ and 1 recovers every absolute inner product: |gᵀδ| ≤ ‖g‖₁ ‖δ‖∞.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up numbers</p>\n<p>Take δ = (0.1, −0.1, 0.05). Then ‖δ‖∞ = 0.1 and ‖δ‖₁ = 0.25. If ε = 0.1, this δ is feasible for an L∞ budget. If someone told me “move every pixel by at most 0.1,” they specified an L∞ ball, not an L² ball (which would constrain √Σ δ<sub>i</sub>² instead).</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why dual norms show up in attacks</p>\n<p><em>When the loss looks locally like a linear score gᵀδ, the worst-case increase under ‖δ‖∞ ≤ ε is controlled by the dual norm of g — which is ‖g‖₁. That is the exact algebraic reason “sign” and “sum of absolute gradient entries” appear together in FGSM.</em></p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Corner</p>\n<p>If some g<sub>i</sub> = 0, that coordinate does not help a linear model of the loss, so the usual convention in this course is sign(0) = 0 (no push). Also: after adding δ to an image, pixels may need clipping into [0,1]; that is a separate <dfn>projection</dfn> step onto the feasible set B∞(x,ε) ∩ [0,1]<sup>d</sup> (module 09). Pure FGSM formulas often ignore the pixel cube first and clamp afterward.</p></aside>\n"
+    },
+    {
+      "title": "Hop 2 · Argmax of a linear function over the box",
+      "lead": "Derive max gᵀδ over ‖δ‖∞ ≤ ε without naming a lemma — coordinate by coordinate.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">What is this asking?</p>\n<p>Fix a vector g ∈ ℝ<sup>d</sup> and a radius ε &gt; 0. Solve</p>\n$$ \\max_{\\|\\delta\\|_\\infty \\le \\varepsilon} g^\\top \\delta. $$\n<p>No deep learning yet — just linear algebra over a product of intervals.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up in 2D</p>\n<p>Let g = (3, −2) and ε = 0.5. The feasible set is a square. The objective 3δ₁ − 2δ₂ separates across coordinates: to make 3δ₁ large I want δ₁ as large as possible, so δ₁ = +0.5. To make −2δ₂ large I want δ₂ as small as possible, so δ₂ = −0.5. Optimal δ★ = (0.5, −0.5), and the optimal value is 3·0.5 + (−2)·(−0.5) = 1.5 + 1 = 2.5, which equals ε(|3|+|−2|) = 0.5·5.</p></aside>\n<p><strong>General derivation.</strong> Write gᵀδ = Σ<sub>i</sub> g<sub>i</sub> δ<sub>i</sub>. The constraint ‖δ‖∞ ≤ ε is exactly −ε ≤ δ<sub>i</sub> ≤ ε for every i, and there is <em>no</em> coupling between coordinates. So the max of the sum is the sum of the maxima:</p>\n$$ \\max_{\\|\\delta\\|_\\infty\\le\\varepsilon} g^\\top\\delta = \\sum_i \\max_{-\\varepsilon\\le\\delta_i\\le\\varepsilon} g_i\\delta_i. $$\n<p>For a fixed i: if g<sub>i</sub> &gt; 0, the product g<sub>i</sub>δ<sub>i</sub> is maximized at δ<sub>i</sub> = +ε; if g<sub>i</sub> &lt; 0, at δ<sub>i</sub> = −ε; if g<sub>i</sub> = 0, any δ<sub>i</sub> in [−ε,ε] works and the contribution is 0. Compactly,</p>\n$$ \\delta_i^\\star = \\varepsilon\\,\\mathrm{sign}(g_i), \\qquad \\max = \\varepsilon\\sum_i |g_i| = \\varepsilon\\|g\\|_1. $$\n<aside class=\"box intuition\"><p class=\"box-title\">Why this is the dual-norm identity</p>\n<p><em>We just proved, from the definition of the box, that max<sub>‖δ‖∞≤ε</sub> gᵀδ = ε‖g‖₁. The right-hand side is ε times the dual norm of the L∞ norm. We did not need to cite Hölder as a black box — Hölder would give the matching upper bound |gᵀδ| ≤ ‖g‖₁‖δ‖∞ ≤ ε‖g‖₁, and the construction above shows the bound is tight.</em></p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if the budget were L²?</p>\n<p>Then coordinates couple through Σ δ<sub>i</sub>² ≤ ε², and the optimizer aligns with g itself: δ★ = ε g / ‖g‖₂, value ε‖g‖₂. FGSM’s “sign” shape is special to L∞, not a universal attack geometry.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>On an L∞ box, the linear maximizer is always a corner (a vertex of the hypercube) unless some coordinates of g vanish. FGSM will reuse exactly this δ★ on a <em>linear approximation</em> of the loss.</p></aside>\n"
+    },
+    {
+      "title": "Hop 1 · First-order Taylor model of the loss",
+      "lead": "Replace the true loss by a linear function so the box-argmax becomes usable.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Orientation</p>\n<p>The true adversarial problem is usually max<sub>‖δ‖∞≤ε</sub> L(x+δ, y). That is hard for a deep net: L is nonconvex in x. FGSM’s move is to replace L by its <dfn>first-order Taylor approximation</dfn> at the clean point x,</p>\n$$ L(x+\\delta,y) \\approx L(x,y) + \\nabla_x L(x,y)^\\top \\delta, $$\n<p>and then maximize the right-hand side over the box. The constant L(x,y) does not affect the argmax, so we are back to max gᵀδ with g = ∇ₓ L — which we already solved.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>In 1D, L(x) = x² at x = 1. The true L(1+δ) = (1+δ)² = 1 + 2δ + δ². The linear model is 1 + 2δ. For |δ| ≤ 0.1 the linear model predicts an increase of up to 0.2 (by taking δ = +0.1), while the true increase is 0.2 + 0.01 = 0.21. Close. If ε = 2, the linear model predicts +4, but the true increase is 2·2 + 4 = 8 — the quadratic remainder dominates. Same moral in high dimension: small ε makes the linear story trustworthy; large ε or large curvature does not.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why linearize instead of optimizing L directly</p>\n<p><em>One backward pass gives g. Maximizing the linear model is a closed form (the sign step). Maximizing the true L needs iterative methods (PGD, module 15) or other solvers. FGSM trades accuracy for speed — and that speed is exactly what made adversarial training with FGSM practical in 2015.</em></p></aside>\n<aside class=\"box corner\"><p class=\"box-title\">Remainder (preview of HW1)</p>\n<p>If the Hessian of L (matrix of second partials) has operator norm at most M in the L²→L² sense, Taylor’s theorem with remainder says the error is at most (M/2)‖δ‖₂² ≤ (M/2) d ε² under ‖δ‖∞ ≤ ε. We will use that later to lower-bound FGSM’s true loss increase. For now, just keep the slogan: linear model first, curvature tax second.</p></aside>\n"
+    },
+    {
+      "title": "Warm-up: a 2-D numeric FGSM toy",
+      "lead": "Concrete numbers before the general formula — logistic score, L∞ box, exact sign step.",
+      "html": "\n<aside class=\"box example\"><p class=\"box-title\">Setup</p>\n<p>Consider a linear binary classifier with weights w = (2, −1), bias b = 0, and logistic loss on the signed margin. Let the label be y = +1 and the clean point x = (0.2, 0.4). The <dfn>score</dfn> is s = wᵀx = 2·0.2 + (−1)·0.4 = 0. For y = +1 the logistic loss is L = log(1 + e^{−y s}) = log(1 + e^{0}) = log 2 ≈ 0.693. The gradient of logistic loss w.r.t. the score is −y · σ(−y s), where σ is the sigmoid; at s = 0 this factor is −1 · ½ = −½. Chain-ruling into x gives</p>\n$$ g = \\nabla_x L = \\big(-\\tfrac12\\big)\\, y\\, w = -\\tfrac12 \\cdot (2,-1) = (-1,\\; 0.5). $$\n<p><em>Why the minus?</em> Increasing the score s helps a positive label, which <em>decreases</em> logistic loss, so ∇ₛ L is negative at s = 0; multiplying by w pushes g anti-aligned with w.</p></aside>\n<aside class=\"box practice\"><p class=\"box-title\">Compute the FGSM step by hand</p>\n<p>Take ε = 0.1. Then sign(g) = (−1, +1), so</p>\n$$ \\delta_F = \\varepsilon\\,\\mathrm{sign}(g) = (-0.1,\\; 0.1), \\qquad x' = x+\\delta_F = (0.1,\\; 0.5). $$\n<p>Predicted linear increase: ε‖g‖₁ = 0.1·(|−1|+|0.5|) = 0.15. New score s′ = wᵀx′ = 2·0.1 − 0.5 = −0.3. New loss L′ = log(1+e^{0.3}) ≈ 0.854. True increase ≈ 0.161, near the linear prediction 0.15 (small curvature for this ε).</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">What the numbers are saying</p>\n<p><em>FGSM moved left on coordinate 1 and up on coordinate 2 — exactly against the helpful direction of w for a +1 label — so the margin got worse on purpose. That is “untargeted” attack energy in miniature.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>On this linear logistic model, the L∞ maximizer of the linear loss model is exact for the true loss’s L∞ maximizer as well (logistic loss of a linear score is monotone in the margin). Deep nets lose that exactness; the same algebra still defines the heuristic.</p></aside>\n"
+    },
+    {
+      "title": "Deriving FGSM: linear max over the L∞ box",
+      "lead": "Put hop-2 box argmax and hop-1 Taylor together — no bare lemma.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Putting the hops together</p>\n<p>Goal: pick δ with ‖δ‖∞ ≤ ε to (approximately) maximize L(x+δ, y). Step A: replace L by L(x)+gᵀδ with g=∇ₓ L(x,y). Step B: maximize gᵀδ over the box. From the hop-2 derivation, δ★ = ε sign(g) and the linear gain is ε‖g‖₁. Therefore the <dfn>Fast Gradient Sign Method</dfn> attack is</p>\n$$ x' = x + \\varepsilon\\,\\mathrm{sign}\\big(\\nabla_x L(x,y)\\big). $$\n</aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why “fast” and why “sign”</p>\n<p><em>Fast:</em> one forward, one backward, one elementwise sign, one multiply-add — no line search, no projection iterations. <em>Sign:</em> because every coordinate of an L∞-optimal linear step saturates at ±ε; the magnitude of g<sub>i</sub> affects the <em>value</em> ε‖g‖₁ but not the optimal <em>direction shape</em> (except zeros).</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Sanity check with previous toy</p>\n<p>For g=(−1, 0.5), ε=0.1 we already computed δ_F=(−0.1, 0.1). Linear gain 0.15 = ε‖g‖₁. If I had mistakenly taken a normalized L² step ε g/‖g‖₂, I would get a different vector inside the disk, not a corner of the square — and for image budgets people usually specify L∞, so that would be the wrong geometry.</p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Implementation detail</p>\n<p>In code, sign is applied after computing the gradient of the loss you chose (cross-entropy on the true label for untargeted attacks). Autograd libraries return ∇ₓ L only if x is marked as requiring gradients. After forming x′, clamp to the valid pixel range if needed.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Boxed formula</p>\n<p>FGSM = optimal L∞ step on the first-order model of the loss. Exact when that model is exact (linear scores + monotone losses); otherwise a strong, cheap heuristic.</p></aside>\n",
       "plots": [
         {
           "type": "fgsm-box",
-          "caption": "FGSM jumps to a corner of the L∞ box indicated by the sign pattern of ∇L."
+          "caption": "L∞ budget is a box around x. Raw ∇L may point anywhere; ε sign(∇L) jumps to the corner whose sign pattern matches the gradient."
         }
       ],
       "sources": [
@@ -21,12 +51,49 @@
         {
           "label": "Goodfellow et al. 2015 (local)",
           "path": "resources/papers/goodfellow2015-explaining-harnessing.pdf"
+        },
+        {
+          "label": "Goodfellow et al. 2015 (arXiv HTML)",
+          "url": "https://arxiv.org/html/1412.6572v2"
         }
       ]
     },
     {
-      "title": "Targeted vs untargeted",
-      "html": "\n<ul>\n<li><strong>Untargeted:</strong> increase loss on the true class (any wrong class OK).</li>\n<li><strong>Targeted:</strong> push toward a chosen class (descend a targeted loss / use opposite sign conventions).</li>\n</ul>\n<p>Practical P01 asks you to implement both flavors and compare to a robust model.</p>\n",
+      "title": "Diagram: L∞ box and the sign pattern",
+      "lead": "Picture the square, the gradient, and the corner FGSM actually picks.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">How to read the figure</p>\n<p>Below, the shaded square is the set of allowed perturbations around a clean point x in 2D: every coordinate of δ stays inside [−ε, ε]. The dashed green arrow is the raw input gradient ∇L — it need not point at a corner. FGSM ignores the magnitude per coordinate (except zeros) and keeps only the sign pattern. If sign(∇L) = (+1, −1) in math coordinates, you move right and down on the square; the canvas plot draws the analogous corner jump in screen coordinates. The solid red arrow is that full-budget step ε sign(∇L), which lands on a vertex of the box.</p></aside>\n<figure class=\"media\" aria-label=\"L-infinity box with sign pattern\">\n<svg viewBox=\"0 0 420 260\" width=\"100%\" style=\"max-width:520px;background:#fffdf9;border:1px solid #ddd4c6;border-radius:8px\">\n  <rect x=\"70\" y=\"40\" width=\"160\" height=\"160\" fill=\"rgba(90,83,72,0.06)\" stroke=\"#5a5348\" stroke-width=\"2\"/>\n  <text x=\"78\" y=\"36\" font-size=\"12\" fill=\"#5a5348\">‖δ‖∞ ≤ ε</text>\n  <circle cx=\"130\" cy=\"130\" r=\"4\" fill=\"#1a1814\"/>\n  <text x=\"138\" y=\"126\" font-size=\"13\" fill=\"#1a1814\">x</text>\n  <line x1=\"130\" y1=\"130\" x2=\"175\" y2=\"95\" stroke=\"#2f5d3a\" stroke-width=\"2\" stroke-dasharray=\"5 4\"/>\n  <text x=\"178\" y=\"92\" font-size=\"12\" fill=\"#2f5d3a\">∇L</text>\n  <line x1=\"130\" y1=\"130\" x2=\"230\" y2=\"40\" stroke=\"#8b3a2b\" stroke-width=\"3\"/>\n  <polygon points=\"230,40 216,44 226,52\" fill=\"#8b3a2b\"/>\n  <text x=\"236\" y=\"48\" font-size=\"12\" fill=\"#8b3a2b\">ε sign(∇L)</text>\n  <text x=\"60\" y=\"220\" font-size=\"12\" fill=\"#5a5348\">corners = sign patterns (±ε, ±ε)</text>\n  <text x=\"60\" y=\"238\" font-size=\"12\" fill=\"#5a5348\">linear gain = ε(|g₁|+|g₂|)=ε‖g‖₁</text>\n  <text x=\"280\" y=\"100\" font-size=\"12\" fill=\"#1a1814\">If g=(3,−2):</text>\n  <text x=\"280\" y=\"118\" font-size=\"12\" fill=\"#1a1814\">sign → (+1,−1)</text>\n  <text x=\"280\" y=\"136\" font-size=\"12\" fill=\"#1a1814\">δ=(+ε,−ε)</text>\n  <text x=\"280\" y=\"154\" font-size=\"12\" fill=\"#1a1814\">value ε(3+2)</text>\n</svg>\n<figcaption class=\"plot-cap\">Inline SVG: L∞ box, raw gradient, and FGSM’s corner step for a positive-then-negative sign pattern.</figcaption>\n</figure>\n<aside class=\"box intuition\"><p class=\"box-title\">Why corners, not edges?</p>\n<p><em>Unless a partial derivative is exactly zero, each coordinate wants the extreme ±ε. The only points where every coordinate is extreme are the vertices. Edges would require at least one coordinate to sit strictly inside (−ε,ε), which is suboptimal for a nonzero linear term.</em></p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if two coordinates share the same sign?</p>\n<p>Then FGSM still goes to a corner — just a different vertex. High-dimensional images have 2<sup>d</sup> corners; the gradient’s sign pattern picks one of them in a single shot.</p></aside>\n",
+      "plots": [
+        {
+          "type": "fgsm-box",
+          "width": 640,
+          "height": 320,
+          "caption": "Canvas widget (fgsm-box): same geometry — box, raw ∇L, corner step ε sign(∇L)."
+        }
+      ]
+    },
+    {
+      "title": "History: Goodfellow 2015 and the linear explanation",
+      "lead": "From “adversarial examples exist” to a one-line attack plus adversarial training.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">How the idea showed up</p>\n<p>Szegedy et al. (2013/2014) showed that neural nets are brittle under tiny, often imperceptible perturbations found by optimization. Those early attacks were relatively expensive. Goodfellow, Shlens, and Szegedy’s 2015 paper <em>Explaining and Harnessing Adversarial Examples</em> argued that the surprising part is not exotic nonlinear behavior alone: even a locally linear model in high dimension can accumulate a large loss change because ε‖g‖₁ grows with the number of coordinates when many gradient entries have coherent signs.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Their linear accumulation story (paraphrased with numbers)</p>\n<p>Imagine m units that each respond to a direction with activation increase about ε times a weight magnitude, and n dimensions where signs align. The paper’s linear view is that adversarial perturbations can add those contributions rather than cancel. In our dual-norm language: one L∞ step of size ε changes a linear score by ε‖w‖₁, which scales like dimension when weights do not shrink fast enough. That is why “tiny per-pixel” and “large total effect” are compatible.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why this history matters for the course</p>\n<p><em>FGSM is not just an attack demo. Goodfellow et al. also proposed training on FGSM-perturbed examples (<dfn>adversarial training</dfn>) as a fast regularizer. Later work (Madry et al.) argued multi-step PGD training is a stronger robust baseline — but the conceptual jump “linearize + sign” is still the door into that literature, and into our Lec3 narrative.</em></p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Honest limitations already visible in 2015’s wake</p>\n<p>Single-step FGSM adversarial training can overfit the one-step adversary (label leaking / gradient masking stories appear in follow-up work). Madry lab notes treat FGSM as the one-step inner max and PGD as iterated projected steps. Use FGSM to understand geometry; do not assume it is the strongest attacker for evaluation.</p></aside>\n",
+      "sources": [
+        {
+          "label": "Goodfellow et al. 2015 (arXiv HTML)",
+          "url": "https://arxiv.org/html/1412.6572v2"
+        },
+        {
+          "label": "Goodfellow et al. 2015 (local PDF)",
+          "path": "resources/papers/goodfellow2015-explaining-harnessing.pdf"
+        },
+        {
+          "label": "Madry lab Lecture 11 — Adversarial Examples",
+          "url": "https://people.csail.mit.edu/madry/6.883-Spring18/files/lecture_11.pdf"
+        }
+      ]
+    },
+    {
+      "title": "Untargeted vs targeted FGSM",
+      "lead": "Same sign machinery; different objective (raise loss on y vs push toward class t).",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Two attack goals</p>\n<ul>\n<li><strong>Untargeted attack:</strong> make the model wrong somehow. Any incorrect class is a success. Typical recipe: ascend the usual training loss L(x, y_true), i.e. x′ = x + ε sign(∇ₓ L(x, y_true)).</li>\n<li><strong>Targeted attack:</strong> force a chosen class t ≠ y_true. Typical recipe: descend a loss that encourages label t, e.g. x′ = x − ε sign(∇ₓ L(x, t)), or ascend a margin that privileges t — read the notebook’s exact loss.</li>\n</ul></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up with scores</p>\n<p>Suppose three logits (z₀,z₁,z₂) = (2.0, 1.0, 0.1) and the true class is 0. Untargeted FGSM tries to increase cross-entropy on class 0, which tends to decrease z₀ relative to the others — whichever wrong class rises first is fine. Targeted FGSM toward class 2 tries specifically to raise z₂ (or lower the loss of class 2), even if class 1 would have been an easier mistake.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why the sign flips for targeted</p>\n<p><em>Untargeted maximizes “how wrong on the true label.” Targeted minimizes a loss that is small when class t wins. Gradient ascent vs descent is the same dual-norm geometry with a minus sign in front of ε sign(·).</em></p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Watch when comparing numbers</p>\n<p>Implementations differ: some targeted FGSM variants use −sign(∇ L_target); others use a CW-style or margin objective even inside a “one-step” wrapper. Before comparing your P01 accuracies to a blog post, align the loss definition. Also: success rate depends on ε, whether you clamp to [0,1], and whether the model was adversarially trained.</p></aside>\n",
       "sources": [
         {
           "label": "P01 notebook",
@@ -36,7 +103,108 @@
     },
     {
       "title": "When the linear approximation fails",
-      "html": "\n<p>With Hessian bound $M$, FGSM’s loss increase is at least $\\varepsilon\\|g\\|_1-\\tfrac{M}{2}d\\varepsilon^2$ (HW1 Problem 4(1)). If curvature is large or $\\varepsilon$ is huge, one step may not help — motivating multi-step PGD.</p>\n"
+      "lead": "Curvature can erase the predicted gain — motivation for multi-step PGD.",
+      "html": "\n<aside class=\"box corner\"><p class=\"box-title\">Taylor lower bound (derived sketch)</p>\n<p>Assume L is twice continuously differentiable near x and the Hessian satisfies ‖∇²L‖_{2→2} ≤ M. Taylor with Lagrange remainder gives some point on the segment where</p>\n$$ L(x+\\delta)-L(x)= g^\\top\\delta + \\tfrac12\\delta^\\top\\nabla^2 L(\\xi)\\,\\delta \\ge g^\\top\\delta - \\tfrac{M}{2}\\|\\delta\\|_2^2. $$\n<p>Under ‖δ‖∞ ≤ ε we have ‖δ‖₂² ≤ d ε², so the remainder is at least −(M/2)dε². For FGSM’s step δ_F = ε sign(g) one has gᵀδ_F = ε‖g‖₁, hence</p>\n$$ L(x+\\delta_F)-L(x)\\ge \\varepsilon\\|g\\|_1 - \\tfrac{M}{2}d\\varepsilon^2. $$\n</aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why this bound can be useless</p>\n<p><em>If ε is large or M is large, the subtracted term dominates and the right-hand side can be negative — the inequality still holds but it no longer guarantees a loss increase. A sufficient condition for a strict increase is ‖g‖₁ &gt; (M/2) d ε; it is not necessary (true increase can still happen when the bound is negative). That subtlety is exactly HW1 Problem 4(1)’s spirit.</em></p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if we re-linearize?</p>\n<p>Take a smaller step, project back into the box, compute a new gradient, repeat. That is <dfn>Projected Gradient Descent (PGD)</dfn> as an iterative attack (module 15). FGSM is PGD with one iteration and step size ε (up to sign/loss conventions).</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>FGSM trusts local linearity. When that trust fails, do not abandon the dual-norm geometry — iterate it.</p></aside>\n"
+    },
+    {
+      "title": "Applications in-course and beyond",
+      "lead": "HW1, robust training, transfer attacks, and sanity checks for deployed models.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Where you will use this immediately</p>\n<p>In SPML HW1, FGSM is both a theory object (Taylor lower bound, comparison to a true maximizer of the linear model) and a practical tool (P01: untargeted and targeted FGSM vs CW and vs a robust model). Lec3 uses FGSM to introduce the threat model before PGD evaluation metrics.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Outside the homework</p>\n<ul>\n<li><strong>Adversarial training:</strong> replace clean minibatches by FGSM- or PGD-perturbed ones and train — still a standard robust-ML baseline family.</li>\n<li><strong>Transfer / black-box probing:</strong> craft FGSM examples on a substitute model and test whether they fool a remote model (cheap first probe).</li>\n<li><strong>Debugging gradients:</strong> if FGSM with moderate ε cannot move the loss at all, suspect gradient masking, preprocessing that kills signals, or a bug in requires_grad.</li>\n<li><strong>Security evaluations:</strong> FGSM is a weak attack relative to multi-step methods; reporting “robust to FGSM” alone is not a full evaluation — but failing FGSM is already a red flag.</li>\n</ul></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why practitioners still teach FGSM first</p>\n<p><em>It makes the threat model geometric (a box) and algorithmic (one backprop) in a single formula. Once that clicks, PGD, AutoAttack, and certified defenses have a place to sit. Skipping FGSM often leaves “adversarial example” as a mysterious optimizer trick instead of dual-norm geometry.</em></p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Ethics / misuse note</p>\n<p>These methods are taught to evaluate and harden models. Using them to disrupt systems you do not own is out of scope for this course and may be illegal. Stick to local models, provided datasets, and coursework sandboxes.</p></aside>\n"
+    },
+    {
+      "title": "Code playground: sign(grad) on toy logistic loss",
+      "lead": "Run the 2-D numeric example in-browser (Pyodide) and tweak ε.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">What to do here</p>\n<p>The snippet below rebuilds the warm-up: linear weights w=(2,−1), x=(0.2,0.4), y=+1, logistic loss, then prints g, sign(g), δ_F, and the true loss change for a chosen ε. Press <strong>Run Python</strong>, then change ε or w and re-run. This is the same algebra as the handwritten toy — if your notebook’s FGSM disagrees on a linear model, the bug is in plumbing, not in the math.</p></aside>\n<pre class=\"playground\">\nimport math\n\ndef sigmoid(u):\n    return 1.0 / (1.0 + math.exp(-u))\n\ndef logistic_loss(s, y):\n    # L = log(1 + exp(-y s))\n    return math.log1p(math.exp(-y * s))\n\nw = (2.0, -1.0)\nx = (0.2, 0.4)\ny = 1.0\neps = 0.1\n\ns = w[0]*x[0] + w[1]*x[1]\n# dL/ds = -y * sigmoid(-y s)\ndL_ds = -y * sigmoid(-y * s)\ng = (dL_ds * w[0], dL_ds * w[1])\nsign_g = tuple(0 if gi == 0 else (1 if gi > 0 else -1) for gi in g)\ndelta = (eps * sign_g[0], eps * sign_g[1])\nxp = (x[0] + delta[0], x[1] + delta[1])\nsp = w[0]*xp[0] + w[1]*xp[1]\nL0, Lp = logistic_loss(s, y), logistic_loss(sp, y)\nlin = eps * (abs(g[0]) + abs(g[1]))\nprint(\"g =\", g)\nprint(\"sign(g) =\", sign_g)\nprint(\"delta =\", delta)\nprint(\"L(x) =\", round(L0, 4), \" L(x+δ) =\", round(Lp, 4))\nprint(\"true ΔL =\", round(Lp - L0, 4), \" linear pred ε||g||1 =\", round(lin, 4))\n</pre>\n<aside class=\"box practice\"><p class=\"box-title\">Practice inside the playground</p>\n<p>Set ε = 0.01 and confirm true ΔL ≈ linear prediction. Set ε = 1.0 and watch them diverge. Flip y to −1 and check that sign(g) flips in a way that again hurts the correct margin.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why a playground belongs on this slide</p>\n<p><em>FGSM is easy to “understand” verbally and still mess up in code (detaching tensors, forgetting sign, maximizing accuracy instead of loss). A five-line numeric check builds muscle memory before P01’s image tensors.</em></p></aside>\n"
+    },
+    {
+      "title": "Practice + sample from HW1 / P01",
+      "lead": "Textbook-style drill, then the actual homework bridge.",
+      "html": "\n<aside class=\"box practice\"><p class=\"box-title\">Practice</p>\n<p>Let d=2, g=(4,−1), ε=0.1, and pretend the loss is exactly linear (M=0).</p>\n<ol>\n<li>Write δ_F = ε sign(g).</li>\n<li>Compute the predicted loss increase ε‖g‖₁.</li>\n<li>If instead the feasible set were ‖δ‖₂ ≤ ε, what δ would maximize gᵀδ, and what would the value be?</li>\n</ol></aside>\n<aside class=\"box hwsol\"><p class=\"box-title\">Sketched solution</p>\n<p>(1) sign(g)=(1,−1) so δ_F=(0.1,−0.1). (2) ε‖g‖₁=0.1·5=0.5; with M=0 this is exact for a linear loss. (3) δ = ε g/‖g‖₂ = 0.1·(4,−1)/√17, value ε‖g‖₂=0.1√17. Different geometry, different step.</p></aside>\n<aside class=\"box hwq\"><p class=\"box-title\">Sample from homework</p>\n<p><strong>Theory.</strong> HW1 Problem 4(1) asks for a Taylor lower bound on FGSM’s loss increase and discusses the O(dε²) gap versus a true maximizer when curvature is present. <strong>Practical.</strong> P01 asks you to implement untargeted and targeted FGSM and compare against CW / a robust model. Link this module’s formula to the <code>sign(grad)</code> line in the notebook.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Put together</p>\n<p>FGSM = optimal L∞ step on the linear model of the loss; curvature controls when one step is enough; P01 is the engineering mirror of that sentence.</p></aside>\n",
+      "sources": [
+        {
+          "label": "HW1 theory solutions — Problem 4",
+          "path": "../hw1/theory-solutions.html"
+        },
+        {
+          "label": "P01 notebook",
+          "path": "../hw1/practicals/P01_FGSM_CW.ipynb"
+        }
+      ]
+    },
+    {
+      "title": "Micro-quiz",
+      "lead": "Conceptual + numeric + what-breaks-if.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Check yourself</p>\n<p>Answer the items below without scrolling back if you can. Each wrong choice still teaches something — read the feedback carefully. If an item feels unfair, that usually means a hop-2 definition is still fuzzy: the dual pairing of L∞ with L¹, the convention sign(0)=0, or the Taylor remainder that taxes FGSM’s predicted gain. Jump to that earlier slide rather than memorizing the FGSM one-liner.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up before you click</p>\n<p>Quick mental check: for g=(1,−1) and ε=0.05, δ_F should be (0.05,−0.05) and the linear gain should be ε‖g‖₁=0.1. If that feels automatic, the quiz’s first item is the same idea with a zero coordinate added. If it does not feel automatic, recompute that toy on paper once, then return.</p></aside>\n<p>After the quiz: remember that FGSM is geometry (a box plus a sign pattern) plus modeling (replace the true loss by its linear Taylor model). PGD reuses the same geometry with fresh linearizations and projections. Untargeted vs targeted only changes which scalar you differentiate — not the dual-norm step shape.</p>\n<aside class=\"box watch\"><p class=\"box-title\">What breaks if…</p>\n<p>One quiz item asks about large ε and large curvature on purpose. A correct conceptual answer is not “dual norms fail”; dual norms still solve the linear problem. What fails is the claim that the linear solution must raise the true deep-net loss.</p></aside>\n",
+      "quiz": [
+        {
+          "q": "For g = (2, −5, 0) and ε = 0.2, what is an L∞-optimal δ maximizing gᵀδ, and what is the optimal value?",
+          "choices": [
+            "δ = (0.2, −0.2, 0), value 1.4",
+            "δ = (0.2, 0.2, 0), value 0.6",
+            "δ = 0.2·g/‖g‖₂, value 0.2‖g‖₂",
+            "δ = (0.2, −0.2, 0.2), value 1.4"
+          ],
+          "answer": "δ = (0.2, −0.2, 0), value 1.4",
+          "why": "sign(g)=(1,−1,0) so δ=ε sign(g). Value ε‖g‖₁=0.2·(2+5+0)=1.4. The L² direction is a different budget."
+        },
+        {
+          "q": "Why does FGSM use sign(∇ₓ L) rather than the raw gradient direction under an L∞ budget?",
+          "choices": [
+            "Because sign is cheaper to store than floats",
+            "Because the linear maximizer over the L∞ box saturates every coordinate at ±ε matching sign(g_i)",
+            "Because neural nets only depend on gradient signs during training",
+            "Because Hölder’s inequality forbids using magnitudes"
+          ],
+          "answer": "Because the linear maximizer over the L∞ box saturates every coordinate at ±ε matching sign(g_i)",
+          "why": "We derived coordinate-wise that each term g_i δ_i is maximized at the extreme ±ε. Magnitudes affect ‖g‖₁ (the value), not the optimal corner shape."
+        },
+        {
+          "q": "What breaks if ε is huge while the Hessian bound M is large?",
+          "choices": [
+            "The dual of L∞ stops being L¹",
+            "sign(g) becomes undefined",
+            "The linear-model prediction can badly disagree with true ΔL; the Taylor lower bound may not guarantee an increase",
+            "Targeted and untargeted attacks become mathematically identical"
+          ],
+          "answer": "The linear-model prediction can badly disagree with true ΔL; the Taylor lower bound may not guarantee an increase",
+          "why": "Remainder scales like M d ε². Large ε/M can wipe the ε‖g‖₁ gain. Dual norms remain valid for the linear model; the model just stops matching L."
+        },
+        {
+          "q": "Untargeted FGSM on true label y vs targeted FGSM toward class t — which statement is right?",
+          "choices": [
+            "Both always use x ← x + ε sign(∇ₓ L(x,y))",
+            "Untargeted ascends loss on y; targeted typically descends a loss for t (sign flip / different objective)",
+            "Targeted FGSM does not use gradients",
+            "Untargeted requires PGD; targeted is closed form only"
+          ],
+          "answer": "Untargeted ascends loss on y; targeted typically descends a loss for t (sign flip / different objective)",
+          "why": "Same dual-norm step shape, different objective. Always read the loss definition in code."
+        }
+      ]
+    },
+    {
+      "title": "Glossary, further study, next bridge",
+      "lead": "Every term in one place, then where to go next.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Glossary (module sweep)</p>\n<ul>\n<li><strong>Adversarial perturbation δ</strong> — allowed additive change to x.</li>\n<li><strong>L∞ ball / box</strong> — {δ : max_i |δ_i| ≤ ε} = [−ε,ε]<sup>d</sup>.</li>\n<li><strong>L¹ norm</strong> — Σ |v_i|; dual to L∞ for linear maximization.</li>\n<li><strong>Input gradient ∇ₓ L</strong> — partials of the loss w.r.t. input coordinates.</li>\n<li><strong>Sign pattern</strong> — coordinate-wise sign(g_i) ∈ {−1,0,+1}.</li>\n<li><strong>First-order / Taylor model</strong> — L(x+δ) ≈ L(x)+gᵀδ.</li>\n<li><strong>FGSM</strong> — x′ = x + ε sign(∇ₓ L) (untargeted convention).</li>\n<li><strong>Untargeted / targeted</strong> — any mistake vs a chosen class t.</li>\n<li><strong>Adversarial training</strong> — train on adversarially perturbed inputs.</li>\n<li><strong>Projection / clamp</strong> — map back into B∞(x,ε) ∩ [0,1]<sup>d</sup>.</li>\n<li><strong>PGD</strong> — iterated FGSM-like steps with projection (next module).</li>\n</ul></aside>\n<aside class=\"box result\"><p class=\"box-title\">Final takeaway</p>\n<p>Derive FGSM by maximizing the linear model of the loss over an L∞ box: the optimizer is ε sign(g) and the linear gain is ε‖g‖₁. History (Goodfellow 2015) turned that into a practical attack and training idea; curvature and evaluation practice push you toward PGD.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Further study</p>\n<ul>\n<li>Course Lec3 FGSM pages (≈14–29) and Madry lab Lecture 11 for the one-step vs multi-step contrast.</li>\n<li>Goodfellow et al. 2015 linear explanation + adversarial training sections.</li>\n<li>Oberman &amp; Finlay notes connecting signed gradients to Lipschitz / dual pairings.</li>\n<li>Run P01 on a few images before claiming targeted vs untargeted “clicks.”</li>\n<li>Next module: PGD evaluation — re-linearize, project, repeat.</li>\n</ul></aside>\n",
+      "sources": [
+        {
+          "label": "Course Lec3 — FGSM",
+          "path": "resources/slides/current/Lec3.pdf",
+          "pages": "≈14–29"
+        },
+        {
+          "label": "Goodfellow et al. 2015 (local)",
+          "path": "resources/papers/goodfellow2015-explaining-harnessing.pdf"
+        },
+        {
+          "label": "Madry lab Lecture 11",
+          "url": "https://people.csail.mit.edu/madry/6.883-Spring18/files/lecture_11.pdf"
+        },
+        {
+          "label": "Oberman & Finlay — Lipschitz / signed gradient",
+          "url": "https://cfinlay.github.io/files/publications/Lipschitz.pdf"
+        }
+      ]
     }
   ]
 }

@@ -3,25 +3,33 @@
   "title": "Vectors & ℓp norms",
   "slides": [
     {
-      "title": "Measuring size: norms",
-      "lead": "A norm $\\|\\cdot\\|$ turns “how big is this vector?” into a number, with axioms that match geometric length.",
-      "html": "\n<div class=\"box prereq\"><strong>Prerequisites.</strong> Vectors in $\\mathbb{R}^d$, absolute value, sums and roots.</div>\n<p>The family used constantly in adversarial ML:</p>\n$$\\|x\\|_p=\\Big(\\sum_{i=1}^d |x_i|^p\\Big)^{1/p},\\qquad \\|x\\|_\\infty=\\max_i|x_i|.$$\n<ul>\n<li>$p=1$: sum of absolute coordinates (diamond ball).</li>\n<li>$p=2$: Euclidean length (circle/sphere).</li>\n<li>$p=\\infty$: largest coordinate (box ball) — natural for pixel budgets.</li>\n</ul>\n",
+      "title": "What are we trying to understand?",
+      "lead": "A norm turns “how big is this vector?” into a number — and picks a geometry for attack budgets.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">What is this asking?</p>\n<p>I keep seeing attack papers say “perturb by at most ε.” But ε of what? Sum of absolute pixel changes, Euclidean length, or the largest single-pixel change? Those are three different <dfn>norms</dfn> — rules that turn a vector into a nonnegative size — and each one draws a different <dfn>unit ball</dfn> (the set of vectors of size at most 1). This module is the slow geometry warm-up before dual norms and FGSM: we need to know which shapes nest inside which.</p></aside>\n<aside class=\"box def\"><p class=\"box-title\">Glossary (first pass)</p>\n<ul>\n<li><strong>Vector</strong> x ∈ ℝ<sup>d</sup>: an ordered list of d real coordinates (x<sub>1</sub>,…,x<sub>d</sub>). For images, flatten pixels into one long vector.</li>\n<li><strong>ℓ<sub>p</sub> norm</strong>: ‖x‖<sub>p</sub> = (∑|x<sub>i</sub>|<sup>p</sup>)<sup>1/p</sup> for 1 ≤ p &lt; ∞, and ‖x‖<sub>∞</sub> = max<sub>i</sub> |x<sub>i</sub>|.</li>\n<li><strong>Unit ball</strong> B<sub>p</sub><sup>d</sup> = {x : ‖x‖<sub>p</sub> ≤ 1}: the solid “shape of size ≤ 1” under that norm.</li>\n<li><strong>Attack budget</strong>: the constraint ‖δ‖<sub>p</sub> ≤ ε on an allowed perturbation δ.</li>\n</ul></aside>\n<aside class=\"box prereq\"><p class=\"box-title\">Two-hop roadmap</p>\n<p>Hop&nbsp;1 for the nesting claim: coordinates of a vector, the definition of ‖·‖<sub>p</sub>, and the geometry of unit balls. Hop&nbsp;2 underneath: absolute value and powers, why t ↦ t<sup>q/p</sup> is monotone on [0,1], and why the max-norm is the p→∞ limit. We teach hop-2 pieces <em>before</em> finishing B<sub>p</sub> ⊆ B<sub>q</sub>, so the proof never feels like a black-box inequality.</p></aside>\n<p>Course bridge: Lec3 (≈pp.&nbsp;8–13) sketches ℓ<sub>p</sub> norms; HW1 Problem&nbsp;2 asks for nesting and sharp ℓ<sub>2</sub> sizes on ℓ<sub>1</sub> / ℓ<sub>∞</sub> spheres. This deck is the study-notes version that makes those pages inevitable.</p>\n"
+    },
+    {
+      "title": "Hop 2 · Absolute value, powers, and [0,1] monotonicity",
+      "lead": "You need this because the nesting proof only works after coordinates are forced into [0,1].",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Orientation</p>\n<p>Before talking about balls, I want a tiny calculus fact I always forget under exam stress. Take a number a with 0 ≤ a ≤ 1. If I raise a to a higher power, it gets smaller (or stays the same). Concretely: 0.5² = 0.25 &lt; 0.5, and 0.5³ = 0.125. At the endpoints, 0<sup>anything positive</sup> = 0 and 1<sup>anything</sup> = 1. That is the entire engine of the nesting argument.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up numbers</p>\n<p>Compare a = 0.8 with exponents 2 and 4: 0.8² = 0.64 and 0.8⁴ = 0.4096, so higher power shrank it. Compare a = 1.2 (outside [0,1]): 1.2² = 1.44 &gt; 1.2, so higher powers grow. <em>Why that matters:</em> if I ever know |x<sub>i</sub>| ≤ 1, I may replace |x<sub>i</sub>|<sup>p</sup> by the smaller |x<sub>i</sub>|<sup>q</sup> when q &gt; p.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why we care about absolute values</p>\n<p><em>Norms ignore sign: only magnitudes enter ‖x‖<sub>p</sub>. Absolute value |·| folds negatives onto positives so the power |x<sub>i</sub>|<sup>p</sup> is well-defined for every real coordinate. Without that fold, odd powers of negative entries would be negative and “size” would stop making sense.</em></p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if some |x<sub>i</sub>| &gt; 1?</p>\n<p>Then that coordinate alone already forces ‖x‖<sub>p</sub> ≥ |x<sub>i</sub>| &gt; 1 for every p ≥ 1 (because (∑|x<sub>j</sub>|<sup>p</sup>)<sup>1/p</sup> ≥ |x<sub>i</sub>|). So any vector inside the unit ball B<sub>p</sub> must have all coordinates in [−1,1]. That is how we get the [0,1] monotonicity window for free.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway for hop 2 → hop 1</p>\n<p>On the unit ball, every |x<sub>i</sub>| ≤ 1, so higher powers shrink coordinate contributions. That one fact will turn “‖x‖<sub>p</sub> ≤ 1” into “‖x‖<sub>q</sub> ≤ 1” when q &gt; p.</p></aside>\n"
+    },
+    {
+      "title": "Hop 2 · Why ‖x‖∞ is the p → ∞ limit",
+      "lead": "Max-norm is not a separate universe — it is the large-p limit of the same family.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Definition</p>\n<p>The <dfn>ℓ<sub>∞</sub> norm</dfn> (also called max-norm) is ‖x‖<sub>∞</sub> = max<sub>i</sub> |x<sub>i</sub>|. Intuition: the size is whatever the single largest absolute coordinate says. An ℓ<sub>∞</sub> ball of radius ε is a hypercube (a square in 2D): every coordinate sits in [−ε, ε].</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up: watch p grow</p>\n<p>Take x = (1, 0.5). Then ‖x‖<sub>1</sub> = 1.5, ‖x‖<sub>2</sub> = √(1+0.25)=√1.25≈1.118, ‖x‖<sub>4</sub> = (1 + 0.5⁴)<sup>1/4</sup> = (1.0625)<sup>0.25</sup> ≈ 1.015, and ‖x‖<sub>∞</sub> = 1. As p increases, the sum is dominated by the largest |x<sub>i</sub>|, and the outer 1/p root gently pulls the whole expression toward that max. Formally one can show lim<sub>p→∞</sub> ‖x‖<sub>p</sub> = ‖x‖<sub>∞</sub> for every fixed x.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why adversarial ML loves ∞</p>\n<p><em>Pixel budgets are often stated as “change every pixel by at most 8/255.” That sentence is exactly an ℓ<sub>∞</sub> constraint. Euclidean budgets instead allow some pixels to move more if others move less. Different threat models, different geometries.</em></p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Corner</p>\n<p>For a one-hot / axis vector e<sub>1</sub> = (1,0,…,0), every ‖e<sub>1</sub>‖<sub>p</sub> equals 1, including p=∞. So the limit story is invisible on sparse vectors — you only see p→∞ “squeeze toward the max” when several coordinates are nonzero and unequal.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Treat ‖·‖<sub>∞</sub> as part of the same ℓ<sub>p</sub> family. Nesting statements that include q=∞ are continuous with the finite-p story.</p></aside>\n"
+    },
+    {
+      "title": "Hop 1 · Vectors in ℝⁿ and reading coordinates",
+      "lead": "Attack math is coordinate algebra: know what each entry means before summing powers.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Orientation</p>\n<p>A point in <dfn>ℝ<sup>d</sup></dfn> is just d real numbers. Addition and scalar multiplication are coordinate-wise. When we write ‖x‖<sub>p</sub>, we first take absolute values of those coordinates, raise them to p, sum, then take the p-th root. Nothing mystical — but the order of operations matters, and beginners sometimes forget the outer root.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up (2D)</p>\n<p>Let x = (3, −4). Then |x<sub>1</sub>|=3, |x<sub>2</sub>|=4. For p=2: √(9+16)=5 — the familiar Euclidean length. For p=1: 3+4=7. For p=∞: max(3,4)=4. Same arrow from the origin to (3,−4) on the plane; three different measuring tapes.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why coordinates matter for images</p>\n<p><em>An MNIST digit is a 28×28 grid. Flattened, that is a vector in ℝ<sup>784</sup>. An “ℓ<sub>∞</sub> attack of size 0.1” means every one of those 784 entries may move by at most 0.1 (before also clamping to valid pixel range). An “ℓ<sub>2</sub> attack of size 0.1” means the Euclidean length of the whole perturbation is at most 0.1 — often a much tighter total budget when d is large.</em></p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if d=1?</p>\n<p>Then there is only one coordinate, and ‖x‖<sub>p</sub> = |x| for every p including ∞. All unit “balls” are the same interval [−1,1]. Nesting becomes equality. High-d geometry is where the shapes diverge.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Always ask: which coordinates am I summing, and which p? The vector is the same; the size is not.</p></aside>\n"
+    },
+    {
+      "title": "Hop 1 · Definition of ℓp norms and unit balls",
+      "lead": "Write the formulas carefully, then picture B₁, B₂, B∞ in 2D.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Definitions (from scratch)</p>\n<p>For x ∈ ℝ<sup>d</sup> and 1 ≤ p &lt; ∞,</p>\n$$\\|x\\|_p = \\Big(\\sum_{i=1}^d |x_i|^p\\Big)^{1/p},\\qquad \\|x\\|_\\infty = \\max_i |x_i|.$$\n<p>The closed <dfn>unit ball</dfn> is B<sub>p</sub><sup>d</sup> = {x : ‖x‖<sub>p</sub> ≤ 1}. Scaling: the ball of radius ε is just ε · B<sub>p</sub><sup>d</sup> = {x : ‖x‖<sub>p</sub> ≤ ε}, because norms are homogeneous (‖αx‖ = |α| ‖x‖).</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up: three sizes of (1,1)</p>\n<p>x=(1,1): ‖x‖₁=2, ‖x‖₂=√2, ‖x‖∞=1. So (1,1) sits <em>outside</em> B₁ (too big for ℓ₁), <em>outside</em> B₂ as well if we needed ‖x‖₂≤1 (√2&gt;1), but <em>on the boundary</em> of B∞. The point (1/√2, 1/√2) sits on the Euclidean circle; the point (0.5,0.5) sits inside all three unit balls.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why axioms (lightly)</p>\n<p><em>A norm should be positive for nonzero vectors, scale linearly with |α|, and obey the triangle inequality ‖x+y‖ ≤ ‖x‖+‖y‖. Those axioms make “ball of radius ε” a convex, centrally symmetric shape that scales cleanly — not an arbitrary blob. All ℓ<sub>p</sub> norms for p≥1 satisfy them; p&lt;1 does not give a norm in this sense.</em></p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Picture in 2D</p>\n<p>B₁ is a diamond (vertices on the axes at ±1). B₂ is the unit disk. B∞ is the axis-aligned square with vertices at (±1,±1). Visually: diamond ⊂ disk ⊂ square. That picture is the nesting theorem.</p></aside>\n",
       "plots": [
         {
           "type": "lp-balls-2d",
           "caption": "Unit balls in 2D: ℓ₁ diamond ⊂ ℓ₂ disk ⊂ ℓ∞ square (nesting for p < q)."
-        }
-      ],
-      "sources": [
-        {
-          "label": "Course Lec3 — Lp norms",
-          "path": "resources/slides/current/Lec3.pdf",
-          "pages": "≈8–13"
-        },
-        {
-          "label": "Boyd book — norms & balls",
-          "path": "resources/books/boyd-vandenberghe-convex-optimization.pdf",
-          "pages": "A.1"
         }
       ],
       "videos": [
@@ -32,18 +40,154 @@
       ]
     },
     {
-      "title": "Nesting of unit balls",
-      "html": "\n<p>For $1\\le p<q\\le\\infty$, $$B_p^d\\subseteq B_q^d.$$</p>\n<p><strong>Why (proof idea).</strong> If $\\|x\\|_p\\le 1$, then each $|x_i|\\le 1$. Raising to a higher power shrinks further: $|x_i|^q\\le|x_i|^p$, so $\\|x\\|_q\\le 1$.</p>\n<div class=\"box idea\">\n<p><strong>Homework link.</strong> HW1 Problem 2 asks exactly this nesting, plus extremal $\\ell_2$ sizes on $\\ell_1$ and $\\ell_\\infty$ spheres (sparsity vs equal coordinates).</p>\n</div>\n",
+      "title": "Warm-up: compute ‖(1,1)‖p across p — then nest",
+      "lead": "Concrete numbers before the general proof.",
+      "html": "\n<aside class=\"box example\"><p class=\"box-title\">Setup</p>\n<p>Fix x=(1,1) ∈ ℝ². We already have ‖x‖₁=2, ‖x‖₂=√2≈1.414, ‖x‖∞=1. Now ask: for which radii is x inside the ball of radius r? For ℓ₁ you need r≥2; for ℓ₂, r≥√2; for ℓ∞, r≥1. Equivalently, the same geometric point is “cheaper” under larger p when you measure its norm value — norms are nonincreasing in p for a fixed x.</p></aside>\n<aside class=\"box practice\"><p class=\"box-title\">Another vector</p>\n<p>Let y=(1,0). Then ‖y‖<sub>p</sub>=1 for every p. So y lies on the boundary of every unit ball. Sparse axis vectors do not distinguish the norms numerically — the nesting still holds, but as equality at that point.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">What the numbers are saying</p>\n<p><em>If I insist ‖δ‖₁ ≤ 1, I am being strict: (1,1) is forbidden. If I only insist ‖δ‖∞ ≤ 1, (1,1) is allowed. Same “ε=1,” totally different permission. That is why quoting ε without naming p is incomplete.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Before proving B<sub>p</sub> ⊆ B<sub>q</sub>, feel it: points that fit in a diamond automatically fit in the square; the converse fails at the square’s corners.</p></aside>\n"
+    },
+    {
+      "title": "Derivation: why B_p ⊆ B_q for p < q",
+      "lead": "No bare theorem — coordinates ≤1, higher powers shrink, sum stays ≤1.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Claim</p>\n<p>Let 1 ≤ p &lt; q ≤ ∞. Then B<sub>p</sub><sup>d</sup> ⊆ B<sub>q</sub><sup>d</sup>. Equivalently, for every x, ‖x‖<sub>q</sub> ≤ ‖x‖<sub>p</sub> (norms nonincreasing in the exponent).</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up before symbols</p>\n<p>In 2D, pick a point inside the diamond, say (0.4,0.4). ‖x‖₁=0.8≤1 so x∈B₁. Also ‖x‖₂≈0.566≤1 and ‖x‖∞=0.4≤1, so it sits in B₂ and B∞ too. Now pick a square corner (1,1): in B∞, not in B₁. Nesting is one-way.</p></aside>\n<p><strong>Step 1.</strong> Take x with ‖x‖<sub>p</sub> ≤ 1. Every |x<sub>i</sub>| ≤ 1: if some |x<sub>k</sub>| &gt; 1, then ‖x‖<sub>p</sub> ≥ |x<sub>k</sub>| &gt; 1, contradiction. <em>Why:</em> dropping all other nonnegative terms from the sum can only decrease the ℓ<sub>p</sub> expression, leaving at least |x<sub>k</sub>|.</p>\n<p><strong>Step 2 (finite q).</strong> On [0,1], t ↦ t<sup>q/p</sup> is increasing and t<sup>q</sup> = (t<sup>p</sup>)<sup>q/p</sup> ≤ t<sup>p</sup> because t<sup>p</sup> ∈ [0,1] and q/p &gt; 1. Thus |x<sub>i</sub>|<sup>q</sup> ≤ |x<sub>i</sub>|<sup>p</sup>. Summing,</p>\n$$\\sum_i |x_i|^q \\le \\sum_i |x_i|^p = \\|x\\|_p^p \\le 1,$$\n<p>so ‖x‖<sub>q</sub> ≤ 1. Hence x ∈ B<sub>q</sub>.</p>\n<p><strong>Step 3 (q=∞).</strong> Already from Step 1, max |x<sub>i</sub>| ≤ 1, i.e. ‖x‖∞ ≤ 1.</p>\n<aside class=\"box intuition\"><p class=\"box-title\">Why this is not magic</p>\n<p><em>We never needed a fancy named inequality. Unit-ball membership forced coordinates into [0,1]; higher powers made each term smaller; the sum could not exceed 1.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Boxed takeaway</p>\n<p>Unit balls grow as p increases: diamond ⊂ disk ⊂ square. For fixed x, the number ‖x‖<sub>p</sub> shrinks (or stays) as p grows.</p></aside>\n",
       "sources": [
         {
-          "label": "HW1 theoretical PDF",
-          "path": "../hw1/SPML-HW1-Theoretical.pdf"
+          "label": "Vershynin HDP — ℓp norms",
+          "url": "https://webapps.math.uci.edu/~rvershyn/papers/HDP-book/HDP-2.pdf"
+        },
+        {
+          "label": "Course Lec3 — Lp norms",
+          "path": "resources/slides/current/Lec3.pdf",
+          "pages": "≈8–13"
+        },
+        {
+          "label": "Boyd book — norms & balls",
+          "path": "resources/books/boyd-vandenberghe-convex-optimization.pdf",
+          "pages": "A.1"
         }
       ]
     },
     {
-      "title": "Which norm as a regularizer?",
-      "html": "\n<ul>\n<li>$\\ell_1$ balls have corners on axes → favors <strong>sparse</strong> vectors.</li>\n<li>$\\ell_\\infty$ balls are boxes → favors <strong>bounded equalized</strong> coordinates.</li>\n<li>$\\ell_2$ is rotationally symmetric → favors spreading energy without hard sparsity.</li>\n</ul>\n<p>Attack budgets pick a geometry for allowed perturbations $\\delta$: $L_\\infty$ lets every pixel move a little; $L_2$ prefers concentrating the budget.</p>\n"
+      "title": "Diagram: ℓ1 / ℓ2 / ℓ∞ balls in 2D",
+      "lead": "Read the canvas plot and the inline SVG together.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">How to read the figure</p>\n<p>Below, three unit balls share the origin. The diamond is B₁: you pay for the sum of absolute coordinates, so the cheapest unit vectors hug the axes (sparse). The disk is B₂: rotationally symmetric Euclidean length. The square is B∞: you only care about the worst coordinate, so the corners (1,1) etc. are allowed. Nesting says every diamond point is also inside the disk and square; square corners stick out of the diamond.</p></aside>\n<figure class=\"media\" aria-label=\"lp unit balls\">\n<svg viewBox=\"0 0 420 280\" width=\"100%\" style=\"max-width:520px;background:#fffdf9;border:1px solid #ddd4c6;border-radius:8px\">\n  <line x1=\"210\" y1=\"20\" x2=\"210\" y2=\"260\" stroke=\"#ccc\" stroke-width=\"1\"/>\n  <line x1=\"40\" y1=\"140\" x2=\"380\" y2=\"140\" stroke=\"#ccc\" stroke-width=\"1\"/>\n  <polygon points=\"210,40 380,140 210,240 40,140\" fill=\"rgba(90,83,72,0.05)\" stroke=\"#5a5348\" stroke-width=\"2\"/>\n  <text x=\"300\" y=\"56\" font-size=\"12\" fill=\"#5a5348\">B∞ square</text>\n  <circle cx=\"210\" cy=\"140\" r=\"100\" fill=\"none\" stroke=\"#2f5d3a\" stroke-width=\"2\"/>\n  <text x=\"300\" y=\"100\" font-size=\"12\" fill=\"#2f5d3a\">B₂ disk</text>\n  <polygon points=\"210,40 310,140 210,240 110,140\" fill=\"rgba(139,58,43,0.08)\" stroke=\"#8b3a2b\" stroke-width=\"2\"/>\n  <text x=\"70\" y=\"70\" font-size=\"12\" fill=\"#8b3a2b\">B₁ diamond</text>\n  <circle cx=\"210\" cy=\"140\" r=\"3\" fill=\"#1a1814\"/>\n  <text x=\"50\" y=\"268\" font-size=\"12\" fill=\"#5a5348\">nesting: B₁ ⊂ B₂ ⊂ B∞ in 2D</text>\n</svg>\n<figcaption class=\"plot-cap\">Inline SVG: diamond ⊂ disk ⊂ square. The interactive canvas plot (lp-balls-2d) draws the same nesting.</figcaption>\n</figure>\n<aside class=\"box intuition\"><p class=\"box-title\">Why corners vs axes</p>\n<p><em>ℓ₁ favors sparsity because a unit ℓ₁ budget spent on one coordinate reaches farther along that axis than the same budget split across many coordinates. ℓ∞ favors spreading: you might as well push every coordinate to ±ε.</em></p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if d is large?</p>\n<p>The Euclidean sphere still nests between diamond and cube, but volumes and typical vectors behave strangely (module 07). The inclusion B<sub>p</sub> ⊆ B<sub>q</sub> remains true in every dimension.</p></aside>\n",
+      "plots": [
+        {
+          "type": "lp-balls-2d",
+          "width": 640,
+          "height": 320,
+          "caption": "Canvas widget: ℓ₁ ⊂ ℓ₂ ⊂ ℓ∞ unit balls in 2D."
+        }
+      ]
+    },
+    {
+      "title": "History and applications: from Banach to attack budgets",
+      "lead": "Where ℓp geometry shows up in the course and outside.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">How the idea showed up</p>\n<p>The ℓ<sub>p</sub> family is classical functional analysis / Banach-space geometry (early 20th century), but the adversarial-ML course inherits it through modern high-dimensional probability and convex optimization. Vershynin’s <em>High-Dimensional Probability</em> treats nesting and Hölder as basic toolkit. Boyd &amp; Vandenberghe list norms and balls as linear-algebra background for convex programs. In SPML, Lec3 introduces ℓ<sub>p</sub> right before FGSM / PGD because the threat model <em>is</em> a choice of ball.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Applications you will meet</p>\n<ul>\n<li><strong>HW1 Problem 2:</strong> prove nesting; bound ‖x‖₂ on the ℓ₁ and ℓ∞ unit spheres; interpret regularizers.</li>\n<li><strong>Attack budgets:</strong> L∞ for per-pixel caps; L₂ for energy-style caps; L₁ for sparse pixel changes.</li>\n<li><strong>Dual norms (module 09):</strong> max 〈w,δ〉 over ‖δ‖<sub>p</sub>≤ε equals ε‖w‖<sub>q</sub>.</li>\n<li><strong>Outside ML:</strong> compressed sensing (ℓ₁), robust statistics, PDE analysis — same shapes, different stories.</li>\n</ul></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why geometry before attacks</p>\n<p><em>If you skip balls and jump to “sign(grad),” the formula feels arbitrary. Once you see that L∞ is a box whose linear maximizer saturates corners, sign steps stop being a trick.</em></p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Ethics note</p>\n<p>Learning attack geometries is for evaluating and hardening models in coursework sandboxes — not for attacking systems you do not own.</p></aside>\n",
+      "sources": [
+        {
+          "label": "Vershynin HDP Ch.1–2 PDF",
+          "url": "https://webapps.math.uci.edu/~rvershyn/papers/HDP-book/HDP-2.pdf"
+        },
+        {
+          "label": "Matrix Cookbook (local)",
+          "path": "resources/books/matrix-cookbook.pdf"
+        }
+      ]
+    },
+    {
+      "title": "Corner cases, what-ifs, and regularizer geometry",
+      "lead": "Sparse vs equalized coordinates; d=1; balls vs numerical norms.",
+      "html": "\n<aside class=\"box corner\"><p class=\"box-title\">Corners</p>\n<ul>\n<li><strong>Balls vs norms.</strong> Inclusion B<sub>p</sub> ⊆ B<sub>q</sub> is about sets. Equivalently ‖x‖<sub>q</sub> ≤ ‖x‖<sub>p</sub> for each fixed x. Consistent: a smaller numerical norm makes “norm ≤ 1” easier to satisfy.</li>\n<li><strong>Axis vector e₁.</strong> ‖e₁‖<sub>p</sub>=1 for every p — sits on every unit sphere.</li>\n<li><strong>Equal coordinates.</strong> x=(1/d,…,1/d) has ‖x‖₁=1 but ‖x‖₂=d<sup>−1/2</sup> — deep inside the Euclidean ball when d is large.</li>\n<li><strong>Cube corners.</strong> On ‖x‖∞=1, the largest ‖x‖₂ is √d (all coordinates ±1); the smallest is 1 (axis-aligned face centers).</li>\n</ul></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if I use ℓ₁ as a regularizer?</p>\n<p>The diamond’s vertices sit on the axes, so ℓ₁ penalties encourage sparsity (many exact zeros). An ℓ₂ penalty spreads energy. An ℓ∞ penalty discourages any single large coordinate. HW1 Problem 2 asks you to make that geometric story quantitative via sharp ‖·‖₂ bounds on the spheres.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why sharp constants matter</p>\n<p><em>On ‖x‖₁=1 one has d<sup>−1/2</sup> ≤ ‖x‖₂ ≤ 1. On ‖x‖∞=1 one has 1 ≤ ‖x‖₂ ≤ √d. Those constants are attained — not fuzzy “O(√d)” talk — so you know exactly what each constraint favors.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Nesting is the qualitative picture; sharp ℓ₂ ranges on each sphere are the quantitative homework punchline.</p></aside>\n"
+    },
+    {
+      "title": "Code playground: ‖(1,1)‖p across p",
+      "lead": "Run Pyodide, then tweak the vector.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">What to do here</p>\n<p>The snippet computes ‖x‖<sub>p</sub> for several p on a vector you can edit. Press <strong>Run Python</strong>. Check that values decrease toward ‖x‖∞ as p grows, and that an axis vector stays flat at 1. This is the numeric twin of the nesting proof’s “higher powers shrink” step.</p></aside>\n<pre class=\"playground\">\nimport math\n\ndef lp_norm(x, p):\n    if p == float(\"inf\"):\n        return max(abs(v) for v in x)\n    s = sum(abs(v) ** p for v in x)\n    return s ** (1.0 / p)\n\nx = (1.0, 1.0)\nps = [1, 1.5, 2, 4, 8, 16, float(\"inf\")]\nprint(\"x =\", x)\nfor p in ps:\n    label = \"inf\" if p == float(\"inf\") else str(p)\n    print(f\"||x||_{label} =\", round(lp_norm(x, p), 6))\n\ny = (1.0, 0.0)\nprint(\"\\ny =\", y)\nfor p in [1, 2, float(\"inf\")]:\n    label = \"inf\" if p == float(\"inf\") else str(p)\n    print(f\"||y||_{label} =\", lp_norm(y, p))\n\n# Nesting check: is (0.6,0.6) in each unit ball?\nz = (0.6, 0.6)\nprint(\"\\nz =\", z)\nfor p in [1, 2, float(\"inf\")]:\n    n = lp_norm(z, p)\n    print(f\"||z||_{p if p!=float('inf') else 'inf'} = {n:.4f}; in unit ball? {n <= 1}\")\n</pre>\n<aside class=\"box practice\"><p class=\"box-title\">Practice inside the playground</p>\n<p>Change x to (0.5,0.5,0.5) in 3D (edit the tuple) and watch ‖x‖₁ vs ‖x‖₂. Set one coordinate &gt;1 and confirm every finite-p norm exceeds 1.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why a playground belongs here</p>\n<p><em>Nesting is easy to recite and easy to flip under stress (“does the diamond sit inside the square or vice versa?”). Watching the numbers fall as p rises burns the correct direction in.</em></p></aside>\n"
+    },
+    {
+      "title": "Practice + sample from HW1 Problem 2",
+      "lead": "Textbook drill, then the actual homework bridge.",
+      "html": "\n<aside class=\"box practice\"><p class=\"box-title\">Practice</p>\n<ol>\n<li>Is (0.6,0.6) in B₁²? In B₂²? In B∞²?</li>\n<li>True or false: B∞<sup>d</sup> ⊆ B₂<sup>d</sup>.</li>\n<li>On ‖x‖∞=1 in ℝ², can ‖x‖₂ be as large as √2?</li>\n<li>On ‖x‖₁=1 in ℝ<sup>d</sup>, what is the smallest possible ‖x‖₂?</li>\n</ol></aside>\n<aside class=\"box hwsol\"><p class=\"box-title\">Sketched solution</p>\n<p>(1) ‖x‖₁=1.2&gt;1 → not in B₁; ‖x‖₂≈0.85≤1 → in B₂; ‖x‖∞=0.6≤1 → in B∞. (2) False — nesting goes the other way for 2&lt;∞. (3) Yes — at corners like (1,1). (4) Equal-magnitude case: ‖x‖₂ = d<sup>−1/2</sup>.</p></aside>\n<aside class=\"box hwq\"><p class=\"box-title\">Sample from homework</p>\n<p><strong>HW1 Problem 2.</strong> Show B<sub>p</sub><sup>d</sup> ⊆ B<sub>q</sub><sup>d</sup> whenever p&lt;q. Then find sharp lower/upper bounds on ‖x‖₂ under ‖x‖₁=1 and under ‖x‖∞=1, and say what each norm favors as a regularizer. Use this module’s Steps 1–3 for nesting; then optimize ‖x‖₂² under the linear/box constraints (Lagrange or Cauchy–Schwarz / pigeonhole).</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Put together</p>\n<p>ℓ<sub>p</sub> norms pick geometries; unit balls nest as p grows; HW1 makes the regularizer story quantitative.</p></aside>\n\n<aside class=\"box think\"><p class=\"box-title\">Study-note pause</p>\n<p>Before opening the official solutions, force yourself to write the nesting argument in your own words with a single vector that has all |x_i|≤1. Then pick one sparse vector and one equal-coordinate vector and compute both ‖·‖₂ values under ‖·‖₁=1. That tiny table is usually enough to remember what each regularizer favors without memorizing the sharp constants as slogans. If a classmate asks “does the diamond sit inside the square?”, answer with the (1,1) counterexample for the reverse inclusion and the coordinate-power argument for the forward inclusion.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why the homework asks for sharp bounds</p>\n<p><em>Qualitative nesting tells you the shapes. Sharp ℓ₂ ranges tell you how bad or good a constraint can look under a Euclidean measuring tape — which is what many analyses actually use even when the regularizer is ℓ₁ or ℓ∞.</em></p></aside>\n",
+      "sources": [
+        {
+          "label": "HW1 theoretical PDF",
+          "path": "../hw1/SPML-HW1-Theoretical.pdf"
+        },
+        {
+          "label": "HW1 theory solutions",
+          "path": "../hw1/theory-solutions.html"
+        }
+      ]
+    },
+    {
+      "title": "Micro-quiz",
+      "lead": "Conceptual + numeric + what-breaks-if.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Check yourself</p>\n<p>Answer without scrolling back if you can. If an item feels unfair, a hop-2 piece is still fuzzy: absolute values on [0,1], the definition of ‖·‖∞, or the difference between ball inclusion and the numerical value of a norm. Revisit that slide rather than memorizing “diamond inside square.”</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up before you click</p>\n<p>Quick mental check: for x=(1,1), ‖x‖₁=2 ≥ ‖x‖₂=√2 ≥ ‖x‖∞=1. If that chain feels automatic, the quiz is the same idea with a third vector and a true/false nesting trap.</p></aside>\n<p>After the quiz: remember that attack papers naming ε without p are incomplete, and that dual-norm steps later will inherit whichever ball you picked here.</p>\n<aside class=\"box watch\"><p class=\"box-title\">What breaks if…</p>\n<p>One item asks what fails if you assume B∞ ⊆ B₁. The algebra of FGSM does not magically swap; you simply mis-draw the feasible set and allow illegal perturbations (or forbid legal ones).</p></aside>\n",
+      "quiz": [
+        {
+          "q": "For x=(1,1), which ordering of norms is correct?",
+          "choices": [
+            "‖x‖∞ ≤ ‖x‖₂ ≤ ‖x‖₁",
+            "‖x‖₁ ≤ ‖x‖₂ ≤ ‖x‖∞",
+            "‖x‖₂ ≤ ‖x‖∞ ≤ ‖x‖₁",
+            "All three norms equal 1"
+          ],
+          "answer": "‖x‖∞ ≤ ‖x‖₂ ≤ ‖x‖₁",
+          "why": "Norms are nonincreasing in p: 1 ≤ √2 ≤ 2 for this x. Equivalently B₁ ⊆ B₂ ⊆ B∞."
+        },
+        {
+          "q": "Why does |x_i|≤1 for every i whenever ‖x‖_p≤1?",
+          "choices": [
+            "Because norms ignore large coordinates",
+            "Because if some |x_k|>1 then ‖x‖_p ≥ |x_k| > 1",
+            "Because p must be even",
+            "Because the max-norm is always smaller"
+          ],
+          "answer": "Because if some |x_k|>1 then ‖x‖_p ≥ |x_k| > 1",
+          "why": "Dropping other nonnegative terms shows ‖x‖_p ≥ |x_k|. Unit-ball membership forces all coordinates into [−1,1]."
+        },
+        {
+          "q": "True or false: B∞^d ⊆ B₂^d for d≥2.",
+          "choices": [
+            "True — squares sit inside disks",
+            "False — nesting goes B₂ ⊆ B∞; cube corners stick out of the Euclidean ball",
+            "True only for d=2",
+            "False because norms are not comparable"
+          ],
+          "answer": "False — nesting goes B₂ ⊆ B∞; cube corners stick out of the Euclidean ball",
+          "why": "For p=2<q=∞ we have B₂ ⊆ B∞. The point (1,1) has ‖·‖∞=1 but ‖·‖₂=√2>1."
+        },
+        {
+          "q": "What breaks if you quote “ε-attack” without naming p?",
+          "choices": [
+            "Nothing — all norms agree in high dimension",
+            "The feasible set is ambiguous: L∞ boxes ≠ L₂ balls ≠ L₁ diamonds",
+            "Autograd stops working",
+            "Dual norms become undefined"
+          ],
+          "answer": "The feasible set is ambiguous: L∞ boxes ≠ L₂ balls ≠ L₁ diamonds",
+          "why": "Same ε, different geometries and different dual-norm attack steps."
+        }
+      ]
+    },
+    {
+      "title": "Glossary, further study, next bridge",
+      "lead": "Every term in one place, then where to go next.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Glossary (module sweep)</p>\n<ul>\n<li><strong>Vector / ℝ<sup>d</sup></strong> — ordered coordinates; images flatten to high-d vectors.</li>\n<li><strong>Absolute value |x_i|</strong> — magnitude; norms ignore sign.</li>\n<li><strong>ℓ<sub>p</sub> norm</strong> — (∑|x_i|<sup>p</sup>)<sup>1/p</sup>; ℓ∞ = max |x_i|.</li>\n<li><strong>Unit ball B<sub>p</sub></strong> — {x : ‖x‖_p ≤ 1}; scales to radius-ε balls.</li>\n<li><strong>Nesting</strong> — p&lt;q ⇒ B_p ⊆ B_q ⇔ ‖·‖_q ≤ ‖·‖_p.</li>\n<li><strong>Homogeneity</strong> — ‖αx‖ = |α| ‖x‖.</li>\n<li><strong>Attack budget</strong> — constraint ‖δ‖_p ≤ ε choosing a threat geometry.</li>\n<li><strong>Sparsity vs equalization</strong> — ℓ₁ corners on axes; ℓ∞ allows cube corners.</li>\n</ul></aside>\n<aside class=\"box result\"><p class=\"box-title\">Final takeaway</p>\n<p>Derive nesting from |x_i|≤1 on the unit ball and shrinking higher powers. Picture diamond ⊂ disk ⊂ square. Carry that geometry into dual norms and attack budgets.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Further study</p>\n<ul>\n<li>Vershynin HDP §1.2 for norms / nesting; Boyd A.1 for balls.</li>\n<li>3Blue1Brown vectors video for geometric warm-up.</li>\n<li>Finish HW1 Problem 2 sharp ℓ₂ bounds.</li>\n<li>Next module: matrices, SVD, spectral &amp; Frobenius norms — stretch factors for linear layers.</li>\n</ul></aside>\n\n<aside class=\"box think\"><p class=\"box-title\">Before you leave this module</p>\n<p>Flip back to the SVG once and narrate nesting out loud: diamond inside disk inside square. Then open the playground mentally: as p grows, ‖(1,1)‖_p falls toward 1. Those two habits beat rereading the formula. When module 03 talks about spectral norms of matrices, remember that those are stretch factors for linear maps — a different “size,” but the same instinct that size needs a definition before it means anything for stability or attacks.</p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Common mix-up</p>\n<p>Students sometimes remember “balls grow with p” but then claim ‖x‖_p grows with p. It is the opposite for the numerical value of the norm on a fixed x. Keep the picture and the inequality ‖x‖_q ≤ ‖x‖_p for p&lt;q glued together.</p></aside>\n",
+      "sources": [
+        {
+          "label": "Course Lec3 — Lp norms",
+          "path": "resources/slides/current/Lec3.pdf",
+          "pages": "≈8–13"
+        },
+        {
+          "label": "Vershynin HDP",
+          "url": "https://webapps.math.uci.edu/~rvershyn/papers/HDP-book/HDP-2.pdf"
+        },
+        {
+          "label": "3B1B Essence of linear algebra",
+          "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab"
+        }
+      ]
     }
   ]
 }

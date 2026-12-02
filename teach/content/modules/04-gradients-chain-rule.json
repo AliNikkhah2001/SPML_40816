@@ -3,46 +3,179 @@
   "title": "Gradients & chain rule",
   "slides": [
     {
-      "title": "Derivative in one dimension",
-      "lead": "f'(x) is the best linear approximation slope: f(x+δ)≈f(x)+f'(x)δ.",
-      "html": "\n<div class=\"box prereq\"><strong>Prerequisites.</strong> Limits intuition; polynomials and exp/log derivatives.</div>\n<p>In ML we almost always differentiate a <em>scalar loss</em> with respect to many variables (weights or even the input image).</p>\n",
-      "videos": [
-        {
-          "label": "3Blue1Brown — Derivative as a concept",
-          "url": "https://www.youtube.com/watch?v=9vKqVkMQHKk"
-        },
-        {
-          "label": "3Blue1Brown — Chain rule intuition",
-          "url": "https://www.youtube.com/watch?v=YG15m2VwSjA"
-        }
-      ]
-    },
-    {
-      "title": "Gradients in higher dimensions",
-      "html": "\n<p>For $f:\\mathbb{R}^d\\to\\mathbb{R}$, the gradient $\\nabla f(x)\\in\\mathbb{R}^d$ satisfies\n$$f(x+\\delta)\\approx f(x)+\\langle\\nabla f(x),\\delta\\rangle.$$</p>\n<p>$\\nabla f$ points to the direction of <strong>steepest ascent</strong>. Gradient descent steps opposite to it; adversarial attacks on the loss often step <em>along</em> it (ascent).</p>\n<div class=\"box idea\">\n<p>For input-space attacks we compute $\\nabla_x L(x,y)$ with $\\theta$ frozen — same autograd engine as training, different variable.</p>\n</div>\n",
+      "title": "What are we trying to understand?",
+      "lead": "Gradients are best local linear maps; attacks backprop to the input, not only to the weights.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">What is this asking?</p>\n<p>Training uses ∇_θ L. Adversarial examples use ∇_x L — same autodiff graph, different leaf. This module makes “gradient,” “directional derivative,” and “chain rule through a layer” slow and explicit so FGSM’s sign(∇_x L) is not magic.</p></aside>\n<aside class=\"box def\"><p class=\"box-title\">Glossary</p>\n<ul>\n<li><strong>Partial derivative</strong> ∂f/∂x_i: rate of change nudging only coordinate i.</li>\n<li><strong>Gradient</strong> ∇f: the vector of all partials.</li>\n<li><strong>Directional derivative</strong> along unit u: ⟨∇f, u⟩ (when f is differentiable).</li>\n<li><strong>Chain rule</strong>: derivative of a composition multiplies Jacobians along the path.</li>\n<li><strong>Jacobian</strong> of a map ℝⁿ→ℝᵐ: matrix of all first partials.</li>\n</ul></aside>\n<aside class=\"box prereq\"><p class=\"box-title\">Two-hop roadmap</p>\n<p>Hop&nbsp;1: partials/∇f, directional derivatives ⟨∇f,v⟩, chain rule through compositions. Hop&nbsp;2: 1-D slope warm-up, Jacobian of a linear layer (it’s the matrix itself), ascent vs descent. Teach hop-2 before attacking inputs.</p></aside>\n<p>Course bridge: Lec3 attack slides; Goodfellow FGSM; 3Blue1Brown gradient descent / backprop lessons.</p>\n\n<aside class=\"box example\"><p class=\"box-title\">Why gradients for attacks</p>\n<p>Training descends ∇_θ L; attacks ascend ∇_x L (untargeted). Same reverse-mode tape, different leaf.\nI need partials, directional derivatives, and chain rule before trusting autograd on images.</p>\n<p>Warm-up: f(x,y)=x²y, ∇f=(2xy,x²), at (1,3) is (6,1). Step +0.1·∇ raises f to first order by 0.1‖∇‖₂².\nWhat if I descend in x while meaning to ascend? The sign error is the entire attack.</p>\n</aside>\n",
       "sources": [
         {
-          "label": "Matrix Cookbook — derivatives",
+          "label": "3B1B gradient descent",
+          "url": "https://www.youtube.com/watch?v=IHZwWFHWa-w"
+        },
+        {
+          "label": "3B1B backprop article",
+          "url": "https://www.3blue1brown.com/lessons/backpropagation/"
+        },
+        {
+          "label": "Goodfellow et al. 2015",
+          "url": "https://arxiv.org/abs/1412.6572"
+        },
+        {
+          "label": "Matrix Cookbook",
           "path": "resources/books/matrix-cookbook.pdf"
         }
       ]
     },
     {
-      "title": "Chain rule for networks",
-      "html": "\n<p>If $z=g(x)$ and $L=\\ell(z)$, then $\\nabla_x L = (Dg(x))^\\top \\nabla_z \\ell$.</p>\n<p>Backprop is organized chain rule. For attacks, backprop stops at the input pixels instead of the weights.</p>\n",
+      "title": "Hop 2 · 1-D slope warm-up",
+      "lead": "Derivative is a local slope — multivariable gradients extend this coordinate-wise.",
+      "html": "\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>f(x)=x² at x=3: f'(3)=6. A nudge Δ=0.01 predicts change ≈6·0.01=0.06; true change 9.0601−9=0.0601. The linear model is excellent for tiny Δ and worse for large Δ — same moral as FGSM’s Taylor trust region.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why start in 1-D</p>\n<p><em>Every partial ∂f/∂x_i is a 1-D derivative with other coordinates frozen. If 1-D slopes feel shaky, stop here before vectors.</em></p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if f is |x| at 0?</p>\n<p>Left and right slopes disagree — not differentiable. Autodiff frameworks pick a subgradient convention (often 0). Attacks inherit that convention.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Gradient stories are local linear stories. Budget size ε decides whether the story is trustworthy.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">1-D slope warm-up</p>\n<p>f(t)=t³−t at t=1: f′=3t²−1=2. Difference quotient [f(1.01)−f(1)]/0.01≈2.03, near the derivative.\nThat is all a partial is — freeze other coordinates and take a 1-D slope.</p>\n<p>What if f is |t| at 0? No classical derivative; attacks need subgradients or smoothing. ReLU kinks are the multivariate cousin.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 2 · Jacobian of a linear layer",
+      "lead": "For z=Wx+b, the Jacobian ∂z/∂x is W — backprop multiplies by Wᵀ for scalar losses.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Jacobian</p>\n<p>If g:ℝⁿ→ℝᵐ, the Jacobian J_g(x) is the m×n matrix with entries ∂g_i/∂x_j. For g(x)=Wx+b, J_g(x)=W at every x (constant).</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>W=[[2,0],[0,0.5]], x=(1,1), b=0 ⇒ z=(2,0.5). Nudging x by (ε,0) changes z by (2ε,0) — first column of W. That is what “Jacobian equals W” means numerically.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why Wᵀ appears in backprop</p>\n<p><em>If L is a scalar function of z, then ∇_x L = Wᵀ ∇_z L by the chain rule (column conventions). Attacks that need ∇_x L through a linear layer are multiplying by Wᵀ — same as training, different leaf.</em></p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Corner</p>\n<p>Bias b disappears in Jacobians w.r.t. x. Affine vs linear does not change input sensitivity of the map’s increments.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Linear layers contribute their weight matrix (transpose) to input-gradient plumbing.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Jacobian of Wx</p>\n<p>If s=Wx with W∈ℝ^{m×n}, then Ds=W (Jacobian). If L=ℓ(s), ∇_x L = Wᵀ ∇_s ℓ by chain rule.\nWarm-up: m=1, W=wᵀ, recovers ∇_x L=(dℓ/ds)w.</p>\n<p>What if a bias b is added? ∂/∂x ignores b; still include b when evaluating s.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 2 · Ascent vs descent directions",
+      "lead": "∇f points to locally steepest increase; −∇f to decrease; sign patterns appear under L∞ budgets.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Orientation</p>\n<p>For differentiable f, the directional derivative in unit direction u is ⟨∇f,u⟩ ≤ ‖∇f‖₂ with equality when u∝∇f. So ∇f is the locally steepest ascent direction in ℓ₂ geometry. Gradient descent steps x←x−η∇f. Attacks that maximize loss ascend: x←x+η∇f (or sign variants).</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>f(x,y)=−(x²+y²) at (1,0): ∇f=(−2,0). Ascent moves left toward the origin? Wait: ∇f=(−2x,−2y)=(−2,0), which points toward decreasing x — and f increases toward (0,0). Yes: from (1,0), moving toward 0 raises f from −1 toward 0.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why sign(∇) later</p>\n<p><em>Under an L∞ budget, the linear maximizer is ε sign(∇), not the ℓ₂-normalized ∇ — Module 09/14. Here we only need: ascent follows the gradient’s orientation.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Untargeted attacks ascend loss in x; training descends loss in θ.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Ascent vs descent</p>\n<p>Direction v with ⟨∇f,v⟩>0 raises f; opposite lowers. Steepest Euclidean ascent is ∇/‖∇‖.\nUnder L∞ constraints we use sign(∇) instead — Module 10 — but the sign of the inner product story starts here.</p>\n<p>Warm-up: f(x,y)=−x+2y, ∇=(−1,2). Ascend with v=(−1,1): inner product 3>0. What if v⊥∇? First-order stall.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 1 · Partials and the gradient vector",
+      "lead": "Stack partials; that vector is the best local linear map’s coefficients.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Definition</p>\n<p>∇f(x) = (∂f/∂x₁,…,∂f/∂x_d). The first-order model is f(x+δ)≈f(x)+⟨∇f(x),δ⟩. That is the multivariable Taylor line.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>f(x,y)=3x²y. At (1,2): ∂f/∂x=6xy=12, ∂f/∂y=3x²=3, so ∇f=(12,3). Predicted change for δ=(0.01,−0.01): 12·0.01+3·(−0.01)=0.09.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why “best linear map”</p>\n<p><em>Among affine approximations, the gradient’s linear part is the unique one matching all directional derivatives. That uniqueness is why autodiff’s ∇ is the right object for first-order attacks.</em></p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if a ReLU is off?</p>\n<p>That path contributes 0 to the partial. Gradients can be sparse; FGSM still uses whatever autodiff returns at the current x.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>∇f is the coefficient vector of the local linear model.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Partials assemble into ∇</p>\n<p>∇f = (∂f/∂x₁,…,∂f/∂x_d). I compute one partial at a time on paper for f(x,y)=xe^y: (e^y, xe^y).\nAt (2,0): (1,2). Autograd should match.</p>\n<p>What if I swap the order of coordinates in the vector vs the code flatten order? Silent attack bugs.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 1 · Directional derivatives ⟨∇f, v⟩",
+      "lead": "Probe the linear model along any v — including attack steps.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Orientation</p>\n<p>The directional derivative of f at x along v is lim_{t→0} (f(x+tv)−f(x))/t = ⟨∇f(x),v⟩ when f is differentiable. Attack linearizations estimate loss change ≈⟨∇_x L, δ⟩.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>∇f=(12,3), δ=(0.1,0.1): ⟨∇f,δ⟩=1.5. If ‖δ‖∞≤0.1, the max of ⟨∇f,δ⟩ over the box is 0.1·(|12|+|3|)=1.5 using δ=0.1 sign(∇f) — preview of FGSM’s dual-norm geometry.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why this hop matters for FGSM</p>\n<p><em>FGSM maximizes the directional/linear model over a budget set. Without ⟨∇,δ⟩ language, “sign” looks arbitrary.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Inner product with ∇ is the predicted first-order change.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Directional derivatives</p>\n<p>D_v f = ⟨∇f,v⟩ for differentiable f. Unit v maximizes this at v=∇/‖∇‖ with value ‖∇‖.\nWarm-up: ∇=(3,4), v=(1,0) ⇒ directional 3; best unit direction value 5.</p>\n<p>What if ‖v‖≠1? Still ⟨∇,v⟩, but “steepest” comparisons need a norm on v — dual-norm time later.</p>\n</aside>\n"
+    },
+    {
+      "title": "Hop 1 · Chain rule through a composition",
+      "lead": "Networks are compositions; backprop multiplies Jacobians toward the leaf you care about.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Scalar chain (then layers)</p>\n<p>If L=ℓ(s) and s=wᵀx, then dL/dx_i = ℓ'(s)·w_i, i.e. ∇_x L = ℓ'(s)·w. In deeper nets, each layer contributes a Jacobian factor. Autograd implements the reverse-mode product efficiently.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up logistic</p>\n<p>s=wᵀx, L=log(1+e^{−ys}) with y=±1. Then dL/ds=−y·σ(−ys), hence ∇_x L=(dL/ds) w. Same algebra as Module 14’s toy.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why “to the input”</p>\n<p><em>Training stops at θ. Attacks stop at x. Same reverse-mode engine; you mark x as requiring grad and freeze θ.</em></p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Implementation watch</p>\n<p>If x is detached / numpy-copied, ∇_x is None. Many “FGSM bugs” are leaf bugs, not math bugs.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Chain rule composition</p>\n<p>f=g∘h: Df = Dg(h(x)) Dh(x). Scalar loss through layers multiplies Jacobians; reverse mode multiplies from the left by ∇loss.\nWarm-up: h(x)=Wx, g(s)=½‖s‖₂², then ∇_x=Wᵀ Wx.</p>\n<p>What if a layer is nondifferentiable? Engines use subgradients; math statements should admit that.</p>\n</aside>\n",
       "videos": [
         {
-          "label": "3Blue1Brown — What is backpropagation really doing?",
-          "url": "https://www.youtube.com/watch?v=Ilg3gGewQ5U"
+          "label": "3Blue1Brown — Gradient descent",
+          "url": "https://www.youtube.com/embed/IHZwWFHWa-w"
         }
       ],
       "sources": [
         {
-          "label": "Last-semester Lec5 — Backpropagation",
-          "path": "resources/slides/last-semester/Lec3.pdf",
-          "note": "also see Lec5 in full last-semester pack if present"
+          "label": "3B1B backprop",
+          "url": "https://www.3blue1brown.com/lessons/backpropagation/"
+        },
+        {
+          "label": "Course Lec3",
+          "path": "resources/slides/current/Lec3.pdf"
         }
       ]
+    },
+    {
+      "title": "Warm-up: numeric ∇_x of logistic loss",
+      "lead": "End-to-end numbers before attack slogans.",
+      "html": "\n<aside class=\"box example\"><p class=\"box-title\">Setup</p>\n<p>w=(2,−1), x=(0.2,0.4), y=+1. Score s=0. L=log(1+e^0)=log2≈0.693. dL/ds=−½. ∇_x L=−½·w=(−1,0.5). Predicted linear gain under ‖δ‖∞≤0.1 is 0.1·1.5=0.15.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">What the numbers say</p>\n<p><em>Gradient points toward increasing loss for this labeled example — anti-aligned with a helpful w for y=+1. An attack will push along that orientation.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>If you can compute this toy by hand, P01’s autograd output has a checksum.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Logistic ∇_x numbers</p>\n<p>y=1,s=wᵀx=0, ℓ=log(1+e^{−s}), dℓ/ds=−½, ∇_x=−½w. If w=(4,−2), ∇_x=(−2,1).\nChecksum Module 11/14. What if y=−1? Factor −y flips the parallel direction.</p>\n</aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Logistic ∇_x second numeric</p>\n<p>Take w=(1,−2,0.5), x=(0.2,0.1,−0.4), y=+1. s=1·0.2+(−2)·0.1+0.5·(−0.4)=0; dℓ/ds=−1/2; ∇_x=(−0.5,1,−0.25).\nAscent step ε=0.05·sign(∇) changes s by −0.05·(0.5+1+0.25)=−0.0875, loss should rise.\nWhat if y=−1 with same x,w? ∇ flips parallel direction; the attack increases s instead.</p>\n</aside>\n"
+    },
+    {
+      "title": "Diagram: forward graph and reverse ∇_x",
+      "lead": "Picture the path from x through s to L and back.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">How to read</p>\n<p>Forward: x → score s=wᵀx → loss L. Reverse: dL/ds flows back, multiplies by w to produce ∇_x L.</p></aside>\n<figure class=\"media\" aria-label=\"chain rule diagram\">\n<svg viewBox=\"0 0 520 200\" width=\"100%\" style=\"max-width:560px;background:#fffdf9;border:1px solid #ddd4c6;border-radius:8px\">\n  <rect x=\"20\" y=\"70\" width=\"70\" height=\"40\" rx=\"6\" fill=\"#eef5f0\" stroke=\"#2f5d3a\"/><text x=\"42\" y=\"95\" font-size=\"14\">x</text>\n  <rect x=\"160\" y=\"70\" width=\"90\" height=\"40\" rx=\"6\" fill=\"#fff6ef\" stroke=\"#8b3a2b\"/><text x=\"175\" y=\"95\" font-size=\"14\">s=wᵀx</text>\n  <rect x=\"320\" y=\"70\" width=\"70\" height=\"40\" rx=\"6\" fill=\"#f0eef5\" stroke=\"#5c3d6e\"/><text x=\"342\" y=\"95\" font-size=\"14\">L</text>\n  <path d=\"M90 90 H160\" stroke=\"#5a5348\"/><path d=\"M250 90 H320\" stroke=\"#5a5348\"/>\n  <path d=\"M355 110 V150 H55 V110\" stroke=\"#2f5d3a\" stroke-dasharray=\"5 4\"/>\n  <text x=\"120\" y=\"170\" font-size=\"12\" fill=\"#2f5d3a\">reverse: ∇_x L = (dL/ds)·w</text>\n  <text x=\"400\" y=\"95\" font-size=\"12\" fill=\"#5a5348\">scalar loss</text>\n</svg>\n<figcaption class=\"plot-cap\">Inline SVG: forward score/loss and reverse input gradient.</figcaption>\n</figure>\n<aside class=\"box whatif\"><p class=\"box-title\">What if there are many layers?</p>\n<p>Same picture with more boxes; reverse multiplies more Jacobians. Exploding/vanishing products are training issues that also affect attack step scales.</p></aside>\n\n<aside class=\"box example\"><p class=\"box-title\">Forward vs reverse picture</p>\n<p>Forward: data → scores → loss. Reverse: seed dL at the loss, backprop to x. The SVG’s left-to-right vs right-to-left\nis that story. Warm-up: mark the leaf x with requires_grad in your mental PyTorch.</p>\n<p>What if x is detached? Reverse never reaches it — implementation bug, not calculus failure.</p>\n</aside>\n"
+    },
+    {
+      "title": "History / applications",
+      "lead": "From classical calculus to backprop to input-space attacks.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">History</p>\n<p>Chain rule is classical calculus. Reverse-mode differentiation (backprop) became central in neural nets from the 1980s onward; 3Blue1Brown’s lessons are a modern geometric popularization. Goodfellow et al. 2015 made input gradients a first-class attack tool via FGSM — not because the calculus was new, but because evaluating ∇_x L was suddenly an obvious one-step adversary.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Applications</p>\n<ul>\n<li>Training (∇_θ).</li>\n<li>FGSM/PGD (∇_x).</li>\n<li>Saliency / explanation maps (interpret ∇_x carefully — not always causal).</li>\n<li>Meta-learning / hypergrad lore (optional culture).</li>\n</ul></aside>\n\n<aside class=\"box think\"><p class=\"box-title\">History / apps</p>\n<p>Backprop rediscovered many times; modern autograd makes ∇_x cheap for attacks (Szegedy/Goodfellow lineage).\nApplications: FGSM/PGD, saliency, differentiable rendering. Course: Modules 11,14,15.</p>\n<p>What if finite differences replace autograd? Costly in d, useful as a checksum on a few coordinates.</p>\n</aside>\n\n<aside class=\"box intuition\"><p class=\"box-title\">Why this history matters for SPML</p>\n<p>Warm-up I actually run: take a two-layer logistic toy, print <code>loss.backward()</code> into <code>x.grad</code>, and compare it to a one-pixel finite difference. Matching those two numbers is the modern story in miniature — reverse-mode calculus plus a cheap input leaf. <em>Why FGSM felt “new” in 2015:</em> the algebra was undergraduate, but frameworks suddenly made ∇_x free during ordinary training. What if someone only backprops to θ and detaches x? Then the attack gradient is silently zero and you “discover” robustness that is really a bookkeeping bug. That detach trap is why Module 14 insists you check the leaf before celebrating a small loss change.</p>\n</aside>\n",
+      "sources": [
+        {
+          "label": "Goodfellow et al. 2015",
+          "url": "https://arxiv.org/abs/1412.6572"
+        },
+        {
+          "label": "3B1B GD",
+          "url": "https://www.youtube.com/watch?v=IHZwWFHWa-w"
+        }
+      ]
+    },
+    {
+      "title": "Corners: nondifferentiability, vanishing paths, wrong leaf",
+      "lead": "What breaks in practice.",
+      "html": "\n<aside class=\"box corner\"><p class=\"box-title\">Corners</p>\n<ul>\n<li>ReLU / max / abs kinks → subgradients.</li>\n<li>Dead ReLU paths → zeros in ∇_x.</li>\n<li>Detached tensors → None grad.</li>\n<li>Maximizing accuracy accidentally (discrete) vs loss (continuous) — attacks need a differentiable surrogate.</li>\n</ul></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Math assumes differentiability; code assumes requires_grad. Check both.</p></aside>\n\n<aside class=\"box corner\"><p class=\"box-title\">Corners</p>\n<p>ReLU/abs kinks; saturation vanishing gradients; wrong leaf (θ vs x); stop-gradient bugs; complex ops with undefined grads.\nWhat if two paths to x exist? Grads add — forgetting a path underestimates ∇_x.</p>\n</aside>\n\n<aside class=\"box corner\"><p class=\"box-title\">Corner autopsy</p>\n<p>Nondiff: ReLU at 0 — engines pick a subgradient in [0,1]; finite differences can disagree.\nVanishing: deep σ saturations make ∇_x≈0 even if a finite ε move would flip a label.\nWrong leaf: optimizing θ while printing ∇_x from a detached input tensor.\nWhat if two branches merge at x? Missing a branch under-counts the gradient — draw the graph once.</p>\n</aside>\n"
+    },
+    {
+      "title": "Code playground: logistic ∇_x",
+      "lead": "Reproduce the warm-up in Pyodide.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Run this</p>\n<p>Match g≈(−1, 0.5) for the default settings, then flip y or w.</p></aside>\n<pre class=\"playground\">\nimport math\ndef sigmoid(u):\n    return 1/(1+math.exp(-u))\nw=(2.0,-1.0); x=(0.2,0.4); y=1.0\ns=w[0]*x[0]+w[1]*x[1]\ndL_ds=-y*sigmoid(-y*s)\ng=(dL_ds*w[0], dL_ds*w[1])\nprint(\"s=\",s,\" dL/ds=\",dL_ds,\" g=\",g)\nprint(\"ε||g||1 for ε=0.1:\", 0.1*(abs(g[0])+abs(g[1])))\n</pre>\n<aside class=\"box practice\"><p class=\"box-title\">Practice</p>\n<p>Set y=−1 and explain why g’s orientation flips relative to hurting the true label.</p></aside>\n\n<aside class=\"box intuition\"><p class=\"box-title\">Playground</p>\n<p>Match printed g to −y σ(−ys)w. Perturb x by 1e−4·g/‖g‖ and see loss move the right way.\nWhat if loss decreases on an “ascent” step? Sign bug or descent API.</p>\n</aside>\n"
+    },
+    {
+      "title": "Practice + course bridge",
+      "lead": "Drill, then Lec3/FGSM pointer.",
+      "html": "\n<aside class=\"box practice\"><p class=\"box-title\">Practice</p>\n<ol>\n<li>f=3x²y at (1,2): compute ∇f.</li>\n<li>If ∇L=(4,−1), which direction maximizes ⟨∇L,δ⟩ under ‖δ‖₂≤1?</li>\n<li>Under ‖δ‖∞≤ε, what δ maximizes ⟨∇L,δ⟩?</li>\n</ol></aside>\n<aside class=\"box hwsol\"><p class=\"box-title\">Answers</p>\n<p>(1) (12,3). (2) δ=∇L/‖∇L‖₂. (3) δ=ε sign(∇L) — preview Module 09/14.</p></aside>\n<aside class=\"box hwq\"><p class=\"box-title\">Bridge to attacks</p>\n<p>Lec3 and Goodfellow FGSM use exactly ∇_x L. Module 14 will maximize the linear model over an L∞ box.</p></aside>\n\n<aside class=\"box practice\"><p class=\"box-title\">Practice bridge</p>\n<p>Write ∇_x for L=½‖Wx−t‖₂². Write ascent vs descent one-liners. Name one nondifferentiable layer risk.\nBridge: Module 05 adds Hessians when linear steps lie.</p>\n</aside>\n\n<aside class=\"box hwsol\"><p class=\"box-title\">Practice solutions</p>\n<p>For L=½‖Wx−t‖₂², ∇_x=Wᵀ(Wx−t). Descent on θ vs ascent on x: opposite signs in front of the step.\nNondiff risk: max/ReLU/abs in the score path. Bridge to Module 05: when ⟨∇,δ⟩ looks good but loss falls, blame curvature.</p>\n</aside>\n<aside class=\"box watch\"><p class=\"box-title\">One more bridge check</p>\n<p>Name the leaf before you step: θ for training, x for attacks. If a notebook function is named attack_step but calls loss.backward on parameters only, you will not get ∇_x.\nWhat if the loss is averaged over a batch? ∇_x per example still exists — do not confuse batch mean grads on θ with per-image adversarial grads.</p>\n</aside>\n",
+      "sources": [
+        {
+          "label": "Course Lec3",
+          "path": "resources/slides/current/Lec3.pdf"
+        },
+        {
+          "label": "Goodfellow 2015",
+          "url": "https://arxiv.org/abs/1412.6572"
+        }
+      ]
+    },
+    {
+      "title": "Micro-quiz",
+      "lead": "Check gradients + chain + budgets.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Check yourself</p>\n<p>Answer without scrolling back if you can. If an item feels unfair, a hop-2 piece is still fuzzy: scalar chain rule through s=wᵀx, the difference between descending in θ and ascending in x, or what “detached” means for autograd. Revisit the logistic toy rather than memorizing ∇_x L=(dL/ds)w as a sticker.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up before you click</p>\n<p>Quick mental check: score s=wᵀx, loss L(s). Then ∇_x L = (dL/ds)·w by the chain rule — the same vector w that defines the hyperplane, scaled by a scalar sensitivity. Training steps move θ downhill; an untargeted attack on the input moves x uphill on the same loss surface. Directional derivative along a unit v is ⟨∇,v⟩. If that story feels automatic, the quiz is the same idea with one detached-graph trap.</p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">What breaks if…</p>\n<p>One item asks what fails if x is detached from the computation graph. Gradients w.r.t. x become None/zero in the notebook sense: FGSM has nothing to sign, and you silently compute a “attack” that never leaves the clean point. The algebra of the chain rule did not change — you just cut the tape that records dependence on x.</p></aside>\n<aside class=\"box practice\"><p class=\"box-title\">Quiz mindset</p>\n<p>Answer from the linear-score toy, not from “gradients point to labels.” If two choices feel familiar, write ∇_x L=(dL/ds)w once on scratch paper and check which option matches. What if the quiz swaps training vs attack? Training descends θ; attacks ascend x (for untargeted increase-loss goals). Confusing those two signs is the classic SPML foot-gun this micro-quiz is hunting.</p>\n</aside>\n",
+      "quiz": [
+        {
+          "q": "For s=wᵀx and scalar L(s), ∇_x L equals…",
+          "choices": [
+            "w",
+            "(dL/ds)·w",
+            "WᵀW∇L",
+            "sign(w)"
+          ],
+          "answer": "(dL/ds)·w",
+          "why": "Chain rule: multiply dL/ds by ∂s/∂x=w."
+        },
+        {
+          "q": "Training vs untargeted attack — which is right?",
+          "choices": [
+            "Both descend L in x",
+            "Training descends in θ; untargeted attack ascends L in x",
+            "Both ignore gradients",
+            "Attacks differentiate only biases"
+          ],
+          "answer": "Training descends in θ; untargeted attack ascends L in x",
+          "why": "Same graph, different leaf and direction."
+        },
+        {
+          "q": "What breaks if x is detached from the graph?",
+          "choices": [
+            "Chain rule becomes false in math",
+            "Autograd returns no ∇_x (implementation leaf bug)",
+            "Singular values change",
+            "Partial derivatives stop existing mathematically for linear layers"
+          ],
+          "answer": "Autograd returns no ∇_x (implementation leaf bug)",
+          "why": "The calculus still exists; your tape does not include x."
+        },
+        {
+          "q": "Directional derivative of differentiable f along v is…",
+          "choices": [
+            "‖∇f‖₂ only",
+            "⟨∇f,v⟩",
+            "∇f×v",
+            "f(v)"
+          ],
+          "answer": "⟨∇f,v⟩",
+          "why": "Definition via the gradient inner product."
+        }
+      ]
+    },
+    {
+      "title": "Glossary / further / next",
+      "lead": "Terms, then Hessian/Taylor.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Glossary</p>\n<ul>\n<li>Partial / gradient / directional derivative / Jacobian / chain rule / ascent.</li>\n</ul></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>∇_x L is the coefficient of the local linear loss model — the raw material of FGSM.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Next</p>\n<p>Module 05 — Hessian &amp; Taylor remainders (when the linear model lies).</p></aside>\n\n<aside class=\"box result\"><p class=\"box-title\">Glossary</p>\n<p>Partial, gradient, Jacobian, directional derivative, chain rule, leaf. Next: Hessians/Taylor for remainder control.</p>\n</aside>\n\n<aside class=\"box result\"><p class=\"box-title\">Glossary exit</p>\n<p>Partials → ∇ → Jacobians → chain rule → leaf choice. Next: Hessians so we can bound when linear FGSM predictions lie.\nFurther: a 1-page reverse-mode diagram from any autograd tutorial, then redo the logistic checksum.</p>\n</aside>\n<aside class=\"box think\"><p class=\"box-title\">Carry card</p>\n<p>Write on a card: ∇_x ℓ(y wᵀx)=(dℓ/ds)w with dℓ/ds=−yσ(−ys). Keep it until Module 14’s FGSM line looks obvious.\nFurther: skim a reverse-mode intro; recompute the 3-D logistic checksum from slide 7 once without code.</p>\n</aside>\n"
     }
   ]
 }

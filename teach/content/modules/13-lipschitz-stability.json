@@ -3,17 +3,88 @@
   "title": "Lipschitz continuity & instability",
   "slides": [
     {
-      "title": "Lipschitz constant as stretch factor",
-      "html": "\n$$\\|f(x)-f(y)\\|\\le L\\|x-y\\|\\quad\\forall x,y.$$\n<p>Smallest such $L$ is $L(f)=\\sup_{x\\neq y}\\|f(x)-f(y)\\|/\\|x-y\\|$.</p>\n<p>For linear layers, $L(f_W)=\\|W\\|_2$. Layer constants multiply through a deep net — a large product means tiny input noise can become large logit changes.</p>\n",
+      "title": "What are we trying to understand?",
+      "lead": "How much can a network stretch a small input nudge into a large output change?",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">What is this asking?</p>\n<p>Adversarial examples feel magical until you ask a boring question: if I move x a little, how much can f(x) move? That worst-case stretch is a <dfn>Lipschitz constant</dfn>. Today we connect that idea to matrix operator norms, deep-net products, and why tiny noise can still flip predictions. This is the conceptual on-ramp to FGSM/PGD: before constructing δ, quantify how unstable f can be.</p></aside>\n<aside class=\"box def\"><p class=\"box-title\">Glossary (first pass)</p>\n<ul>\n<li><strong>Lipschitz constant</strong> L(f): smallest L≥0 with ‖f(x)−f(y)‖ ≤ L‖x−y‖ for all x,y (when it exists).</li>\n<li><strong>Operator / spectral norm</strong> ‖W‖₂ = σ_max(W): largest singular value of W; induced by Euclidean vector norms.</li>\n<li><strong>Singular value decomposition (SVD)</strong>: factorization W = UΣVᵀ that names those singular values as the diagonal of Σ (full story after the eigenvalue hop below).</li>\n<li><strong>Composition</strong> f=f_K∘⋯∘f_1: apply layers in sequence.</li>\n<li><strong>Instability</strong> (informal): small ‖δ‖ can still make ‖f(x+δ)−f(x)‖ large when L(f) is large.</li>\n</ul></aside>\n<aside class=\"box prereq\"><p class=\"box-title\">Two-hop roadmap</p>\n<p>Hop&nbsp;1: Lipschitz definition via a sup of ratios, linear-layer identity L(f_W)=‖W‖₂, and the product rule for compositions. Hop&nbsp;2 underneath the singular-value story: eigenvalues / eigenvectors of the symmetric Gram matrix A=WᵀW, the Rayleigh quotient R(v)=vᵀAv/vᵀv, then operator norms and singular value decomposition (SVD) as a naming layer (module 03), plus suprema (module 01) and the Szegedy→Goodfellow historical arc. We teach Av=λv and Rayleigh <em>before</em> writing σ_max=√λ_max, so HW1 Problem&nbsp;1 is not a citation chase.</p></aside>\n<p>Course bridge: Lec2 ≈pp.&nbsp;29–35; HW1 Problem&nbsp;1; Szegedy 2014 and Goodfellow 2015 papers (local PDFs in teach/resources).</p>\n"
+    },
+    {
+      "title": "Hop 2 · Suprema and “worst ratio” language",
+      "lead": "Lipschitz is a supremum of stretch ratios — same spirit as module 01.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Orientation</p>\n<p>Module 01 treated <dfn>sup</dfn> as “least upper bound.” Lipschitz uses exactly that: look at every pair x≠y, form the ratio ‖f(x)−f(y)‖ / ‖x−y‖, then take the supremum. A single pair only lower-bounds the stretch; the constant must work for all pairs at once.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p>\n<p>f(x)=3x on ℝ. Ratios |3x−3y|/|x−y|=3 for every pair, so the sup is 3. If I claim L=2.9, the pair (0,1) already fails. If I claim L=100, it works but is not sharp.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why “smallest L” matters</p>\n<p><em>Any upper bound on stretch is a Lipschitz certificate; the true L(f) is the best (smallest) such certificate. Spectral norms give exact L for linear maps; for deep nets we often only have upper bounds via products of layer constants.</em></p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if the sup is infinite?</p>\n<p>Then f is not Lipschitz on that domain (e.g. f(x)=x² on all ℝ). In ML we usually care about Lipschitz on a bounded input set, or local Lipschitz near a point — still, the global product bound is the course’s first tool.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Whenever you see L(f)=sup…, read it as “worst stretch ratio,” not “average sensitivity.”</p></aside>\n"
+    },
+    {
+      "title": "Hop 2 · Eigenvalues of WᵀW and the Rayleigh quotient",
+      "lead": "You need Av=λv before anyone is allowed to write σ_max=√λ_max.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Orientation — why this hop exists</p>\n<p>Soon we will claim that the worst stretch of v ↦ Wv equals √λ_max(WᵀW). That sentence secretly uses three words: <dfn>eigenvalue</dfn>, <dfn>eigenvector</dfn>, and <dfn>λ_max</dfn>. If those are black boxes, the Lipschitz story collapses into “trust the SVD slide.” So we pause here and build them from Av=λv on the symmetric Gram matrix A=WᵀW, with a 2×2 numeric, <em>before</em> naming singular values.</p></aside>\n<aside class=\"box def\"><p class=\"box-title\">Definition: eigenvalue / eigenvector</p>\n<p>Let A be an n×n real matrix. A nonzero vector v is an <dfn>eigenvector</dfn> of A with <dfn>eigenvalue</dfn> λ if</p>\n$$Av = \\lambda v.$$\n<p>Read it as: A stretches v by the scalar λ (or flips it if λ&lt;0) without changing direction. For A=WᵀW the matrix is symmetric and positive semidefinite, so every eigenvalue is real and ≥0, and there is an orthonormal basis of eigenvectors. We write <dfn>λ_max(A)</dfn> for the largest of those eigenvalues.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up: W=diag(2, 1/2) as eigenpairs</p>\n<p>Take W=diag(2, 1/2). Then A=WᵀW=diag(4, 1/4). Check:</p>\n<ul>\n<li>A e₁ = (4, 0) = 4 e₁, so (λ,v)=(4, e₁) is an eigenpair.</li>\n<li>A e₂ = (0, 1/4) = (1/4) e₂, so (λ,v)=(1/4, e₂) is an eigenpair.</li>\n</ul>\n<p>Thus λ_max(A)=4 and λ_min(A)=1/4. Nothing about “singular values” yet — only Av=λv on a diagonal Gram matrix.</p></aside>\n<aside class=\"box def\"><p class=\"box-title\">Rayleigh quotient</p>\n<p>For v≠0 define the <dfn>Rayleigh quotient</dfn></p>\n$$R(v)=\\frac{v^\\top A v}{v^\\top v}.$$\n<p>If Av=λv, then R(v)=λ: numerator vᵀ(λv)=λ‖v‖₂², denominator ‖v‖₂², ratio λ. On the unit sphere ‖v‖₂=1 the quotient collapses to R(v)=vᵀAv. For our warm-up, R(e₁)=4 and R(e₂)=1/4.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why max R equals λ_max</p>\n<p><em>Expand any unit v in the orthonormal eigenbasis of symmetric A: v=∑ α_i v_i with ∑ α_i²=1. Then vᵀAv = ∑ λ_i α_i², a convex combination of the eigenvalues. The largest such weighted average can be is λ_max, attained when v is a top eigenvector (α on that mode only). So</em></p>\n$$\\max_{v\\neq 0} R(v) = \\lambda_{\\max}(A),$$\n<p><em>with no external theorem name — just the eigen-expansion of a symmetric matrix.</em></p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Bridge to stretch²</p>\n<p>‖Wv‖₂² = (Wv)ᵀ(Wv) = vᵀ(WᵀW)v = vᵀAv. For unit v this is exactly R(v). So the largest squared stretch of W is λ_max(WᵀW)=4 in the warm-up, attained at e₁. Taking the positive square root,</p>\n$$\\sigma_{\\max}(W) := \\sqrt{\\lambda_{\\max}(W^\\top W)} = 2,$$\n<p>which matches the axis stretch we already knew for diag(2,1/2). <em>Only now</em> is it honest to write σ_max=√λ_max.</p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if A is not diagonal?</p>\n<p>Same algebra: still expand in an eigenbasis of A. The Rayleigh max is still λ_max; you just cannot read eigenvalues off the diagonal entries of W. Power iteration (playground later) estimates the top eigen-direction of WᵀW without forming a full eigen-decomposition.</p></aside>\n<aside class=\"box practice\"><p class=\"box-title\">Practice</p>\n<p>For W=diag(3,1), form A=WᵀW, list the eigenpairs, compute R(e₁) and R((1/√2,1/√2)), and check that R ≤ λ_max=9 with equality only on ±e₁.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Eigenpair: Av=λv. Rayleigh: R(v)=vᵀAv/vᵀv, max = λ_max. Squared stretch of W is Rayleigh of WᵀW; σ_max=√λ_max comes after that, not before.</p></aside>\n"
+    },
+    {
+      "title": "Hop 2 · Operator norms and SVD (module 03 refresher)",
+      "lead": "‖W‖₂ is the largest stretch of the linear map v ↦ Wv — now with eigen language in hand.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Induced operator norm</p>\n<p>For a matrix W ∈ ℝ<sup>m×n</sup>,</p>\n$$\\|W\\|_2 = \\sup_{v\\neq 0}\\frac{\\|Wv\\|_2}{\\|v\\|_2}.$$\n<p>From the previous hop, ‖Wv‖₂²/‖v‖₂² = R(v) for A=WᵀW, so the supremum of the stretch ratio is exactly √λ_max(WᵀW). We call that number the largest <dfn>singular value</dfn> of W and write σ_max(W). Equivalently, the <dfn>singular value decomposition (SVD)</dfn> writes W=UΣVᵀ with orthogonal U,V and nonnegative diagonal singular values in Σ; the top diagonal entry is this same σ_max.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up (same matrix, now named)</p>\n<p>W=diag(2,1/2). We already computed eigenpairs of WᵀW with λ∈{4,1/4}, so singular values √4=2 and √(1/4)=1/2, and ‖W‖₂=σ_max(W)=2. On e₁ the map stretches by 2; on e₂ it shrinks by 1/2. No unit vector stretches more than 2 — Rayleigh already proved that.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why this is hop-2 for Lipschitz</p>\n<p><em>Once f_W(x)=Wx, the two-point Lipschitz ratio collapses to ‖Wv‖/‖v‖ with v=x−y. So linear-layer Lipschitz <em>is</em> the operator norm. Singular value decomposition (SVD) is the naming layer that packages those stretches; the justification that the max stretch equals √λ_max already happened on the eigenvalue slide.</em></p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Frobenius vs spectral</p>\n<p>‖W‖_F = √(∑ W_{ij}²) satisfies ‖W‖₂ ≤ ‖W‖_F. At init, controlling entry variance controls Frobenius scale roughly, but ‖W‖₂ can still be ∼√n larger in ugly cases — HW1 Problem 1(4)’s warning.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Remember: L(f_W)=‖W‖₂=σ_max(W)=√λ_max(WᵀW). Next slides derive L(f_W) from pairs of points and point back at Rayleigh for the λ_max step.</p></aside>\n",
       "sources": [
         {
-          "label": "Course Lec2 — Lipschitz & spectral unstability",
+          "label": "Course Lec2 — Lipschitz & spectral",
           "path": "resources/slides/current/Lec2.pdf",
           "pages": "≈29–35"
+        }
+      ]
+    },
+    {
+      "title": "Hop 1 · Lipschitz definition via the sup ratio",
+      "lead": "Write L(f) carefully; warm up in 1D before matrices.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Definition</p>\n<p>A map f between normed spaces is <dfn>L-Lipschitz</dfn> if ‖f(x)−f(y)‖ ≤ L‖x−y‖ for all x,y. The optimal constant is</p>\n$$L(f)=\\sup_{x\\neq y}\\frac{\\|f(x)-f(y)\\|}{\\|x-y\\|}$$\n<p>(∞ if unbounded). Norms on input and output must be specified; in this course, Euclidean norms are the default unless stated.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up: stretch of a 1D map</p>\n<p>f(x)=3x: L(f)=3 as above. g(x)=tanh(x): |g′|≤1 so L(g)≤1 on ℝ (actually L(g)=1). Softplus / ReLU with slope ≤1 similarly contribute factor ≤1 when composed.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why adversarial ML cares</p>\n<p><em>If L(f) is huge, an ε-ball in input space can map to a huge set in logit space. That does not automatically flip labels for every x, but it explains why “ε tiny” is not enough reassurance.</em></p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if I only care locally?</p>\n<p>Local Lipschitz constants near a clean x matter for certificates. Global products are conservative upper bounds. Still, HW1 starts global/linear because the algebra is clean.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Lipschitz = uniform control on output change per input change. Attacks exploit large local sensitivity; certificates need upper bounds on it.</p></aside>\n"
+    },
+    {
+      "title": "Hop 1 · Linear layers: L(f_W)=‖W‖₂",
+      "lead": "Collapse the two-point definition using v=x−y; justify λ_max via Rayleigh.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Derivation</p>\n<p>Let f_W(x)=Wx. Then</p>\n$$L(f_W)=\\sup_{x\\neq y}\\frac{\\|Wx-Wy\\|_2}{\\|x-y\\|_2}.$$\n<p>Set v=x−y. Linearity gives Wx−Wy=Wv, and every nonzero v arises as a difference of two points, so</p>\n$$L(f_W)=\\sup_{v\\neq 0}\\frac{\\|Wv\\|_2}{\\|v\\|_2}=:\\|W\\|_2.$$\n</aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Local Rayleigh justification (not a black box)</p>\n<p>We still want to name ‖W‖₂ as σ_max. Square the stretch:</p>\n$$\\|Wv\\|_2^2 = v^\\top (W^\\top W) v.$$\n<p>Let A=WᵀW. For v≠0 the Rayleigh quotient from the hop-2 eigenvalue slide is R(v)=vᵀAv / vᵀv, and we already argued max R = λ_max(A) with equality at a top eigenvector of A. Therefore</p>\n$$\\frac{\\|Wv\\|_2^2}{\\|v\\|_2^2} = R(v) \\le \\lambda_{\\max}(W^\\top W),$$\n<p>so ‖Wv‖₂ / ‖v‖₂ ≤ √λ_max(WᵀW), with equality when v is a top eigenvector of WᵀW. Taking the positive square root of that λ_max is the definition of σ_max(W). Hence</p>\n$$\\|W\\|_2 = \\sqrt{\\lambda_{\\max}(W^\\top W)} = \\sigma_{\\max}(W).$$\n<p><em>Why this is not “by SVD magic”:</em> the inequality is exactly “Rayleigh ≤ λ_max,” which we derived from the eigen-expansion of symmetric A, not from citing a theorem name.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up numbers</p>\n<p>W=[[2,0],[0,0.5]]. L(f_W)=2, attained at v=e₁ (the top eigenvector of WᵀW). An orthogonal matrix Q satisfies QᵀQ=I, so every eigenvalue of QᵀQ is 1, every singular value is 1, and L(f_Q)=1; W=σQ has L=σ (HW1 Problem 1(2)).</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why rewrite pairs as one vector</p>\n<p><em>Linear maps care only about displacements. Lipschitz language about pairs and operator-norm language about vectors become the same number.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Same number, three names</p>\n<p>L(f_W)=‖W‖₂=σ_max(W). HW1 Problem 1(1) asks exactly for this chain, with the Rayleigh / λ_max step filled in locally.</p></aside>\n<aside class=\"box think\"><p class=\"box-title\">Exam-style rewrite</p>\n<p>On scratch paper, write four lines: (i) definition with x≠y, (ii) substitute v=x−y and cancel linearity, (iii) recognize the operator norm, (iv) ‖Wv‖₂² = vᵀ(WᵀW)v ≤ λ_max‖v‖₂² via Rayleigh, hence σ_max=√λ_max. Singular-vector language is optional garnish once those lines are solid.</p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Norm mismatch trap</p>\n<p>If input and output norms are not both Euclidean, the induced operator norm changes and need not equal the usual σ_max. This course’s default is Euclidean↔Euclidean unless a problem says otherwise.</p></aside>\n",
+      "sources": [
+        {
+          "label": "HW1 Problem 1",
+          "path": "../hw1/SPML-HW1-Theoretical.pdf"
         },
+        {
+          "label": "Course Lec2",
+          "path": "resources/slides/current/Lec2.pdf",
+          "pages": "≈29–35"
+        }
+      ]
+    },
+    {
+      "title": "Hop 1 · Deep nets: layer Lipschitz constants multiply",
+      "lead": "Chain inequalities; ReLU contributes ≤1; matrices usually dominate.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Composition rule</p>\n<p>If each f_ℓ is L_ℓ-Lipschitz, then f=f_K∘⋯∘f_1 is at most (L_1⋯L_K)-Lipschitz. Proof idea: ‖f₁(x)−f₁(y)‖≤L₁‖x−y‖, then feed that into f₂’s inequality, and so on — factors multiply.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Tiny depth check</p>\n<p>Two linear maps with ‖W₁‖₂=2 and ‖W₂‖₂=3 give composition stretch ≤6. If top singular vectors align through the layers, the product can be nearly sharp. Add ReLU between them: ReLU is 1-Lipschitz, so the product bound stays ≤6.</p></aside>\n<aside class=\"box def\"><p class=\"box-title\">Spectral normalization (first use)</p>\n<p><dfn>Spectral normalization</dfn> means rescaling a weight matrix so its operator norm is about 1: replace W by W/‖W‖₂ (equivalently divide by σ_max(W)). After that step, L(f_W)≈1 for that linear layer, so the product bound no longer grows from that factor. Orthogonal initialization is a related heuristic: start from Q with QᵀQ=I so L(f_Q)=1 without an extra rescaling step.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why the product</p>\n<p><em>Each layer can stretch its input by up to its own L_ℓ. Chaining “≤” multiplies constants. That is why spectral normalization (pin ‖W‖₂≈1) and orthogonal init appear as stability heuristics — they keep the factors from exploding with depth.</em></p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Watch</p>\n<p>A large product does <strong>not</strong> prove every tiny noise flips the label — it only upper-bounds the worst-case output change. Still, it explains instability budgets before you write an attack loop.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Deep-net Lipschitz ≤ product of layer Lipschitz. Weight matrices’ σ_max usually dominate when activations have slope ≤1; spectral normalization tries to pin those σ_max near 1.</p></aside>\n"
+    },
+    {
+      "title": "Numerical toy: product of layer stretches",
+      "lead": "End-to-end numbers for a 2-layer linear net.",
+      "html": "\n<aside class=\"box example\"><p class=\"box-title\">Setup</p>\n<p>Let W₁ = [[1.5,0],[0,0.5]], W₂ = [[2,0],[0,1]], and f(x)=W₂ W₁ x (no nonlinearity). Then ‖W₁‖₂=1.5, ‖W₂‖₂=2, product bound L≤3. The composed matrix W₂W₁=diag(3,0.5) has ‖·‖₂=3, so the bound is tight. A unit input change along e₁ becomes a size-3 output change.</p></aside>\n<aside class=\"box practice\"><p class=\"box-title\">Add a ReLU (conceptual)</p>\n<p>If we insert ReLU after W₁, the map is no longer linear and the true Lipschitz constant is ≤3 still, but may be strictly smaller depending on the region. The product bound remains a valid certificate even when not sharp.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">What the numbers are saying</p>\n<p><em>Instability can accumulate multiplicatively with depth even when each layer looks “only a bit stretchy.” Two innocent factors 1.5 and 2 already yield 3.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Compute per-layer σ_max when possible; multiply for a quick global upper bound; remember sharpness needs aligned directions.</p></aside>\n<aside class=\"box think\"><p class=\"box-title\">Make the toy personal</p>\n<p>Change the diagonal entries to whatever two numbers you like, multiply them, then form the composed diagonal and read off its max absolute entry — for diagonal maps that is σ_max. Seeing the product bound become equality on diagonals is the cleanest possible sharpness example; once nonlinearities appear, treat equality as lucky rather than guaranteed.</p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if layers shrink?</p>\n<p>If every ‖W_ℓ‖₂≤0.9, depth can actually stabilize the product bound. Instability is not automatic from depth — it comes from factors larger than one accumulating. That is why spectral normalization (rescale each W so ‖W‖₂≈1) tries to pin layer norms near 1.</p></aside>\n"
+    },
+    {
+      "title": "Diagram: stretch of a linear map",
+      "lead": "Unit circle → ellipse; longest radius = σ_max.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">How to read the figure</p>\n<p>The unit circle is the set of input displacements with ‖v‖₂=1. Applying W stretches it into an ellipse (for invertible 2×2 W). The longest radius of that ellipse is σ_max(W)=L(f_W). Adversarial δ of Euclidean length ε can move outputs by up to L·ε in the linear case. The long axis points along the image of a top right singular vector — equivalently, along W times a top eigenvector of WᵀW from the Rayleigh hop.</p></aside>\n<figure class=\"media\" aria-label=\"singular stretch\">\n<svg viewBox=\"0 0 440 240\" width=\"100%\" style=\"max-width:540px;background:#fffdf9;border:1px solid #ddd4c6;border-radius:8px\">\n  <circle cx=\"120\" cy=\"120\" r=\"60\" fill=\"rgba(47,93,58,0.08)\" stroke=\"#2f5d3a\" stroke-width=\"2\"/>\n  <text x=\"70\" y=\"40\" font-size=\"12\" fill=\"#2f5d3a\">unit circle ‖v‖₂=1</text>\n  <ellipse cx=\"320\" cy=\"120\" rx=\"100\" ry=\"40\" fill=\"rgba(139,58,43,0.08)\" stroke=\"#8b3a2b\" stroke-width=\"2\"/>\n  <line x1=\"320\" y1=\"120\" x2=\"420\" y2=\"120\" stroke=\"#8b3a2b\" stroke-width=\"2\"/>\n  <text x=\"250\" y=\"40\" font-size=\"12\" fill=\"#8b3a2b\">W·circle → ellipse</text>\n  <text x=\"330\" y=\"112\" font-size=\"12\" fill=\"#8b3a2b\">σ_max</text>\n  <text x=\"40\" y=\"220\" font-size=\"12\" fill=\"#5a5348\">longest radius = ‖W‖₂ = L(f_W)</text>\n</svg>\n<figcaption class=\"plot-cap\">Inline SVG: operator norm as longest stretch of the unit circle.</figcaption>\n</figure>\n<aside class=\"box intuition\"><p class=\"box-title\">Why this picture helps HW1</p>\n<p><em>Problem 1 is easier once “Lipschitz of Wx” and “radius of the ellipse” are the same mental object.</em></p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if W is orthogonal?</p>\n<p>If QᵀQ=I, the ellipse is still a circle of radius 1 — pure rotation/reflection, L=1.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Connect to adversarial ε</p>\n<p>If L(f_W)=5 and ‖δ‖₂≤0.02, outputs can move by up to 0.1 in Euclidean logit space for a pure linear map. Whether that flips a label depends on margins — Lipschitz gives the budget, not the decision. Still, “ε=0.02 is tiny” stops being comforting once you multiply by 5 (or by a deep product).</p></aside>\n<aside class=\"box think\"><p class=\"box-title\">Drawing practice</p>\n<p>Sketch a unit circle, squash it into a skinny ellipse, and mark the long axis. That doodle is σ_max. Keep it next to the definition L(f_W)=sup ‖Wv‖/‖v‖ until the two feel identical.</p></aside>\n"
+    },
+    {
+      "title": "History: Szegedy → Goodfellow and the instability arc",
+      "lead": "From intriguing properties to linear high-d explanations.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">How the idea showed up</p>\n<p>Szegedy et al. (2013/2014) demonstrated that neural nets admit tiny, often imperceptible perturbations that change predictions — and that such examples can transfer across models. Goodfellow et al. (2015) argued that much of the phenomenon is explained by linearity in high dimension: many tiny coordinated changes add up. Lipschitz / spectral norms sit between those papers and the course homework: they quantify “how stretchy” before you construct an attack.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Applications</p>\n<ul>\n<li>HW1 Problem 1: prove L(W)=‖W‖₂=σ_max; orthogonal init; √n gap vs Frobenius heuristics.</li>\n<li>Spectral normalization (rescale W ← W/‖W‖₂ so each layer’s L≈1) and Lipschitz regularization in generative and robust models.</li>\n<li>Certificates: bound L(f) then argue no label flip inside a ball of radius margin/L.</li>\n</ul></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why Lipschitz sits in between</p>\n<p><em>It turns a qualitative surprise into a measurable instability budget. FGSM then constructs a concrete δ; Lipschitz explains why some δ of size ε can matter at all.</em></p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Video pointer</p>\n<p>Yannic Kilcher’s walkthrough of Szegedy’s paper is linked below if you want a narrative pass before the math.</p></aside>\n",
+      "sources": [
         {
           "label": "Szegedy et al. 2014 (local)",
           "path": "resources/papers/szegedy2014-intriguing-properties.pdf"
+        },
+        {
+          "label": "Goodfellow et al. 2015 (local)",
+          "path": "resources/papers/goodfellow2015-explaining-harnessing.pdf"
+        },
+        {
+          "label": "Szegedy arXiv",
+          "url": "https://arxiv.org/abs/1312.6199"
+        },
+        {
+          "label": "Goodfellow arXiv",
+          "url": "https://arxiv.org/abs/1412.6572"
         }
       ],
       "videos": [
@@ -24,16 +95,105 @@
       ]
     },
     {
-      "title": "From Szegedy to Goodfellow",
-      "html": "\n<p>Szegedy et al.: adversarial examples exist and can transfer. Goodfellow et al.: much of the phenomenon is explained by <em>linearity in high dimension</em>, motivating FGSM and adversarial training.</p>\n",
+      "title": "Corner cases & what-ifs",
+      "lead": "Zero maps, kernels, orthogonal init, Frobenius traps.",
+      "html": "\n<aside class=\"box corner\"><p class=\"box-title\">Corners</p>\n<ul>\n<li>If W=0, then L(f_W)=0 — no stretch; WᵀW=0 has only eigenvalue 0.</li>\n<li>A nontrivial kernel means some directions collapse (eigenvalue 0 of WᵀW), but σ_max can still be large: Lipschitz only tracks the <em>worst</em> stretch.</li>\n<li>Orthogonal Q with QᵀQ=I has every eigenvalue of QᵀQ equal to 1, so L=1; W=σQ has L=σ.</li>\n<li>Product bounds can be loose when singular vectors misalign across layers.</li>\n</ul></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if you only control Frobenius / entrywise variance?</p>\n<p>When m≍n, ‖W‖₂≤‖W‖_F can still leave ‖W‖₂ ∼ √n in the worst case relative to typical entries — your “Lipschitz ≈ 1” init heuristic may be dimensionally wrong (HW1 Problem 1(4)).</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why this matters for attacks</p>\n<p><em>Large L makes large output moves possible; dual-norm attacks then try to realize a bad move inside the allowed ball. Lipschitz without a construction is incomplete; a construction without Lipschitz context feels like a magic trick.</em></p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p>\n<p>Track σ_max, not only entry scales. Products upper-bound deep nets; sharpness is extra work.</p></aside>\n"
+    },
+    {
+      "title": "Code playground: σ_max and layer products",
+      "lead": "NumPy-free power iteration on a tiny matrix.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">What to do here</p>\n<p>The snippet estimates ‖W‖₂ by a few power-iteration steps on WᵀW — that is, iterating toward a top eigenvector of the Gram matrix from the Rayleigh hop — then multiplies two layer norms. Press Run, then change the diagonals to see the product bound move. You are not implementing SVD from scratch; you are numerically climbing the same Rayleigh landscape the eigenvalue slide justified on paper.</p></aside>\n<pre class=\"playground\">\ndef matvec(W, v):\n    return [sum(W[i][j]*v[j] for j in range(len(v))) for i in range(len(W))]\n\ndef transpose(W):\n    return [list(row) for row in zip(*W)]\n\ndef norm2(v):\n    return sum(x*x for x in v)**0.5\n\ndef normalize(v):\n    n = norm2(v)\n    return [x/n for x in v]\n\ndef spectral_norm(W, iters=20):\n    # power iteration on W^T W ≈ top Rayleigh / λ_max direction\n    v = [1.0] + [0.0]*(len(W[0])-1)\n    WT = transpose(W)\n    for _ in range(iters):\n        v = normalize(matvec(WT, matvec(W, v)))\n    Wv = matvec(W, v)\n    return norm2(Wv)\n\nW1 = [[1.5, 0.0],[0.0, 0.5]]\nW2 = [[2.0, 0.0],[0.0, 1.0]]\n# composed W2@W1\nW = [[W2[0][0]*W1[0][0], 0.0],[0.0, W2[1][1]*W1[1][1]]]\ns1, s2, sc = spectral_norm(W1), spectral_norm(W2), spectral_norm(W)\nprint(\"||W1||2 ≈\", round(s1,6))\nprint(\"||W2||2 ≈\", round(s2,6))\nprint(\"product bound\", round(s1*s2,6))\nprint(\"||W2 W1||2 ≈\", round(sc,6), \"(tight on diagonals)\")\n</pre>\n<aside class=\"box practice\"><p class=\"box-title\">Practice inside the playground</p>\n<p>Set W1 off-diagonal (e.g. W1[0][1]=0.3) and see product bound vs true composed norm separate. Set an orthogonal-like rotation and check ‖W‖₂≈1. Mentally connect the power iteration to “climb Rayleigh toward λ_max.”</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why a playground belongs here</p>\n<p><em>σ_max is abstract until you watch a power iteration converge on a 2×2. HW1’s algebra then has a numeric twin, and the eigenvalue hop stops feeling ornamental.</em></p></aside>\n"
+    },
+    {
+      "title": "Practice + sample from HW1 Problem 1",
+      "lead": "Textbook drill, then the homework bridge.",
+      "html": "\n<aside class=\"box practice\"><p class=\"box-title\">Practice</p>\n<p>Let W=diag(2,1/2). Argue L(f_W) via Rayleigh on WᵀW and which unit vector attains the worst stretch. Then bound L for f=f_{W2}∘ReLU∘f_{W1} with ‖W1‖₂=2, ‖W2‖₂=3.</p></aside>\n<aside class=\"box hwsol\"><p class=\"box-title\">Sketched solution</p>\n<p>WᵀW=diag(4,1/4) with eigenpairs (4,e₁) and (1/4,e₂) ⇒ λ_max=4 ⇒ σ_max=2 ⇒ L=2 at v=e₁. With ReLU 1-Lipschitz, composition ≤2·1·3=6.</p></aside>\n<aside class=\"box hwq\"><p class=\"box-title\">Sample from homework</p>\n<p><strong>HW1 Problem 1(1).</strong> For f_W(x)=Wx, prove L(W)=‖W‖₂=σ_max(W). Start from the two-point definition, rewrite with v=x−y, recognize the operator norm, then connect ‖Wv‖₂²=vᵀ(WᵀW)v ≤ λ_max‖v‖₂² via the Rayleigh quotient (max R=λ_max). Parts (2)–(4) cover orthogonal init and the Frobenius √n gap.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Put together</p>\n<p>Lipschitz of a linear layer is the spectral norm; deep-net stretch multiplies; init heuristics that ignore σ_max can be dimensionally wrong.</p></aside>\n<aside class=\"box think\"><p class=\"box-title\">How to work Problem 1 without freezing</p>\n<p>Part (1) is the definition rewrite plus Rayleigh. Part (2) plugs orthogonal matrices (QᵀQ=I) into that identity. Part (3)–(4) compare spectral vs Frobenius scales at initialization — reread the eigenvalue hop if λ_max feels fuzzy, then return. Do not start from “I need a theorem”; start from pairs of points and Av=λv.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why the √n warning is in the homework</p>\n<p><em>Students often tune init variance until entries look small, declare the layer “Lipschitz about 1,” and miss that σ_max can still scale with dimension. The problem forces that confrontation early.</em></p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Quick self-check</p>\n<p>If W has orthonormal rows, ‖W‖₂=1. If you scale W by 10, L becomes 10. If you stack two such scaled layers, the product bound is 100 — scary, and possibly realistic if singular vectors align. Spectral normalization would divide each layer by its σ_max and bring those factors back near 1.</p></aside>\n",
+      "sources": [
+        {
+          "label": "HW1 theory solutions — Problem 1",
+          "path": "../hw1/theory-solutions.html"
+        }
+      ]
+    },
+    {
+      "title": "Micro-quiz",
+      "lead": "Conceptual + numeric + what-breaks-if.",
+      "html": "\n<aside class=\"box think\"><p class=\"box-title\">Check yourself</p>\n<p>If the composition item trips you, rewrite the chain of inequalities on paper once. If the Frobenius item trips you, remember ‖W‖₂≤‖W‖_F is an upper bound that can be loose. If the Rayleigh item trips you, reopen the eigenvalue hop before guessing.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up before you click</p>\n<p>For W=diag(3,1), L(f_W) should be 3. Product of two such layers with norms 3 and 2 is ≤6. Rayleigh of WᵀW at e₁ is 9, so √λ_max=3.</p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">What breaks if…</p>\n<p>A huge Lipschitz upper bound does not by itself exhibit an adversarial example — you still need a construction (FGSM/PGD) or a search. Conversely, failing to find an attack does not prove small Lipschitz.</p></aside>\n<aside class=\"box think\"><p class=\"box-title\">After the quiz</p>\n<p>Say out loud: Lipschitz of Wx is σ_max; σ_max=√λ_max of WᵀW via Rayleigh; deep nets multiply; Szegedy showed examples exist; Goodfellow stressed linear high-d addition; FGSM constructs a concrete step. That sentence is the bridge into module 14. If any clause is shaky, jump to that slide rather than rereading everything.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Numeric anchor</p>\n<p>W=diag(4,0.1) ⇒ L=4. Two layers with norms 4 and 3 ⇒ product bound 12. Frobenius of diag(4,0.1) is √(16.01)≈4.00, almost equal here — but dense random matrices are where the gap stories bite.</p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Certificate vs attack</p>\n<p>Upper-bounding L can certify robustness when margins are large enough. Failing to find an attack cannot. Keep those verbs separate on the exam.</p></aside>\n",
+      "quiz": [
+        {
+          "q": "For f_W(x)=Wx with Euclidean norms, L(f_W) equals…",
+          "choices": [
+            "‖W‖_F",
+            "‖W‖₁",
+            "‖W‖₂ = σ_max(W)",
+            "trace(W)"
+          ],
+          "answer": "‖W‖₂ = σ_max(W)",
+          "why": "Two-point ratios collapse to the induced operator norm, i.e. the top singular value."
+        },
+        {
+          "q": "If each of 3 layers is 2-Lipschitz, a valid upper bound on the composition Lipschitz constant is…",
+          "choices": [
+            "2",
+            "6",
+            "8",
+            "∞ always"
+          ],
+          "answer": "8",
+          "why": "Multiply layer constants: 2·2·2=8. The bound may not be sharp, but it is valid."
+        },
+        {
+          "q": "What breaks if you assume ‖W‖₂ ≈ typical |W_ij| after init?",
+          "choices": [
+            "Nothing in high-d",
+            "You may miss a √n-scale gap between entry size / Frobenius heuristics and σ_max",
+            "ReLU stops being 1-Lipschitz",
+            "Dual norms fail"
+          ],
+          "answer": "You may miss a √n-scale gap between entry size / Frobenius heuristics and σ_max",
+          "why": "HW1 Problem 1(4) highlights that Frobenius control need not pin σ_max near 1."
+        },
+        {
+          "q": "Szegedy 2014 primarily showed…",
+          "choices": [
+            "PGD training",
+            "That adversarial examples exist / can transfer; Goodfellow later stressed linear high-d accumulation",
+            "That all nets have L=1",
+            "That L∞ dual is L²"
+          ],
+          "answer": "That adversarial examples exist / can transfer; Goodfellow later stressed linear high-d accumulation",
+          "why": "Historical arc in the research pack: Szegedy intriguing properties → Goodfellow linear explanation."
+        },
+        {
+          "q": "For A=WᵀW, why is ‖Wv‖₂² / ‖v‖₂² ≤ λ_max(A)?",
+          "choices": [
+            "Because Frobenius always equals spectral",
+            "Because the Rayleigh quotient R(v)=vᵀAv/vᵀv has maximum λ_max, attained at a top eigenvector",
+            "Because SVD forbids equality",
+            "Because ReLU is 1-Lipschitz"
+          ],
+          "answer": "Because the Rayleigh quotient R(v)=vᵀAv/vᵀv has maximum λ_max, attained at a top eigenvector",
+          "why": "Hop-2 slide: expand v in an eigenbasis of symmetric A; vᵀAv is a convex combination of eigenvalues, hence ≤ λ_max."
+        }
+      ]
+    },
+    {
+      "title": "Glossary, further study, next bridge",
+      "lead": "Term sweep; then FGSM constructs the perturbation.",
+      "html": "\n<aside class=\"box def\"><p class=\"box-title\">Glossary (module sweep)</p>\n<ul>\n<li><strong>Lipschitz constant L(f)</strong> — sup stretch ratio.</li>\n<li><strong>Eigenvalue / eigenvector</strong> — Av=λv; for A=WᵀW, eigenvalues are real and ≥0.</li>\n<li><strong>λ_max(A)</strong> — largest eigenvalue of A.</li>\n<li><strong>Rayleigh quotient</strong> R(v)=vᵀAv/vᵀv; max equals λ_max for symmetric A.</li>\n<li><strong>Operator / spectral norm ‖W‖₂</strong> — σ_max(W)=√λ_max(WᵀW).</li>\n<li><strong>Singular value</strong> — √eigenvalue of WᵀW; packaged by the singular value decomposition (SVD) W=UΣVᵀ.</li>\n<li><strong>Spectral normalization</strong> — rescale W ← W/‖W‖₂ so the layer’s Lipschitz factor ≈1.</li>\n<li><strong>Composition product bound</strong> — L(f)≤∏ L(f_ℓ).</li>\n<li><strong>1-Lipschitz activations</strong> — ReLU, tanh (global), etc., factor ≤1.</li>\n<li><strong>Orthogonal init</strong> — QᵀQ=I ⇒ L(f_Q)=1.</li>\n</ul></aside>\n<aside class=\"box result\"><p class=\"box-title\">Final takeaway</p>\n<p>Derive L(f_W)=‖W‖₂ from pairs → displacements → Rayleigh on WᵀW → σ_max=√λ_max. Multiply layer constants for deep nets. History (Szegedy/Goodfellow) motivates measuring stretch; next modules construct δ.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Further study</p>\n<ul>\n<li>Lec2 Lipschitz pages; Goodfellow §3–4; Szegedy PDF.</li>\n<li>Finish HW1 Problem 1(2)–(4).</li>\n<li>Next: module 14 FGSM — which ε-perturbation increases loss most under a linear model.</li>\n</ul></aside>\n<aside class=\"box think\"><p class=\"box-title\">Carry-forward checklist</p>\n<p>You want fluency at (1) writing L(f) as a sup ratio, (2) collapsing linear maps to ‖W‖₂ via Rayleigh / λ_max, (3) multiplying layer bounds, and (4) telling the Szegedy→Goodfellow story in two sentences. With that, FGSM’s “why bother attacking” motivation is already in place; the next module supplies the dual-norm construction of δ.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Optional deeper pass</p>\n<p><em>Oberman &amp; Finlay connect Lipschitz ideas to signed gradients — a nice cross-link to modules 09 and 14 if you want one paper that speaks both languages.</em></p></aside>\n",
       "sources": [
         {
           "label": "Goodfellow et al. 2015 (local)",
           "path": "resources/papers/goodfellow2015-explaining-harnessing.pdf"
         },
         {
-          "label": "Last-semester Lec10–11",
-          "path": "resources/slides/last-semester/Lec10.pdf"
+          "label": "Course Lec2",
+          "path": "resources/slides/current/Lec2.pdf",
+          "pages": "≈29–35"
+        },
+        {
+          "label": "Oberman & Finlay",
+          "url": "https://cfinlay.github.io/files/publications/Lipschitz.pdf"
         }
       ]
     }
