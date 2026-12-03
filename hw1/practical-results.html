@@ -32,19 +32,19 @@
 
   <article>
     <h2>P01 · FGSM and CW (CIFAR-10)</h2>
-    <p>PreActResNet-18 loaded from checkpoint (train curve to 96.63%). CW uses binary-search <em>c</em>, 50 steps × 5 searches, reported on a 256-image test subset with matched budgets for standard vs RobustBench.</p>
+    <p>PreActResNet-18 loaded from checkpoint (fresh train curve to 96.62%). CW uses binary-search <em>c</em>, 50 steps × 5 searches, reported on the <strong>full 10k test set</strong> with matched budgets for standard vs RobustBench.</p>
     <table class="metrics">
       <thead><tr><th>Setting</th><th>Accuracy / rate</th></tr></thead>
       <tbody>
-        <tr><td>Clean test</td><td class="num">80.53%</td></tr>
+        <tr><td>Clean test</td><td class="num">81.46%</td></tr>
         <tr><td>FGSM (ε = 8/255)</td><td class="num">1.54%</td></tr>
-        <tr><td>CW (bin-search, n=256)</td><td class="num">0.00% · mean/med ‖δ‖₂ 0.131/0.133</td></tr>
+        <tr><td>CW (bin-search, full 10k)</td><td class="num">0.00% · mean/med ‖δ‖₂ 0.136/0.140</td></tr>
         <tr><td>Targeted FGSM success</td><td class="num">53.55%</td></tr>
         <tr><td>RobustBench clean / noise / FGSM</td><td class="num">87.35% / 87.25% / 66.37%</td></tr>
-        <tr><td>RobustBench CW (same budget)</td><td class="num">0.39% · mean/med ‖δ‖₂ 1.11/0.94</td></tr>
+        <tr><td>RobustBench CW (same budget, full 10k)</td><td class="num">1.47% · mean/med ‖δ‖₂ 1.018/0.806</td></tr>
       </tbody>
     </table>
-    <p>FGSM sweep (standard): 80.53% → 1.54% as ε goes 0 → 8/255. RobustBench FGSM: 66.37% at 8/255 → 26.44% at 32/255.</p>
+    <p>FGSM sweep (standard, pre-retrain baseline still documented in notebook plots): was 80.53% → 1.54% as ε goes 0 → 8/255. RobustBench FGSM: 66.37% at 8/255 → 26.44% at 32/255.</p>
     <div class="critique">
       <strong>Sanity.</strong> Proper CW (not fixed c=1 / 10 steps, and not a 5-step robust shortcut) fully breaks the standard net with small L₂. The robust model still resists FGSM inside its L∞ ball, but unconstrained L₂ CW with the same optimizer budget needs ~8× larger perturbations and then also succeeds — threat-model mismatch, not “CW-immune.”
     </div>
@@ -92,8 +92,24 @@
       </tbody>
     </table>
     <div class="critique">
-      <strong>Sanity.</strong> Fixed training memorizes the center; random-position training generalizes to corners (combined 64.7%). Attack visualisations show the 8×8 square visibly overwriting strokes — not an imperceptible Lₚ attack.
+      <strong>Sanity.</strong> Fixed training memorizes the center; random-position training generalizes to corners (combined ~63–65% single-restart). Attack visualisations show the 8×8 square visibly overwriting strokes — not an imperceptible Lₚ attack.
     </div>
+
+    <p>Best-of-5 restart adversary (same 1000-image subset):</p>
+    <table class="metrics">
+      <thead>
+        <tr><th>Model</th><th>Clean</th><th>Center</th><th>Upper-left</th><th>Lower-right</th><th>All 3</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Clean fine-tune</td><td class="num">99.5</td><td class="num">2.2</td><td class="num">15.8</td><td class="num">18.4</td><td class="num">0.2</td></tr>
+        <tr><td>Fixed-position defense</td><td class="num">98.9</td><td class="num">92.8</td><td class="num">49.1</td><td class="num">32.7</td><td class="num">23.3</td></tr>
+        <tr><td>Random-position defense</td><td class="num">99.4</td><td class="num">54.0</td><td class="num">89.0</td><td class="num">84.6</td><td class="num">47.7</td></tr>
+      </tbody>
+    </table>
+    <div class="critique">
+      <strong>Sanity.</strong> Multi-restart is a stricter protocol: random-position combined accuracy falls to 47.7% (from ~63% single-restart) but still leads fixed-position (23.3%). Conclusion about transfer vs location memorization is unchanged.
+    </div>
+
   </article>
 
   <p class="muted">Source notebooks: <a href="practicals/P01_FGSM_CW.ipynb">P01</a> · <a href="practicals/P02_PGD_Decision_Boundary.ipynb">P02</a> · <a href="practicals/P03_Patch_Attacks.ipynb">P03</a> · also <a href="practicals/results.html">practicals/results.html</a>.</p>

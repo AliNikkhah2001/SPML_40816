@@ -1,0 +1,16 @@
+{
+  "name": "robust",
+  "n": 10000,
+  "acc": 1.47,
+  "l2_mean": 1.017927646636963,
+  "l2_median": 0.8064472079277039,
+  "l2_success_mean": 1.0331144332885742,
+  "params": {
+    "steps": 50,
+    "lr": 0.01,
+    "binary_search_steps": 5
+  },
+  "batch_size": 16,
+  "elapsed_sec": 2843.626058578491,
+  "device": "cuda"
+}

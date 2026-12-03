@@ -1,0 +1,69 @@
+{
+  "n_restarts": 5,
+  "n_test": 1000,
+  "models": {
+    "clean": {
+      "path": "/home/ali/Documents/university/courses/SPML_40816/hw1/practicals/models/mnist_patch/clean.pt",
+      "single_restart": {
+        "clean": 99.5,
+        "pos": [
+          4.1,
+          21.0,
+          22.6
+        ],
+        "robust_all3": 0.5
+      },
+      "multi_restart": {
+        "clean": 99.5,
+        "pos": [
+          2.2,
+          15.8,
+          18.4
+        ],
+        "robust_all3": 0.2
+      }
+    },
+    "fixed_position": {
+      "path": "/home/ali/Documents/university/courses/SPML_40816/hw1/practicals/models/mnist_patch/fixed_position.pt",
+      "single_restart": {
+        "clean": 98.9,
+        "pos": [
+          94.8,
+          55.0,
+          39.7
+        ],
+        "robust_all3": 29.4
+      },
+      "multi_restart": {
+        "clean": 98.9,
+        "pos": [
+          92.8,
+          49.1,
+          32.7
+        ],
+        "robust_all3": 23.3
+      }
+    },
+    "random_position": {
+      "path": "/home/ali/Documents/university/courses/SPML_40816/hw1/practicals/models/mnist_patch/random_position.pt",
+      "single_restart": {
+        "clean": 99.4,
+        "pos": [
+          71.4,
+          92.6,
+          89.4
+        ],
+        "robust_all3": 63.0
+      },
+      "multi_restart": {
+        "clean": 99.4,
+        "pos": [
+          54.0,
+          89.0,
+          84.6
+        ],
+        "robust_all3": 47.7
+      }
+    }
+  }
+}

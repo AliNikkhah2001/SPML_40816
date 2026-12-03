@@ -1,0 +1,16 @@
+{
+  "name": "standard",
+  "n": 10000,
+  "acc": 0.0,
+  "l2_mean": 0.1359507292509079,
+  "l2_median": 0.14018143713474274,
+  "l2_success_mean": 0.1359507292509079,
+  "params": {
+    "steps": 50,
+    "lr": 0.01,
+    "binary_search_steps": 5
+  },
+  "batch_size": 16,
+  "elapsed_sec": 1441.5474526882172,
+  "device": "cuda"
+}
