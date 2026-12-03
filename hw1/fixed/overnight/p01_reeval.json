@@ -1,0 +1,9 @@
+{
+  "clean": 81.46,
+  "noise": 79.43,
+  "fgsm": 3.5,
+  "eps": 0.03137254901960784,
+  "n": 10000,
+  "device": "cuda",
+  "ckpt": "/home/ali/Documents/university/courses/SPML_40816/hw1/practicals/model.pth"
+}

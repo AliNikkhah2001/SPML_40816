@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HW1 practical results (FIXED) — SPML 40816</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="masthead">
+    <a class="brand" href="https://alinikkhah2001.github.io/AI_MSc/">AI MSc</a>
+  </div>
+  <nav class="site" aria-label="Site">
+    <a href="../../../">Course</a>
+    <a href="../../">Homework 1</a>
+    <a href="./results.html" aria-current="page">Practical results (FIXED)</a>
+  </nav>
+  <p class="crumb">Homework 1 · fixed · practicals · P01–P03</p>
+  <h1>Practical simulation results (FIXED regenerations)</h1>
+  <p class="lede">Canonical numbers synced to <code>cw_full10k_results/summary.json</code>, P02/P03 notebook stdout, and overnight P01 re-eval on <code>model.pth</code>. Live tree under <code>hw1/practicals/</code> is unchanged. Seed 42.</p>
+
+  <div class="grid">
+    <article class="wide">
+      <h2>P01 · FGSM and Carlini–Wagner</h2>
+      <p>Notebook: <a href="P01_FGSM_CW.ipynb">P01_FGSM_CW.ipynb</a> (fixed copy)</p>
+      <ul>
+        <li>Own PreActResNet-18: loaded <code>model.pth</code> (10-epoch retrain). Train curve ends at <b>96.62%</b>. Overnight re-eval on this checkpoint: clean <b>81.46%</b>, uniform noise <b>79.43%</b>, FGSM @ ε=8/255 <b>3.50%</b> (full 10k; see <code>overnight/p01_reeval.json</code>). Live notebook still shows stale FGSM <b>1.54%</b> / clean <b>80.53%</b> from pre-retrain outputs.</li>
+        <li>Targeted FGSM success (live notebook, pre-retrain outputs): <b>53.55%</b> — re-measure on fixed tree if submitting against the new checkpoint.</li>
+        <li>CW (binary-search <code>c</code>, 50 steps × 5 searches, <b>full 10k test</b>): accuracy <b>0.00%</b>; mean/median ‖δ‖₂ <b>0.136 / 0.140</b>.</li>
+        <li>Matched-budget note: FGSM at ε=8/255 has mean L₂ ≈ 1.72 on the same protocol — larger L₂ than CW, yet weaker as an untargeted attack.</li>
+        <li>RobustBench FGSM at ε=8/255: Clean <b>87.35%</b> | Noise <b>87.25%</b> | FGSM <b>66.37%</b>. Sweep to 32/255 → <b>26.44%</b>.</li>
+        <li>Robust CW with the <em>same</em> 50×5 budget on <b>full 10k</b>: accuracy <b>1.47%</b>; mean/median ‖δ‖₂ <b>1.018 / 0.806</b>.</li>
+      </ul>
+    </article>
+
+    <article class="wide">
+      <h2>P02 · PGD and the decision boundary</h2>
+      <p>Notebook: <a href="P02_PGD_Decision_Boundary.ipynb">P02_PGD_Decision_Boundary.ipynb</a> (hub ResNet-20; not the P01 PreActResNet-18)</p>
+      <ul>
+        <li>Clean accuracy on evaluated batch: <b>92.6%</b> (237/256).</li>
+        <li>FGSM success among initially correct: <b>84.8%</b>; PGD final-step / any-step success: <b>100%</b>.</li>
+        <li>Only PGD succeeds: <b>36 / 237</b>; only FGSM: 0 / 237; both: 201 / 237.</li>
+        <li>Median margin clean → FGSM: <b>10.21 → −6.01</b>.</li>
+        <li>Endpoint margins — image 7542 (both): FGSM <b>−14.04</b>, PGD <b>−47.36</b>; image 8214 (PGD-only): FGSM <b>+1.08</b>, PGD <b>−18.65</b>.</li>
+        <li>Image 8214: FGSM ray finds no crossing inside ε=8/255; PGD ray crosses ≈3.04/255; first red (wrong) PGD step = 2.</li>
+      </ul>
+    </article>
+
+    <article class="wide">
+      <h2>P03 · Patch attacks</h2>
+      <p>Notebook: <a href="P03_Patch_Attacks.ipynb">P03_Patch_Attacks.ipynb</a></p>
+      <p>Test accuracy (%) under patches (1000-image test subset; <b>single-restart</b>):</p>
+      <table class="data">
+        <thead>
+          <tr><th>Model</th><th>Clean</th><th>Center</th><th>Upper-left</th><th>Lower-right</th><th>All 3</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>clean</td><td>99.5</td><td>3.8</td><td>21.9</td><td>23.6</td><td>0.2</td></tr>
+          <tr><td>fixed position</td><td>98.7</td><td>94.6</td><td>55.5</td><td>40.2</td><td>29.5</td></tr>
+          <tr><td>random position</td><td>99.1</td><td>72.2</td><td>92.0</td><td>88.6</td><td><b>64.7</b></td></tr>
+        </tbody>
+      </table>
+      <p>Same protocol with <b>best-of-5 random restarts</b> (seed 42, n_test=1000; from <code>p03_multirestart_results/summary.json</code>):</p>
+      <table class="data">
+        <thead>
+          <tr><th>Model</th><th>Clean</th><th>Center</th><th>Upper-left</th><th>Lower-right</th><th>All 3</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>clean</td><td>99.5</td><td>2.2</td><td>15.8</td><td>18.4</td><td>0.2</td></tr>
+          <tr><td>fixed position</td><td>98.9</td><td>92.8</td><td>49.1</td><td>32.7</td><td>23.3</td></tr>
+          <tr><td>random position</td><td>99.4</td><td>54.0</td><td>89.0</td><td>84.6</td><td><b>47.7</b></td></tr>
+        </tbody>
+      </table>
+      <p>Multi-restart drops random-position combined accuracy from 64.7% to <b>47.7%</b>; ranking unchanged.</p>
+    </article>
+  </div>
+</div>
+</body>
+</html>
