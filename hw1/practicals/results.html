@@ -18,18 +18,19 @@
   </nav>
   <p class="crumb">Homework 1 · practicals · P01–P03</p>
   <h1>Practical simulation results</h1>
-  <p class="lede">Measured numbers taken from executed notebook cell outputs for P01 (FGSM/CW), P02 (PGD), and P03 (patch attacks).</p>
+  <p class="lede">Measured numbers taken from re-executed notebook cell outputs for P01 (FGSM/CW), P02 (PGD), and P03 (patch attacks). Seed 42 throughout.</p>
 
   <div class="grid">
     <article class="wide">
       <h2>P01 · FGSM and Carlini–Wagner</h2>
       <p>Notebook: <a href="P01_FGSM_CW.ipynb">P01_FGSM_CW.ipynb</a></p>
       <ul>
-        <li>Own PreActResNet-18 training reached ~96.6% train accuracy by epoch 10.</li>
-        <li>Standard (non-robust) model under FGSM: clean <b>80.53%</b> → ε=8/255 <b>1.54%</b>.</li>
-        <li>Targeted FGSM success rate: <b>53.54%</b>.</li>
-        <li>RobustBench model at ε=8/255: Clean <b>87.35%</b> | Noise <b>87.23%</b> | FGSM <b>66.37%</b> | CW <b>76.72%</b>.</li>
-        <li>RobustBench FGSM sweep: 87.35% (0/255) → 66.37% (8/255) → 26.44% (32/255).</li>
+        <li>Own PreActResNet-18: loaded <code>model.pth</code>; prior train curve ends at <b>96.63%</b> (epoch 10). Clean test <b>80.53%</b>.</li>
+        <li>Standard FGSM at ε=8/255: <b>1.54%</b>. Targeted FGSM success: <b>53.55%</b>.</li>
+        <li>CW (binary-search <code>c</code>, 50 steps × 5 searches, n=256 test subset): accuracy <b>0.00%</b>; mean/median ‖δ‖₂ <b>0.131 / 0.133</b>.</li>
+        <li>Matched-budget note: FGSM at ε=8/255 has mean L₂ ≈ 1.72 on the same subset — larger L₂ than CW, yet weaker as an untargeted attack.</li>
+        <li>RobustBench FGSM at ε=8/255: Clean <b>87.35%</b> | Noise <b>87.25%</b> | FGSM <b>66.37%</b>. Sweep to 32/255 → <b>26.44%</b>.</li>
+        <li>Robust CW with the <em>same</em> step budget: subset accuracy <b>0.39%</b>; mean/median ‖δ‖₂ <b>1.11 / 0.94</b> (≈8× standard CW). Prior 5-step CW (~76% left) was under-optimized.</li>
       </ul>
     </article>
 
@@ -38,28 +39,28 @@
       <p>Notebook: <a href="P02_PGD_Decision_Boundary.ipynb">P02_PGD_Decision_Boundary.ipynb</a></p>
       <ul>
         <li>Clean accuracy on evaluated batch: <b>92.6%</b> (237/256).</li>
-        <li>FGSM success among initially correct: <b>84.8%</b>; PGD final-step success: <b>100%</b>.</li>
-        <li>Only PGD succeeds: <b>36 / 237</b>; only FGSM: 0 / 237.</li>
-        <li>One-step PGD matches FGSM (max abs diff 0).</li>
-        <li>Example image 8214: FGSM ray may miss a crossing inside ε=8/255 while PGD crosses (~3.04/255 on that case).</li>
+        <li>FGSM success among initially correct: <b>84.8%</b>; PGD final-step / any-step success: <b>100%</b>.</li>
+        <li>Only PGD succeeds: <b>36 / 237</b>; only FGSM: 0 / 237; both: 201 / 237.</li>
+        <li>Endpoint margins — image 7542 (both): FGSM <b>−14.04</b>, PGD <b>−47.36</b>; image 8214 (PGD-only): FGSM <b>+1.08</b>, PGD <b>−18.65</b>.</li>
+        <li>Image 8214: FGSM ray finds no crossing inside ε=8/255; PGD ray crosses ≈3.04/255; first red (wrong) PGD step = 2.</li>
       </ul>
     </article>
 
     <article class="wide">
       <h2>P03 · Patch attacks</h2>
       <p>Notebook: <a href="P03_Patch_Attacks.ipynb">P03_Patch_Attacks.ipynb</a></p>
-      <p>Test accuracy (%) under patches after fine-tuning:</p>
+      <p>Test accuracy (%) under patches after fine-tuning (1000-image test subset; single-restart attacks):</p>
       <table class="data">
         <thead>
           <tr><th>Model</th><th>Clean</th><th>Center</th><th>Upper-left</th><th>Lower-right</th><th>All 3</th></tr>
         </thead>
         <tbody>
-          <tr><td>clean</td><td>99.7</td><td>6.7</td><td>37.7</td><td>20.2</td><td>1.7</td></tr>
-          <tr><td>fixed position</td><td>98.7</td><td>94.7</td><td>55.0</td><td>34.8</td><td>26.0</td></tr>
-          <tr><td>random position</td><td>99.2</td><td>73.2</td><td>94.5</td><td>86.9</td><td><b>65.2</b></td></tr>
+          <tr><td>clean</td><td>99.5</td><td>3.8</td><td>21.9</td><td>23.6</td><td>0.2</td></tr>
+          <tr><td>fixed position</td><td>98.7</td><td>94.6</td><td>55.5</td><td>40.2</td><td>29.5</td></tr>
+          <tr><td>random position</td><td>99.1</td><td>72.2</td><td>92.0</td><td>88.6</td><td><b>64.7</b></td></tr>
         </tbody>
       </table>
-      <p>Fixed-position defense memorizes the training location (strong at center, weak elsewhere). Random-position training generalizes across corners and retains the best joint accuracy.</p>
+      <p>Fixed-position defense memorizes the training location (strong at center, weak elsewhere). Random-position training generalizes across corners. Adversarial fine-tuning with <code>train_steps=3</code> costs roughly <b>~4×</b> compute per minibatch vs clean updates.</p>
     </article>
   </div>
 </div>

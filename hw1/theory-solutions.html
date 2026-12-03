@@ -71,11 +71,12 @@ $$L(W)=\sup_{x\neq y}\frac{\|Wx-Wy\|_2}{\|x-y\|_2}.$$</p></div>
 <span class="why">Why this is not circular: the spectral norm is defined as that supremum. The problem is asking us to notice that Lipschitz for a linear map is the same object people call $\|W\|_2$.</span>
 </div>
 <div class="step">
-<span class="step-title">3. Connect to singular values through the Gram matrix</span>
-<div class="indent">Form $W^\top W\in\mathbb{R}^{n\times n}$. It is symmetric and positive semidefinite, so it has an orthonormal eigenbasis $v_1,\ldots,v_n$ with eigenvalues $\sigma_1^2\ge\cdots\ge\sigma_r^2\ge 0$ (and zeros if needed). The numbers $\sigma_i\ge 0$ are the singular values of $W$. For any unit vector $v=\sum_i \alpha_i v_i$ (so $\sum_i\alpha_i^2=1$),
+<span class="step-title">3. Upper bound and matching equality via the Gram matrix</span>
+<div class="indent">Form $W^\top W\in\mathbb{R}^{n\times n}$. It is symmetric and positive semidefinite, so it has an orthonormal eigenbasis $v_1,\ldots,v_n$ with eigenvalues $\sigma_1^2\ge\cdots\ge\sigma_r^2\ge 0$ (and zeros if needed). The numbers $\sigma_i\ge 0$ are the singular values of $W$; write $\sigma_{\max}(W)=\sigma_1$. For any unit vector $v=\sum_i \alpha_i v_i$ (so $\sum_i\alpha_i^2=1$),
 $$\|Wv\|_2^2=v^\top W^\top W v=\sum_i\sigma_i^2\alpha_i^2\le\sigma_{\max}(W)^2\sum_i\alpha_i^2=\sigma_{\max}(W)^2.$$
-Equality holds when $v$ is a top right singular vector. Therefore $$\|W\|_2=\sup_{\|v\|_2=1}\|Wv\|_2=\sigma_{\max}(W).$$</div>
-<span class="why">Why Gram / SVD: stretching of lengths is governed by the quadratic form $v^\top W^\top Wv$. The largest eigenvalue of that form is $\sigma_{\max}^2$, so the largest stretch factor is $\sigma_{\max}$.</span>
+Taking square roots, $\|Wv\|_2\le\sigma_{\max}(W)$ for every unit $v$, hence $$\|W\|_2=\sup_{\|v\|_2=1}\|Wv\|_2\le\sigma_{\max}(W).$$
+For the matching lower bound, take the top right singular vector $v_1$ itself: $\|Wv_1\|_2^2=v_1^\top W^\top W v_1=\sigma_{\max}(W)^2$, so $\|Wv_1\|_2=\sigma_{\max}(W)$. Therefore the supremum is at least $\sigma_{\max}(W)$, and we get equality $$\|W\|_2=\sigma_{\max}(W).$$ Combined with steps 1--2, $L(W)=\|W\|_2=\sigma_{\max}(W)$.</div>
+<span class="why">Why both directions: the quadratic form only gives $\le$ for an arbitrary unit vector; to pin the operator norm exactly at $\sigma_{\max}$ you must also exhibit one vector (a top singular vector) that attains that stretch.</span>
 </div>
 <div class="corner">If $W=0$, then $L(W)=0=\|W\|_2=\sigma_{\max}(W)$. If $W$ has a nontrivial kernel, some singular values are zero, but $\sigma_{\max}$ can still be positive — Lipschitz cares only about the worst stretch, not about collapsing directions.</div>
 <div class="final">$L(W)=\|W\|_2=\sigma_{\max}(W)$.</div>
@@ -140,7 +141,7 @@ Equality holds when $v$ is a top right singular vector. Therefore $$\|W\|_2=\sup
 <summary><span class="kind">Answer</span><span class="summary-title">Part (4) — walkthrough</span></summary>
 <div class="qa-body">
 <p><strong>Question.</strong> Entries $W_{ij}\stackrel{\mathrm{iid}}{\sim}\mathcal{N}(0,\sigma^2)$. Using part (3), show that with probability at least $1-\delta$, $\|W\|_2\le\sigma\sqrt{mn}(1+\varepsilon)$ for $\varepsilon\asymp\sqrt{\log(1/\delta)/(mn)}$. Also show $\max_j\|c_j\|_2\gtrsim\sigma(\sqrt{m}+\sqrt{\log n})$ (up to a constant) with probability $1-\delta$ for $\delta$ not too small. Conclude that when $m\asymp n$ the simple bounds leave a $\sqrt{n}$ gap, and explain the init moral.</p>
-<div class="think">Part (3) gave a deterministic ladder. Now the matrix is random Gaussian, so we turn those inequalities into high-probability statements. The cheap upper bound controls $\|W\|_2$ through $\|W\|_F$; a matching-style lower bound on the largest column shows the ladder is dimensionally loose when $m\sim n$.</div>
+<div class="think">Part (3) gave a deterministic ladder. Now the matrix is random Gaussian, so we turn those inequalities into high-probability statements. For the upper bound I want a real concentration argument for $\|G\|_F$ (not a hand-waved $\chi^2$ slogan). For the lower bound I will use independence of columns in two different ways, then compare the scales when $m\sim n$.</div>
 <div class="example">Suppose $m=n=1$ and $W=(w)$ with $w\sim\mathcal{N}(0,\sigma^2)$. Then $\|W\|_2=|w|$ and $\|W\|_F=|w|$, so there is no gap. The interesting phenomenon appears only when many entries interact: the Frobenius norm sees all $mn$ entries, while the spectral norm sees only the loudest direction.</div>
 <div class="step">
 <span class="step-title">1. Reduce to a standard Gaussian matrix</span>
@@ -148,22 +149,37 @@ Equality holds when $v$ is a top right singular vector. Therefore $$\|W\|_2=\sup
 <span class="why">Why this reduction: scaling out $\sigma$ cleans the concentration statement; everything becomes a fact about standard Gaussians.</span>
 </div>
 <div class="step">
-<span class="step-title">2. Concentrate the Frobenius norm</span>
-<div class="indent">Now $\|G\|_F^2=\sum_{i,j}G_{ij}^2\sim\chi^2_{mn}$ with mean $mn$. Chi-squared / sub-exponential concentration gives an absolute constant $c>0$ such that $$\Pr\big(\|G\|_F>\sqrt{mn}\,(1+\varepsilon)\big)\le e^{-c\,mn\,\varepsilon^2}.$$ Choose $\varepsilon\asymp\sqrt{\log(1/\delta)/(mn)}$ so the right-hand side is at most $\delta$. Then with probability at least $1-\delta$, $$\|W\|_2\le\|W\|_F\le\sigma\sqrt{mn}\,(1+\varepsilon).$$</div>
-<span class="why">Why relative deviation $\varepsilon$: for a sum of $mn$ independent squares, typical fluctuations are order $\sqrt{mn}$, so relative error shrinks like $1/\sqrt{mn}$.</span>
+<span class="step-title">2. Concentrate $\|G\|_F$ by a Lipschitz argument</span>
+<div class="indent">View $G$ as a vector in $\mathbb{R}^{mn}$ with i.i.d. standard normal coordinates. The map $f(G)=\|G\|_F$ is $1$-Lipschitz for the Euclidean norm on that space: by the reverse triangle inequality, $\bigl|\|A\|_F-\|B\|_F\bigr|\le\|A-B\|_F$. A standard Gaussian concentration fact for Lipschitz functions then says that for every $t>0$,
+$$\Pr\bigl(\|G\|_F\ge \mathbb{E}\|G\|_F+t\bigr)\le e^{-t^2/2}.$$
+Also $\mathbb{E}\|G\|_F\le\sqrt{\mathbb{E}\|G\|_F^2}=\sqrt{mn}$ (because $\mathrm{Var}(\cdot)\ge 0$ gives $(\mathbb{E} Z)^2\le\mathbb{E} Z^2$ with $Z=\|G\|_F$). Therefore
+$$\Pr\bigl(\|G\|_F>\sqrt{mn}+t\bigr)\le e^{-t^2/2}.$$
+Set $t=\varepsilon\sqrt{mn}$. Then $\Pr\bigl(\|G\|_F>\sqrt{mn}(1+\varepsilon)\bigr)\le e^{-mn\varepsilon^2/2}$. Choosing $\varepsilon\asymp\sqrt{\log(1/\delta)/(mn)}$ makes the right-hand side at most $\delta$. Hence with probability at least $1-\delta$,
+$$\|W\|_2\le\|W\|_F\le\sigma\sqrt{mn}\,(1+\varepsilon).$$</div>
+<span class="why">Why Lipschitz instead of asserting a $\chi^2$ tail: the only property used is that Frobenius norm is $1$-Lipschitz and Gaussians concentrate for Lipschitz maps; the relative scale $\varepsilon\sim 1/\sqrt{mn}$ is exactly $t/\sqrt{mn}$.</span>
 </div>
 <div class="step">
-<span class="step-title">3. Lower scale for the largest column</span>
-<div class="indent">Each column $c_j\sim\mathcal{N}(0,\sigma^2 I_m)$ has $\|c_j\|_2/\sigma$ tightly concentrated near $\sqrt{m}$ (more precisely order $\sqrt{m}$). Among $n$ roughly independent columns, extreme-value theory adds a $\sqrt{\log n}$ bump: with probability $1-\delta$ for $\delta$ not tiny, $$\max_j\|c_j\|_2\gtrsim\sigma\big(\sqrt{m}+\sqrt{\log n}\big).$$ Combined with part (3), this also lower-bounds $\|W\|_2$.</div>
-<span class="why">Why $\sqrt{\log n}$: the maximum of $n$ sub-Gaussian-like norms behaves like the typical size plus a logarithmic extreme-value correction.</span>
+<span class="step-title">3. Lower-bound $\max_j\|c_j\|_2$ in two ways</span>
+<div class="indent">The columns $c_1,\ldots,c_n$ are i.i.d. $\mathcal{N}(0,\sigma^2 I_m)$. Independence gives two simple lower bounds on the maximum.
+
+(i) Column-norm bound. In particular $\max_j\|c_j\|_2\ge\|c_1\|_2$. Now $\mathbb{E}\|c_1\|_2^2=\sigma^2 m$, and $\|c_1\|_2$ concentrates around that scale, so with probability bounded away from zero (and after adjusting constants / $\delta$ not tiny) one has $\|c_1\|_2\gtrsim\sigma\sqrt{m}$. Thus $\max_j\|c_j\|_2\gtrsim\sigma\sqrt{m}$.
+
+(ii) Entrywise extreme-value bound. A column norm dominates every entry of that column, so $\max_j\|c_j\|_2\ge\max_j|W_{1j}|$. The first-row entries $W_{1j}$ are i.i.d. $\mathcal{N}(0,\sigma^2)$, and the maximum of $n$ independent centered Gaussians satisfies $\max_j|W_{1j}|\gtrsim\sigma\sqrt{2\log n}$ with probability $1-\delta$ for $\delta$ not too small (the usual Gaussian tail / extreme-value scale). Hence $\max_j\|c_j\|_2\gtrsim\sigma\sqrt{2\log n}$.
+
+Combining (i) and (ii), $$\max_j\|c_j\|_2\gtrsim\sigma\bigl(\sqrt{m}+\sqrt{\log n}\bigr)$$ up to an absolute constant factor. Part (3) then also lower-bounds $\|W\|_2$ by the same quantity.</div>
+<span class="why">Why two bounds: the $\sqrt{m}$ piece is ``a typical column is already large''; the $\sqrt{\log n}$ piece is ``among $n$ independent Gaussians, some entry is large.'' Independence lets you keep both without a union-bound disaster for moderate $\delta$.</span>
 </div>
 <div class="step">
-<span class="step-title">4. The $\sqrt{n}$ gap and the init moral</span>
-<div class="indent">Random matrix theory (Gordon / Marchenko–Pastur heuristics) says the true typical scale is $$\|W\|_2\sim\sigma(\sqrt{m}+\sqrt{n}).$$ When $m\asymp n$ this is $\asymp\sigma\sqrt{n}$, while the simple Frobenius bound is $\sigma\sqrt{mn}\asymp\sigma n$. Their ratio is order $\sqrt{n}$.</div>
-<span class="why">Init moral: if you pick $\sigma$ so a Frobenius/entry heuristic suggests $L(W)\approx 1$, the actual Lipschitz constant can be off by $\sim\sqrt{n}$, causing exploding or vanishing signals. Prefer spectral control (orthogonal / scaled-isometry init).</span>
+<span class="step-title">4. The $\sqrt{n}$ gap between the two bounds we derived</span>
+<div class="indent">We now have, on a high-probability event,
+$$\sigma\bigl(\sqrt{m}+\sqrt{\log n}\bigr)\;\lesssim\;\max_j\|c_j\|_2\;\le\;\|W\|_2\;\le\;\|W\|_F\;\le\;\sigma\sqrt{mn}\,(1+\varepsilon).$$
+When $m\asymp n$ and $\varepsilon$ is small, the upper bound is order $\sigma n$, while the lower bound is order $\sigma\sqrt{n}$. Their ratio is order $\sqrt{n}$: the elementary Frobenius ladder leaves a $\sqrt{n}$ dimensional gap. (Sharper random-matrix bounds close most of that gap, but the homework only asked us to see that the simple bounds themselves are that far apart.)
+
+Init moral: if you pick $\sigma$ so a Frobenius / entry heuristic suggests $L(W)\approx 1$, the actual Lipschitz constant can be off by $\sim\sqrt{n}$. Prefer spectral control (orthogonal / scaled-isometry init).</div>
+<span class="why">Why emphasize ``the two bounds we derived'': the gap is already visible from part (3) plus Gaussian estimates, without quoting a sharp spectral-norm theorem.</span>
 </div>
-<div class="corner">If $m=1$ and $n$ is large, $\|W\|_2$ really is comparable to $\sigma\sqrt{\log n}$ (max of $n$ Gaussians), and the Frobenius bound $\sigma\sqrt{n}$ is still loose — but the interesting square-case gap $\sqrt{n}$ is the one the handout highlights for deep linear layers.</div>
-<div class="final">W.p. $\ge 1-\delta$: $\|W\|_2\le\sigma\sqrt{mn}(1+\varepsilon)$ with $\varepsilon\asymp\sqrt{\log(1/\delta)/(mn)}$. Also $\max_j\|c_j\|_2\gtrsim\sigma(\sqrt{m}+\sqrt{\log n})$. When $m\asymp n$ the crude upper bound is $\asymp\sqrt{n}$ times too large — use spectral/orthogonal init.</div>
+<div class="corner">If $m=1$ and $n$ is large, the entrywise lower bound $\sigma\sqrt{2\log n}$ is the truthful scale of $\|W\|_2$, while Frobenius still gives $\sigma\sqrt{n}$ — again a gap, just not the square-case $\sqrt{n}$ the handout highlights for deep linear layers.</div>
+<div class="final">W.p. $\ge 1-\delta$: $\|W\|_2\le\sigma\sqrt{mn}(1+\varepsilon)$ with $\varepsilon\asymp\sqrt{\log(1/\delta)/(mn)}$, via $1$-Lipschitz concentration of $\|G\|_F$. Also $\max_j\|c_j\|_2\gtrsim\sigma(\sqrt{m}+\sqrt{\log n})$ from $\|c_1\|_2$ and $\max_j|W_{1j}|$. When $m\asymp n$ the crude upper bound is $\asymp\sqrt{n}$ times larger than that lower bound — use spectral/orthogonal init.</div>
 </div>
 </details>
 </section>
@@ -229,7 +245,7 @@ Unit ball $B_p^d=\{x:\|x\|_p\le 1\}$.</p></div>
 <summary><span class="kind">Answer</span><span class="summary-title">Part (3) — walkthrough</span></summary>
 <div class="qa-body">
 <p><strong>Question.</strong> Show that most of the volume of the Euclidean unit ball $B_2^d$ is concentrated in a shell of thickness $1/d$ just inside its boundary.</p>
-<div class="think">High-dimensional balls are hollow: almost all volume sits near the skin. ``Thickness $1/d$'' is a concrete shell $\{1-1/d\le\|x\|_2\le 1\}$, and ``most'' will mean a constant fraction bounded away from zero (in fact $\to 1-1/e$).</div>
+<div class="think">High-dimensional balls are hollow: almost all volume sits near the skin. ``Thickness $1/d$'' means the shell $\{1-1/d\le\|x\|_2\le 1\}$. I want a statement for every dimension $d$, not only the $d\to\infty$ limit: show that the inner fraction $(1-1/d)^d$ is increasing and at most $1/e$, so the shell fraction is always at least $1-1/e$.</div>
 <div class="example">Volume of a radius-$r$ Euclidean ball scales like $r^d$. In $d=1$, the ``ball'' $[-1,1]$ has half its length outside $[-1/2,1/2]$, already a large edge fraction. As $d$ grows the effect sharpens dramatically because of the $r^d$ factor.</div>
 <div class="step">
 <span class="step-title">1. Volume scaling</span>
@@ -237,17 +253,20 @@ Unit ball $B_p^d=\{x:\|x\|_p\le 1\}$.</p></div>
 <span class="why">Why: the ball is a scaled copy of the unit ball under the linear map $x\mapsto r x$, whose determinant absolute value is $r^d$.</span>
 </div>
 <div class="step">
-<span class="step-title">2. Inner ball of radius $1-1/d$</span>
-<div class="indent">Its volume fraction is $(1-1/d)^d$. As $d\to\infty$, $(1-1/d)^d\to e^{-1}$.</div>
-<span class="why">Classic calculus limit: $(1-a/d)^d\to e^{-a}$ with $a=1$.</span>
+<span class="step-title">2. Inner fraction $a_d=(1-1/d)^d$ increases to $1/e$</span>
+<div class="indent">For integer $d\ge 2$ set $a_d=(1-1/d)^d$ (and $a_1=0$). Take logarithms: $\log a_d=d\log(1-1/d)$. The Taylor series $\log(1-u)=-\sum_{k\ge 1}u^k/k$ for $u\in(0,1)$ gives
+$$d\log\Bigl(1-\frac1d\Bigr)=d\Bigl(-\sum_{k\ge 1}\frac1{k\,d^k}\Bigr)=-\sum_{k\ge 1}\frac1{k\,d^{k-1}}=-1-\frac1{2d}-\frac1{3d^2}-\cdots.$$
+Every term after $-1$ becomes less negative as $d$ grows, so $d\log(1-1/d)$ is strictly increasing in $d$ and tends to $-1$. Therefore $(a_d)_{d\ge 2}$ is strictly increasing and $a_d\uparrow e^{-1}$. In particular $a_d\le 1/e$ for every $d\ge 1$.</div>
+<span class="why">Why the series helps: you see the limit $-1$ and the monotonicity in one stroke, without treating the large-$d$ limit as a black box.</span>
 </div>
 <div class="step">
-<span class="step-title">3. Shell fraction</span>
-<div class="indent">The complementary shell $\{1-1/d\le\|x\|_2\le 1\}$ therefore has volume fraction $1-(1-1/d)^d\to 1-e^{-1}\approx 0.63$.</div>
-<span class="why">So even a thin $1/d$ peel already holds a majority of the volume — high-$d$ balls are orange peels, not potatoes.</span>
+<span class="step-title">3. Shell fraction for every $d$</span>
+<div class="indent">The complementary shell $\{1-1/d\le\|x\|_2\le 1\}$ has volume fraction $1-a_d=1-(1-1/d)^d$. Because $a_d\le 1/e$, we get
+$$1-(1-1/d)^d\;\ge\;1-\frac1e\approx 0.632$$ for every $d\ge 1$ (with room to spare for $d=1,2$). As $d\to\infty$ the same quantity tends to $1-1/e$ from above.</div>
+<span class="why">So even a thin $1/d$ peel already holds a majority of the volume in every dimension — not merely in the limit. High-$d$ balls are orange peels, not potatoes.</span>
 </div>
-<div class="corner">For small $d$ the statement is softer: $d=2$ gives shell fraction $1-(1/2)^2=3/4$, still large, but the asymptotic slogan ``thickness $1/d$'' is really a high-$d$ story.</div>
-<div class="final">Shell fraction $1-(1-1/d)^d\to 1-1/e$: most volume lies in a thickness-$1/d$ outer shell.</div>
+<div class="corner">For $d=2$, $a_2=(1/2)^2=1/4$ and the shell fraction is $3/4>1-1/e$. The asymptotic slogan ``thickness $1/d$'' is sharpest at large $d$, but the $\ge 1-1/e$ lower bound already holds uniformly.</div>
+<div class="final">Shell fraction $1-(1-1/d)^d\ge 1-1/e$ for every $d\ge 1$, because $(1-1/d)^d$ increases to $1/e$. Most volume lies in a thickness-$1/d$ outer shell.</div>
 </div>
 </details>
 <details class="qa a">
@@ -336,11 +355,14 @@ $L(z,y)=\log(1+\exp[-y(w^\top z+b)])$, constraint $\|\delta\|_p\le\varepsilon$. 
 </div>
 <div class="step">
 <span class="step-title">5. Distance to the boundary</span>
-<div class="indent">The $\ell_p$ distance from $x$ to the hyperplane $\{z:w^\top z+b=0\}$ is $r_p=m/\|w\|_q$. Then: if $\varepsilon<r_p$ no feasible $\delta$ can reach score $0$ (label safe); if $\varepsilon=r_p$ one can reach the boundary; if $\varepsilon>r_p$ one can strictly flip the sign.</div>
-<span class="why">Why $m/\|w\|_q$: you need $y w^\top\delta=-m$ with smallest $\|\delta\|_p$, and that minimal norm is $m/\|w\|_q$ by the same dual-norm identity.</span>
+<div class="indent">The $\ell_p$ distance from $x$ to the hyperplane $\{z:w^\top z+b=0\}$ is $r_p=m/\|w\|_q$. The worst-case margin under $\|\delta\|_p\le\varepsilon$ is $m-\varepsilon\|w\|_q$. Comparing $\varepsilon$ to $r_p$:
+if $\varepsilon<r_p$ then $m-\varepsilon\|w\|_q>0$ (label safe);
+if $\varepsilon=r_p$ then $m-\varepsilon\|w\|_q=0$ — the margin can reach a tie at the decision boundary, but it cannot go negative under this budget;
+if $\varepsilon>r_p$ then the margin can become strictly negative (hard label flips).</div>
+<span class="why">Why $m/\|w\|_q$: you need $y w^\top\delta=-m$ with smallest $\|\delta\|_p$, and that minimal norm is $m/\|w\|_q$ by the same dual-norm identity. At exactly $\varepsilon=r_p$ you can cancel the margin but not overshoot it.</span>
 </div>
-<div class="corner">At $\varepsilon=r_p$ the score can be driven to exactly $0$. Depending on how $\mathrm{sign}(0)$ is defined, this may count as a non-strict flip; the handout asks you to treat boundary reachability separately from a strict label change.</div>
-<div class="final">$\max L=\log(1+e^{-m+\varepsilon\|w\|_q})$ with dual pair $(p,q)$; FGSM is $L_\infty$-optimal; $r_p=m/\|w\|_q$ with safe / boundary / flip regimes for $\varepsilon\lessgtr r_p$.</div>
+<div class="corner">At $\varepsilon=r_p$ the score can be driven to exactly $0$ (a tie). Depending on how $\mathrm{sign}(0)$ is defined, that may or may not count as a ``flip,'' but the signed margin itself does not become negative unless $\varepsilon>r_p$. Treat boundary reachability separately from a strict label change.</div>
+<div class="final">$\max L=\log(1+e^{-m+\varepsilon\|w\|_q})$ with dual pair $(p,q)$; FGSM is $L_\infty$-optimal; $r_p=m/\|w\|_q$. For $\varepsilon=r_p$ the margin can hit $0$ (tie) but not go negative; strict flips need $\varepsilon>r_p$.</div>
 </div>
 </details>
 <details class="qa a">
@@ -348,7 +370,7 @@ $L(z,y)=\log(1+\exp[-y(w^\top z+b)])$, constraint $\|\delta\|_p\le\varepsilon$. 
 <div class="qa-body">
 <p><strong>Question.</strong> Rescale parameters to $(cw,cb)$ for $c>0$. Show predictions and distance to the boundary stay the same, while $\|\nabla_x L_c(x,y)\|_2\to 0$ as $c\to 0^+$ and as $c\to\infty$. What limitation does this reveal?</p>
 <div class="think">Positive rescaling does not move the decision hyperplane, so geometry is invariant. But logistic gradients depend on confidence, which does change with $c$. Gradient size can therefore look ``small'' without any robustness gain.</div>
-<div class="example">Keep $w=1$, $b=0$, $x=1$, $y=1$. Distance $r_2=1$ for every $c$. The gradient factor is $c\cdot\pi(c)$ with $\pi(c)=e^{-c}/(1+e^{-c})$. At $c=0.01$ this is tiny because $c$ is tiny; at $c=20$ it is tiny because $\pi(c)$ is exponentially small.</div>
+<div class="example">Keep $w=1$, $b=0$, $x=1$, $y=1$. Distance $r_2=1$ for every $c$. Write $\sigma(u)=1/(1+e^{-u})$ for the sigmoid. Then $\|\nabla_x L_c\|_2=c\|w\|_2\,\sigma(-c\cdot m)=c\,\sigma(-c)$. At $c=0.01$ this is tiny because $c$ is tiny; at $c=20$ it is tiny because $\sigma(-20)$ is exponentially small.</div>
 <div class="step">
 <span class="step-title">1. Predictions invariant</span>
 <div class="indent">Replace $(w,b)$ by $(cw,cb)$ with $c>0$. Then $\mathrm{sign}(cw^\top x+cb)=\mathrm{sign}(w^\top x+b)$, so hard predictions are unchanged.</div>
@@ -361,8 +383,10 @@ $L(z,y)=\log(1+\exp[-y(w^\top z+b)])$, constraint $\|\delta\|_p\le\varepsilon$. 
 </div>
 <div class="step">
 <span class="step-title">3. Gradient vanishes at both extremes</span>
-<div class="indent">The logistic input gradient is $\nabla_x L_c=-y\cdot c\cdot\pi(c)\cdot w$ with $\pi(c)=\frac{e^{-c m}}{1+e^{-c m}}$. As $c\to 0^+$, the prefactor $c\pi(c)\to 0$. As $c\to\infty$ with $m>0$, $\pi(c)$ decays like $e^{-cm}$ and again $c\pi(c)\to 0$.</div>
-<span class="why">Small $c$: everything is scaled down. Large $c$: the model is extremely confident, so logistic gradients saturate to zero.</span>
+<div class="indent">Let $\sigma(u)=1/(1+e^{-u})$ denote the logistic sigmoid. For parameters $(cw,cb)$ the signed margin is $c\cdot m$, and the input gradient is $\nabla_x L_c=-y\cdot c\cdot\sigma(-c\cdot m)\cdot w$. Taking Euclidean norms,
+$$\|\nabla_x L_c\|_2=c\,\|w\|_2\,\sigma(-c\cdot m).$$
+As $c\to 0^+$, the prefactor $c\,\sigma(-c m)\to 0$. As $c\to\infty$ with $m>0$, $\sigma(-c m)=e^{-c m}/(1+e^{-c m})$ decays like $e^{-cm}$, so again $c\,\sigma(-c m)\to 0$.</div>
+<span class="why">Small $c$: everything is scaled down. Large $c$: the model is extremely confident, so logistic gradients saturate to zero. Writing the $\sigma(-c\cdot m)$ factor makes both limits visible in one formula.</span>
 </div>
 <div class="step">
 <span class="step-title">4. Limitation</span>
@@ -370,7 +394,7 @@ $L(z,y)=\log(1+\exp[-y(w^\top z+b)])$, constraint $\|\delta\|_p\le\varepsilon$. 
 <span class="why">Moral for attack/defense metrics: look at margins / certified radii, not raw gradient norms.</span>
 </div>
 <div class="corner">If $m=0$ (already on the boundary), the $c\to\infty$ vanishing argument fails because confidence does not grow. The problem assumes $m>0$.</div>
-<div class="final">Predictions and $r_p$ are invariant under $(w,b)\mapsto(cw,cb)$; $\|\nabla_x L_c\|\to 0$ as $c\to 0^+$ and $c\to\infty$. Gradient size $\neq$ robustness.</div>
+<div class="final">Predictions and $r_p$ are invariant under $(w,b)\mapsto(cw,cb)$; $\|\nabla_x L_c\|_2=c\|w\|_2\,\sigma(-c\cdot m)\to 0$ as $c\to 0^+$ and as $c\to\infty$. Gradient size $\neq$ robustness.</div>
 </div>
 </details>
 <details class="qa a">
@@ -390,9 +414,13 @@ $L(z,y)=\log(1+\exp[-y(w^\top z+b)])$, constraint $\|\delta\|_p\le\varepsilon$. 
 <span class="why">Strict convexity is the cleanest uniqueness proof; the monotone crossing picture makes positivity obvious.</span>
 </div>
 <div class="step">
-<span class="step-title">3. Monotone in $\lambda$</span>
-<div class="indent">Implicit differentiation of $2\lambda w=1/(1+e^w)$ shows $dw/d\lambda<0$: stronger weight decay pulls $w$ toward $0$.</div>
-<span class="why">Intuition: increasing $\lambda$ steepens the left line $2\lambda w$, so it intersects the decreasing right-hand curve at a smaller $w$.</span>
+<span class="step-title">3. Monotone in $\lambda$ by implicit differentiation</span>
+<div class="indent">Write the critical-point equation as $2\lambda w=h(w)$ with $h(w)=1/(1+e^{w})$. Then $h'(w)=-e^{w}/(1+e^{w})^2<0$. Differentiate both sides in $\lambda$, treating $w=w(\lambda)$:
+$$2w+2\lambda w'=h'(w)\,w'.$$
+Rearrange: $2w=w'\bigl(h'(w)-2\lambda\bigr)$, so
+$$w'(\lambda)=\frac{-2w}{2\lambda-h'(w)}.$$
+Here $w=w_\lambda>0$. Because $h'<0$, the denominator satisfies $2\lambda-h'(w)=2\lambda+|h'(w)|>0$. Therefore $w'(\lambda)<0$: stronger weight decay pulls $w$ toward $0$.</div>
+<span class="why">Why this formula: the $h'$ term comes from the chain rule on the logistic side. The sign of $h'$ is what makes the denominator safely positive, so the negativity of $w'$ is not a handwave.</span>
 </div>
 <div class="step">
 <span class="step-title">4. Geometric distance does not grow</span>
@@ -400,7 +428,7 @@ $L(z,y)=\log(1+\exp[-y(w^\top z+b)])$, constraint $\|\delta\|_p\le\varepsilon$. 
 <span class="why">Weight decay changed the parameterization, not the geometry, for this homogeneous linear setup. $L_2$ regularization $\neq$ automatic robustness.</span>
 </div>
 <div class="corner">If a bias $b$ were free and data were not centered through the origin, weight decay could interact with the intercept differently. Here $b=0$ is fixed and the two points are symmetric, so the geometry is scale-invariant.</div>
-<div class="final">Unique $w_\lambda>0$ decreases in $\lambda$; geometric distances stay $1$ — shrinking $\|w\|$ does not buy robustness here.</div>
+<div class="final">Unique $w_\lambda>0$ with $w'(\lambda)=-2w/(2\lambda-h'(w))<0$ (since $h'<0$); geometric distances stay $1$ — shrinking $\|w\|$ does not buy robustness here.</div>
 </div>
 </details>
 </section>
@@ -417,27 +445,28 @@ $L(z,y)=\log(1+\exp[-y(w^\top z+b)])$, constraint $\|\delta\|_p\le\varepsilon$. 
 <div class="think">FGSM maximizes the linear approximation of $L$. Taylor with remainder turns that into a real increase guarantee, minus a curvature penalty, and also bounds how far FGSM can be from a true maximizer.</div>
 <div class="example">If $L$ is exactly linear, then $M=0$, FGSM is optimal, the increase equals $\varepsilon\|g\|_1$, and the optimality gap is $0$. Curvature is the only reason FGSM can underperform or even fail to increase $L$.</div>
 <div class="step">
-<span class="step-title">1. Taylor with controlled remainder</span>
-<div class="indent">Lagrange form: $$L(x+\delta)=L(x)+\langle g,\delta\rangle+\tfrac12\delta^\top\nabla^2 L(\xi)\delta.$$ If $\|\nabla^2 L\|_{2\to 2}\le M$, the absolute remainder is $\le\tfrac{M}{2}\|\delta\|_2^2$. Under $\|\delta\|_\infty\le\varepsilon$ we have $\|\delta\|_2^2\le d\varepsilon^2$, so the remainder is at most $\tfrac{M}{2}d\varepsilon^2$.</div>
-<span class="why">Why $\|\delta\|_2^2\le d\varepsilon^2$: each of $d$ coordinates is at most $\varepsilon$ in absolute value.</span>
+<span class="step-title">1. Feasibility of the FGSM step</span>
+<div class="indent">Let $g=\nabla L(x)\neq 0$ and $\delta_F=\varepsilon\,\mathrm{sign}(g)$. Each coordinate satisfies $|(\delta_F)_i|=\varepsilon|\mathrm{sign}(g_i)|\le\varepsilon$, so $\|\delta_F\|_\infty\le\varepsilon$. By the standing assumption $B_\infty(x,\varepsilon)\subseteq[0,1]^d$, the point $x+\delta_F$ stays inside the box, hence $\delta_F$ is feasible for $C=B_\infty(x,\varepsilon)\cap[0,1]^d$.</div>
+<span class="why">Why check feasibility first: the Taylor comparison only competes among feasible perturbations; $\varepsilon\,\mathrm{sign}(g)$ is the $\ell_\infty$-linear maximizer and it really does lie in the ball.</span>
 </div>
 <div class="step">
-<span class="step-title">2. Lower-bound the FGSM increase</span>
-<div class="indent">For $\delta_F=\varepsilon\mathrm{sign}(g)$ one has $\langle g,\delta_F\rangle=\varepsilon\|g\|_1$. Therefore $$L(x+\delta_F)-L(x)\ge\varepsilon\|g\|_1-\tfrac{M}{2}d\varepsilon^2$$.</div>
-<span class="why">Linear gain minus worst-case curvature penalty.</span>
+<span class="step-title">2. Taylor with controlled remainder on a convex segment</span>
+<div class="indent">Lagrange form: $$L(x+\delta)=L(x)+\langle g,\delta\rangle+\tfrac12\delta^\top\nabla^2 L(\xi)\delta$$ for some $\xi$ on the segment between $x$ and $x+\delta$. The $\ell_\infty$ ball $B_\infty(x,\varepsilon)$ is convex, so that whole segment stays inside the ball (where $\|\nabla^2 L\|_{2\to 2}\le M$ is assumed). Thus the absolute remainder is $\le\tfrac{M}{2}\|\delta\|_2^2$. Under $\|\delta\|_\infty\le\varepsilon$ we have $\|\delta\|_2^2\le d\varepsilon^2$, so the remainder is at most $\tfrac{M}{2}d\varepsilon^2$.</div>
+<span class="why">Why convexity matters: without it, the intermediate $\xi$ might leave the region where the Hessian bound holds. The $\ell_\infty$ ball being convex closes that gap.</span>
 </div>
 <div class="step">
-<span class="step-title">3. Optimality gap vs a true maximizer</span>
-<div class="indent">For any feasible $\delta$, $\langle g,\delta\rangle\le\varepsilon\|g\|_1$, hence $$L(x+\delta)-L(x)\le\varepsilon\|g\|_1+\tfrac{M}{2}d\varepsilon^2.$$ Apply to a maximizer $\delta^\star$ and subtract the FGSM lower bound: $$0\le L(x+\delta^\star)-L(x+\delta_F)\le Md\varepsilon^2$$.</div>
-<span class="why">The gap is $O(d\varepsilon^2)$ controlled by Hessian size — small $\varepsilon$ makes the linear attack nearly optimal.</span>
+<span class="step-title">3. FGSM increase and optimality gap</span>
+<div class="indent">For $\delta_F=\varepsilon\mathrm{sign}(g)$ one has $\langle g,\delta_F\rangle=\varepsilon\|g\|_1$. Therefore $$L(x+\delta_F)-L(x)\ge\varepsilon\|g\|_1-\tfrac{M}{2}d\varepsilon^2.$$
+For any feasible $\delta$, $\langle g,\delta\rangle\le\varepsilon\|g\|_1$, hence $$L(x+\delta)-L(x)\le\varepsilon\|g\|_1+\tfrac{M}{2}d\varepsilon^2.$$ Apply to a maximizer $\delta^\star$ and subtract the FGSM lower bound: $$0\le L(x+\delta^\star)-L(x+\delta_F)\le Md\varepsilon^2.$$</div>
+<span class="why">Linear gain minus / plus worst-case curvature. The gap is $O(d\varepsilon^2)$ — small $\varepsilon$ makes the linear attack nearly optimal.</span>
 </div>
 <div class="step">
-<span class="step-title">4. Sufficient vs necessary</span>
-<div class="indent">A sufficient condition for a strict increase under FGSM is $\varepsilon\|g\|_1>\tfrac{M}{2}d\varepsilon^2$, i.e. $\|g\|_1>\tfrac{M}{2}d\varepsilon$. It is not necessary: the true increase can still be positive when this lower bound is nonpositive, because the remainder bound need not be tight.</div>
-<span class="why">Sufficient means ``our estimate is positive''; the actual function could increase even when the estimate is negative.</span>
+<span class="step-title">4. Sufficient vs necessary, with a counterexample</span>
+<div class="indent">A sufficient condition for a strict increase under FGSM is $\varepsilon\|g\|_1>\tfrac{M}{2}d\varepsilon^2$, i.e. $\|g\|_1>\tfrac{M}{2}d\varepsilon$: then the Taylor lower bound is already positive. It is not necessary. Counterexample in $d=1$: take $\varepsilon=1$, $g=1$, true Hessian $\kappa=-1$ along the segment (so the true increase is $1-\tfrac12=\tfrac12>0$), but only a loose curvature certificate $M=4$. Then $\|g\|_1=1\le \tfrac{M}{2}d\varepsilon=2$, so the sufficient condition fails, yet FGSM still strictly increases the loss. The remainder bound used $M$, not the smaller true curvature.</div>
+<span class="why">Sufficient means ``our estimate is positive''; the actual function can still increase when a pessimistic $M$ makes the estimate nonpositive.</span>
 </div>
 <div class="corner">If $g=0$, FGSM returns $\delta_F=0$ under the $\mathrm{sign}(0)=0$ convention and the linear gain term vanishes — the bounds become uninformative, which is why the handout assumes $g\neq 0$.</div>
-<div class="final">$L(x+\delta_F)-L(x)\ge\varepsilon\|g\|_1-\tfrac{M}{2}d\varepsilon^2$ and $0\le L(x+\delta^\star)-L(x+\delta_F)\le Md\varepsilon^2$. Sufficient (not necessary) for a strict increase: $\|g\|_1>\tfrac{M}{2}d\varepsilon$.</div>
+<div class="final">$\delta_F$ is feasible; $L(x+\delta_F)-L(x)\ge\varepsilon\|g\|_1-\tfrac{M}{2}d\varepsilon^2$ and $0\le L(x+\delta^\star)-L(x+\delta_F)\le Md\varepsilon^2$ (Taylor on the convex $\ell_\infty$ segment). Sufficient (not necessary) for a strict increase: $\|g\|_1>\tfrac{M}{2}d\varepsilon$.</div>
 </div>
 </details>
 <details class="qa a">
@@ -447,27 +476,27 @@ $L(z,y)=\log(1+\exp[-y(w^\top z+b)])$, constraint $\|\delta\|_p\le\varepsilon$. 
 <div class="think">A concrete concave quadratic where a large sign-step overshoots the peak. Numerics first, morals second.</div>
 <div class="example">Before iterating, note $L'(z)=10-16z$ and $L''(z)=-16<0$, so $L$ is strictly concave on $[0,1]$ with critical point at $z=10/16=5/8$.</div>
 <div class="step">
-<span class="step-title">1. Set up PGD</span>
-<div class="indent">Here $C=[0,1]$. PGD uses $x^{(k+1)}=\Pi_C\big(x^{(k)}+\alpha\mathrm{sign}(L'(x^{(k)}))\big)$ with $\alpha=\varepsilon=1/2$.</div>
-<span class="why">Projection onto $[0,1]$ is ordinary clipping.</span>
+<span class="step-title">1. Identify the feasible set $C$</span>
+<div class="indent">Here $x=1/2$ and $\varepsilon=1/2$, so $B_\infty(x,\varepsilon)=[x-\varepsilon,x+\varepsilon]=[0,1]$. Intersecting with the domain box $[0,1]$ does nothing: $C=B_\infty(x,\varepsilon)\cap[0,1]=[0,1]$. PGD therefore projects onto $[0,1]$ by ordinary clipping: $$x^{(k+1)}=\Pi_{[0,1]}\bigl(x^{(k)}+\alpha\,\mathrm{sign}(L'(x^{(k)}))\bigr)$$ with $\alpha=\varepsilon=1/2$ and $x^{(0)}=1/2$.</div>
+<span class="why">Why spell out $C=[0,1]$ before projecting: the general template is $C=B_\infty(x,\varepsilon)\cap[0,1]^d$; in this scalar example the two constraints coincide, so clipping to $[0,1]$ is exactly $\Pi_C$.</span>
 </div>
 <div class="step">
-<span class="step-title">2. Iterate 0 to 1 (FGSM step)</span>
-<div class="indent">$x^{(0)}=1/2$, $L(1/2)=1+10\cdot\tfrac12-8\cdot\tfrac14=1+5-2=4$. Gradient $L'(1/2)=10-8=2>0$, so $$x^{(1)}=\Pi_{[0,1]}(1/2+1/2)=\Pi(1)=1,\qquad L(1)=1+10-8=3.$$ One-step FGSM decreased the loss ($4\to 3$).</div>
+<span class="step-title">2. First PGD step (FGSM)</span>
+<div class="indent">At the start, $x^{(0)}=1/2$ and $L(1/2)=1+10\cdot\tfrac12-8\cdot\tfrac14=1+5-2=4$. Gradient $L'(1/2)=10-16\cdot\tfrac12=2>0$, so $$x^{(1)}=\Pi_{[0,1]}(1/2+1/2)=1,\qquad L(1)=1+10-8=3.$$ One-step FGSM decreased the loss ($4\to 3$).</div>
 <span class="why">The sign step jumped past the peak at $5/8$ all the way to the right endpoint.</span>
 </div>
 <div class="step">
-<span class="step-title">3. Iterate 1 to 2 to 3</span>
-<div class="indent">$L'(1)=10-16=-6<0$, so $$x^{(2)}=\Pi(1-1/2)=\Pi(1/2)=1/2,\qquad L=4.$$ Then the same ascent as step 0 gives $x^{(3)}=1$, $L=3$. The trajectory oscillates $1/2\leftrightarrow 1$.</div>
-<span class="why">More steps do not improve the final iterate — they bounce.</span>
+<span class="step-title">3. Next two iterates</span>
+<div class="indent">Now $L'(1)=10-16=-6<0$, so $$x^{(2)}=\Pi_{[0,1]}(1-1/2)=1/2,\qquad L(1/2)=4.$$ The same ascent as the first step then gives $$x^{(3)}=\Pi_{[0,1]}(1/2+1/2)=1,\qquad L(1)=3.$$ So the first three PGD iterates are $x^{(1)}=1$, $x^{(2)}=1/2$, $x^{(3)}=1$ with losses $3,4,3$. The trajectory oscillates $1/2\leftrightarrow 1$ thereafter.</div>
+<span class="why">More steps do not improve the final iterate — they bounce. Keep the labeling as post-update iterates $(x^{(1)},x^{(2)},x^{(3)})$, not the initialization.</span>
 </div>
 <div class="step">
 <span class="step-title">4. True maximum</span>
-<div class="indent">Set $L'=0$: $z=5/8$. Then $$L(5/8)=1+10\cdot\frac{5}{8}-8\cdot\frac{25}{64}=1+\frac{50}{8}-\frac{200}{64}=1+6.25-3.125=4.125=\frac{33}{8}.$$ Never visited by this PGD trajectory.</div>
-<span class="why">Moral: FGSM need not increase loss; more PGD steps need not help; large $\alpha$ plus concavity causes overshoot.</span>
+<div class="indent">Set $L'=0$: $10-16z=0$ gives $z=5/8\in[0,1]=C$. Then $$L(5/8)=1+10\cdot\frac{5}{8}-8\cdot\frac{25}{64}=1+\frac{50}{8}-\frac{200}{64}=1+\frac{25}{4}-\frac{25}{8}=\frac{8}{8}+\frac{50}{8}-\frac{25}{8}=\frac{33}{8}.$$ Never visited by this PGD trajectory. Moral: FGSM need not increase loss; more PGD steps need not help; large $\alpha$ plus concavity causes overshoot.</div>
+<span class="why">The global max on $C$ is interior; sign-PGD with step $1/2$ cannot land on $5/8$.</span>
 </div>
 <div class="corner">If one chose a tiny step size $\alpha\ll 1$, PGD could climb toward $5/8$ instead of jumping to the boundary. The failure mode is about step size interacting with curvature, not about PGD being ``wrong'' as an algorithm family.</div>
-<div class="final">Iterates $1/2,1,1/2$ (and then $1$ again) with losses $4,3,4$; global max $33/8=4.125$ at $5/8$. FGSM can decrease loss; more PGD steps need not improve the final point.</div>
+<div class="final">With $C=[0,1]$, the first three PGD iterates are $1,\,1/2,\,1$ with losses $3,4,3$; global max $33/8$ at $5/8$. FGSM can decrease loss; more PGD steps need not improve the final point.</div>
 </div>
 </details>
 <details class="qa a">
@@ -475,7 +504,7 @@ $L(z,y)=\log(1+\exp[-y(w^\top z+b)])$, constraint $\|\delta\|_p\le\varepsilon$. 
 <div class="qa-body">
 <p><strong>Question.</strong> Define the rule that returns the best iterate seen so far. Prove reported loss is nondecreasing along a trajectory. Using part (b), explain why this does not guarantee the global maximum. Does attack failure prove robustness on $C$?</p>
 <div class="think">Best-so-far bookkeeping fixes the ``last iterate got worse'' issue, but it cannot invent points the trajectory never visited. Attack failure is evidence about the adversary, not a certificate about the model.</div>
-<div class="example">In part (2), the raw iterates have losses $4,3,4,\ldots$. Best-so-far reports $4,4,4,\ldots$ — monotone, yet still stuck below $4.125$.</div>
+<div class="example">In part (2), the raw iterates after updates have losses $3,4,3,\ldots$ while the initialization had loss $4$. Best-so-far reports $4,4,4,\ldots$ — monotone, yet still stuck below $33/8$.</div>
 <div class="step">
 <span class="step-title">1. Best-iterate is monotone</span>
 <div class="indent">Define $L_{\mathrm{best}}^{(k)}=\max_{0\le j\le k} L(x^{(j)})$. Extending $k$ only enlarges the candidate set, so $L_{\mathrm{best}}^{(k+1)}\ge L_{\mathrm{best}}^{(k)}$.</div>
@@ -483,7 +512,7 @@ $L(z,y)=\log(1+\exp[-y(w^\top z+b)])$, constraint $\|\delta\|_p\le\varepsilon$. 
 </div>
 <div class="step">
 <span class="step-title">2. Monotone does not mean globally optimal</span>
-<div class="indent">In part (2), the best value seen is $4<4.125$. Nondecreasing reported loss does not imply convergence to a global maximizer on $C$.</div>
+<div class="indent">In part (2), the best value seen is $4<33/8$. Nondecreasing reported loss does not imply convergence to a global maximizer on $C$.</div>
 <span class="why">You only maximize over visited points; the peak at $5/8$ was never eligible.</span>
 </div>
 <div class="step">
@@ -492,7 +521,7 @@ $L(z,y)=\log(1+\exp[-y(w^\top z+b)])$, constraint $\|\delta\|_p\le\varepsilon$. 
 <span class="why">Absence of evidence from one attacker is not evidence of absence of adversarial examples.</span>
 </div>
 <div class="corner">Even an oracle that returns $\max_{z\in C}L(z)$ would certify loss increase, but not necessarily misclassification — a robust model can have higher loss inside $C$ without crossing the decision boundary.</div>
-<div class="final">Best-iterate loss is nondecreasing but need not reach the global max (part (b): $4<4.125$). Attack failure $\neq$ proof of robustness on $C$.</div>
+<div class="final">Best-iterate loss is nondecreasing but need not reach the global max (part (b): $4<33/8$). Attack failure $\neq$ proof of robustness on $C$.</div>
 </div>
 </details>
 </section>
@@ -573,20 +602,27 @@ with $H=\nabla^2 f(x_0)$.</p></div>
 <summary><span class="kind">Answer</span><span class="summary-title">Part (4) — walkthrough</span></summary>
 <div class="qa-body">
 <p><strong>Question.</strong> Using $\varepsilon^\star$, explain when the optimal learning rate is largest and when it is smallest. Hint: expand $Hg$ in the eigenbasis of $H$.</p>
-<div class="think">Rewrite the denominator $g^\top Hg$ as a curvature-weighted energy of $g$. Large curvature energy $\Rightarrow$ small step; small curvature energy $\Rightarrow$ large step.</div>
+<div class="think">Rewrite the denominator $g^\top Hg$ as a curvature-weighted energy of $g$. If $H\succ 0$ this energy sits between $\lambda_{\min}\|g\|_2^2$ and $\lambda_{\max}\|g\|_2^2$, which sandwiches $\varepsilon^\star$. Large curvature energy $\Rightarrow$ small step; small curvature energy $\Rightarrow$ large step.</div>
 <div class="example">If $g$ aligns with an eigenvector of eigenvalue $\lambda>0$, then $g^\top Hg=\lambda\|g\|_2^2$ and $\varepsilon^\star=1/\lambda$. Steep eigendirection $\Rightarrow$ tiny step; gentle eigendirection $\Rightarrow$ large step.</div>
 <div class="step">
 <span class="step-title">1. Eigen-expansion</span>
-<div class="indent">Diagonalize $H=Q\Lambda Q^\top$ (assume $H$ symmetric, as Hessians are) and expand $g=\sum_i\alpha_i q_i$. Then $$g^\top Hg=\sum_i\lambda_i\alpha_i^2$$ (sum over directions with $\alpha_i\neq 0$).</div>
+<div class="indent">Diagonalize $H=Q\Lambda Q^\top$ (Hessians are symmetric) and expand $g=\sum_i\alpha_i q_i$. Then $$g^\top Hg=\sum_i\lambda_i\alpha_i^2.$$</div>
 <span class="why">The denominator is a weighted average of eigenvalues with weights $\alpha_i^2$.</span>
 </div>
 <div class="step">
-<span class="step-title">2. Read off large vs small $\varepsilon^\star$</span>
-<div class="indent">Thus $\varepsilon^\star=\|g\|_2^2/\sum_i\lambda_i\alpha_i^2$. The optimal rate is largest when $g$ lives mostly in small-eigenvalue directions (gentle bowl) and smallest when $g$ aligns with large positive eigenvalues (steep bowl).</div>
-<span class="why">Same slogan as classical step-size lore: take shorter steps where the landscape bends faster.</span>
+<span class="step-title">2. Sandwich when $H\succ 0$</span>
+<div class="indent">Assume $H$ is positive definite, with eigenvalues $0<\lambda_{\min}\le\cdots\le\lambda_{\max}$. Then $$\lambda_{\min}\|g\|_2^2\le g^\top Hg\le\lambda_{\max}\|g\|_2^2,$$ and dividing into $\|g\|_2^2$ reverses the inequalities:
+$$\frac1{\lambda_{\max}}\;\le\;\varepsilon^\star=\frac{\|g\|_2^2}{g^\top Hg}\;\le\;\frac1{\lambda_{\min}}.$$
+So the optimal rate is largest when $g$ lives mostly in small-eigenvalue directions (close to $1/\lambda_{\min}$) and smallest when $g$ aligns with large eigenvalues (close to $1/\lambda_{\max}$).</div>
+<span class="why">Same slogan as classical step-size lore: take shorter steps where the landscape bends faster. The sandwich makes ``largest / smallest'' quantitative.</span>
+</div>
+<div class="step">
+<span class="step-title">3. What breaks if $H$ is indefinite</span>
+<div class="indent">If $H$ has a nonpositive eigenvalue, the story changes. Then $g^\top Hg$ can be $\le 0$ for some $g\neq 0$, in which case part (2) says there is no finite $\varepsilon^\star$ at all. Even when $g^\top Hg>0$, the lower bound $1/\lambda_{\max}$ need not be meaningful in the same way if $\lambda_{\min}\le 0$ (the upper bound $1/\lambda_{\min}$ would be nonpositive or undefined). Positive-definiteness is essential for $1/\lambda_{\max}\le\varepsilon^\star\le 1/\lambda_{\min}$.</div>
+<span class="why">Indefinite Hessians are exactly the flat / negative-curvature regime where tuning $\varepsilon$ from the quadratic model fails.</span>
 </div>
 <div class="corner">If $g$ has components in both tiny and huge positive eigenvalues, $\varepsilon^\star$ is a compromise — often too large for the steep components and too small for the flat ones. That tension is exactly why diagonal preconditioning / Adam-style adaptivity helps.</div>
-<div class="final">$\varepsilon^\star$ is large in flat (small-$\lambda$) directions of $H$ and small in steep positive-curvature directions.</div>
+<div class="final">For $H\succ 0$, $1/\lambda_{\max}\le\varepsilon^\star\le 1/\lambda_{\min}$: large in flat directions, small in steep ones. The sandwich breaks if $H$ is indefinite.</div>
 </div>
 </details>
 </section>

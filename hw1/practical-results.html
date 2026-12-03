@@ -28,33 +28,31 @@
   </nav>
   <p class="crumb">Homework 1 · measured metrics from notebook outputs</p>
   <h1>Practical results summary</h1>
-  <p class="lede">Concise numbers pulled from completed P01–P03 notebooks, with a short numerical sanity critique. Full audit: <a href="critique.md">critique.md</a>.</p>
+  <p class="lede">Concise numbers pulled from re-executed P01–P03 notebooks (seed 42), with a short numerical sanity critique. Full audit: <a href="critique.md">critique.md</a>.</p>
 
   <article>
     <h2>P01 · FGSM and CW (CIFAR-10)</h2>
-    <p>PreActResNet-18 trained ~10 epochs (~96.6% train acc). RobustBench = pretrained robust baseline.</p>
+    <p>PreActResNet-18 loaded from checkpoint (train curve to 96.63%). CW uses binary-search <em>c</em>, 50 steps × 5 searches, reported on a 256-image test subset with matched budgets for standard vs RobustBench.</p>
     <table class="metrics">
       <thead><tr><th>Setting</th><th>Accuracy / rate</th></tr></thead>
       <tbody>
         <tr><td>Clean test</td><td class="num">80.53%</td></tr>
-        <tr><td>Uniform noise</td><td class="num">78.24%</td></tr>
         <tr><td>FGSM (ε = 8/255)</td><td class="num">1.54%</td></tr>
-        <tr><td>Carlini–Wagner</td><td class="num">0.06%</td></tr>
-        <tr><td>Targeted FGSM success</td><td class="num">53.54%</td></tr>
-        <tr><td>RobustBench clean / noise</td><td class="num">87.35% / 87.23%</td></tr>
-        <tr><td>RobustBench FGSM / CW</td><td class="num">66.37% / 76.72%</td></tr>
+        <tr><td>CW (bin-search, n=256)</td><td class="num">0.00% · mean/med ‖δ‖₂ 0.131/0.133</td></tr>
+        <tr><td>Targeted FGSM success</td><td class="num">53.55%</td></tr>
+        <tr><td>RobustBench clean / noise / FGSM</td><td class="num">87.35% / 87.25% / 66.37%</td></tr>
+        <tr><td>RobustBench CW (same budget)</td><td class="num">0.39% · mean/med ‖δ‖₂ 1.11/0.94</td></tr>
       </tbody>
     </table>
-    <p>FGSM sweep (standard model): 80.53% → 42.20% → … → 1.54% as ε goes 0 → 8/255.</p>
+    <p>FGSM sweep (standard): 80.53% → 1.54% as ε goes 0 → 8/255. RobustBench FGSM: 66.37% at 8/255 → 26.44% at 32/255.</p>
     <div class="critique">
-      <strong>Sanity.</strong> Noise barely moves accuracy; one-step FGSM nearly destroys the standard net. CW (0.06%) beats FGSM (1.54%) as an untargeted adversary — expected for iterative optimization.
-      RobustBench keeps 66% under the same FGSM budget because adversarial training flattens the loss in the L∞ ball; residual drop at larger ε (66% → 26% by 32/255) shows robustness is budget-relative.
+      <strong>Sanity.</strong> Proper CW (not fixed c=1 / 10 steps, and not a 5-step robust shortcut) fully breaks the standard net with small L₂. The robust model still resists FGSM inside its L∞ ball, but unconstrained L₂ CW with the same optimizer budget needs ~8× larger perturbations and then also succeeds — threat-model mismatch, not “CW-immune.”
     </div>
   </article>
 
   <article>
     <h2>P02 · PGD vs FGSM (decision boundary)</h2>
-    <p>Evaluation on a 256-image subset with 237 clean-correct examples.</p>
+    <p>Evaluation on a 256-image subset with 237 clean-correct examples. Plots re-rendered; answers cite endpoint margins.</p>
     <table class="metrics">
       <thead><tr><th>Metric</th><th>Value</th></tr></thead>
       <tbody>
@@ -62,40 +60,43 @@
         <tr><td>FGSM success</td><td class="num">84.8%</td></tr>
         <tr><td>PGD success (final / any step)</td><td class="num">100% / 100%</td></tr>
         <tr><td>Both succeed / PGD-only / FGSM-only</td><td class="num">201 / 36 / 0</td></tr>
-        <tr><td>One-step PGD vs FGSM</td><td class="num">max |diff| = 0</td></tr>
-        <tr><td>Median margin (clean → FGSM)</td><td class="num">10.21 → −6.01</td></tr>
+        <tr><td>Endpoint margins 7542 (both)</td><td class="num">FGSM −14.04 · PGD −47.36</td></tr>
+        <tr><td>Endpoint margins 8214 (PGD-only)</td><td class="num">FGSM +1.08 · PGD −18.65</td></tr>
       </tbody>
     </table>
     <div class="critique">
-      <strong>Sanity.</strong> PGD success ≥ FGSM is required whenever PGD’s trajectory can revisit the FGSM endpoint and continue climbing: measured FGSM-only = 0 and PGD-only = 36 matches that inclusion.
-      Zero one-step difference validates the PGD projection against FGSM. Margin sign flip under FGSM aligns with high attack success.
+      <strong>Sanity.</strong> PGD-only cases show a positive FGSM endpoint margin and a negative PGD final margin — the disagreement is visible without relying only on ray-crossing distances. Red points on the margin trace mark the first wrong PGD step.
     </div>
   </article>
 
   <article>
     <h2>P03 · Patch attacks (MNIST)</h2>
+    <p>1000-image test subset; single-restart patch attacks; <code>train_steps=3</code> ≈ 4× compute per adv batch vs clean.</p>
     <table class="metrics">
       <thead>
         <tr><th>Model</th><th>Clean</th><th>Center</th><th>Upper-left</th><th>Lower-right</th><th>All 3</th></tr>
       </thead>
       <tbody>
         <tr>
+          <td>Clean fine-tune</td>
+          <td class="num">99.5</td><td class="num">3.8</td><td class="num">21.9</td><td class="num">23.6</td><td class="num">0.2</td>
+        </tr>
+        <tr>
           <td>Fixed-position defense</td>
-          <td class="num">98.7</td><td class="num">94.7</td><td class="num">55.0</td><td class="num">34.8</td><td class="num">26.0</td>
+          <td class="num">98.7</td><td class="num">94.6</td><td class="num">55.5</td><td class="num">40.2</td><td class="num">29.5</td>
         </tr>
         <tr>
           <td>Random-position defense</td>
-          <td class="num">99.2</td><td class="num">73.2</td><td class="num">94.5</td><td class="num">86.9</td><td class="num">65.2</td>
+          <td class="num">99.1</td><td class="num">72.2</td><td class="num">92.0</td><td class="num">88.6</td><td class="num">64.7</td>
         </tr>
       </tbody>
     </table>
     <div class="critique">
-      <strong>Sanity.</strong> Fixed training memorizes the training location (strong at center, weak at corners; combined 26%).
-      Random-position training generalizes because the defense never assumes a single hotspot — combined robustness rises to 65.2% while clean accuracy stays ~99%. Slightly weaker center (73% vs 95%) is the expected invariance trade-off.
+      <strong>Sanity.</strong> Fixed training memorizes the center; random-position training generalizes to corners (combined 64.7%). Attack visualisations show the 8×8 square visibly overwriting strokes — not an imperceptible Lₚ attack.
     </div>
   </article>
 
-  <p class="muted">Source notebooks: <a href="practicals/P01_FGSM_CW.ipynb">P01</a> · <a href="practicals/P02_PGD_Decision_Boundary.ipynb">P02</a> · <a href="practicals/P03_Patch_Attacks.ipynb">P03</a>.</p>
+  <p class="muted">Source notebooks: <a href="practicals/P01_FGSM_CW.ipynb">P01</a> · <a href="practicals/P02_PGD_Decision_Boundary.ipynb">P02</a> · <a href="practicals/P03_Patch_Attacks.ipynb">P03</a> · also <a href="practicals/results.html">practicals/results.html</a>.</p>
 </div>
 </body>
 </html>
