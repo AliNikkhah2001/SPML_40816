@@ -3,13 +3,22 @@
 * prose cleanup outside math (TeX quotes/dashes -> typographic characters),
 * HTML escaping of every text field (so `<` inside $...$ is not eaten by the
   HTML parser; MathJax reads the decoded DOM text),
-* a MathJax loader that tries a vendored local copy first and then three CDNs,
+* build-time typesetting of every formula to inline SVG (`prerender_math`, needs node and
+  `npm install` in this folder), so the HTML shows its math with JavaScript disabled,
+* a runtime MathJax loader (vendored copy, then three CDNs) that is only used when node is
+  not available at build time,
 * a self-contained LaTeX preamble written next to each .tex file.
 """
 from __future__ import annotations
 
 import html
+import json
+import os
 import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
 
 MATH_RE = re.compile(
     r"(\$\$.+?\$\$|\\\[.+?\\\]|\\\(.+?\\\)|(?<!\\)\$.+?(?<!\\)\$)", re.DOTALL
@@ -100,19 +109,55 @@ MATHJAX_MACROS = {
 }
 
 
+def all_macros() -> dict:
+    m = dict(MATHJAX_MACROS)
+    m["norm"] = ["\\lVert #1\\rVert", 1]
+    return m
+
+
+def prerender_math(page: str, strict: bool = True) -> str:
+    """Typeset every formula in `page` to inline SVG with prerender_math.js (node + mathjax-full).
+
+    The result needs no JavaScript to show its math.  If node or mathjax-full is missing, the page is
+    returned unchanged (it then relies on the runtime MathJax loader) and a warning is printed.
+    A formula that fails to typeset raises RuntimeError when `strict` is true.
+    """
+    here = Path(__file__).resolve().parent
+    node = shutil.which("node")
+    script = here / "prerender_math.js"
+    if node is None or not script.exists():
+        print("WARNING: node not found; math left for runtime MathJax", file=sys.stderr)
+        return page
+    env = dict(os.environ)
+    env["MJ_MACROS"] = json.dumps(all_macros())
+    env["MJ_NODE_PATH"] = os.pathsep.join(
+        [str(here / "node_modules"), str(here.parent / "node_modules"), env.get("MJ_NODE_PATH", "")])
+    r = subprocess.run([node, str(script)], input=page.encode("utf-8"), capture_output=True, env=env)
+    err = r.stderr.decode("utf-8", "replace")
+    if r.returncode == 0:
+        sys.stderr.write(err)
+        return r.stdout.decode("utf-8")
+    if "cannot load mathjax-full" in err:
+        print("WARNING: mathjax-full not installed (npm install in %s); math left for runtime MathJax" % here,
+              file=sys.stderr)
+        return page
+    if strict:
+        raise RuntimeError("math pre-rendering failed:\n" + err)
+    return page
+
+
 def mathjax_head(local_src: str) -> str:
     """MathJax 3 config + loader with fallbacks (local copy, jsdelivr, unpkg, cdnjs)."""
     import json
 
-    macros = json.dumps(MATHJAX_MACROS)
-    macros = macros[:-1] + ', "norm": ["\\\\lVert #1\\\\rVert", 1]}'
+    macros = json.dumps(all_macros())
     srcs = json.dumps([
         local_src,
         "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js",
         "https://unpkg.com/mathjax@3.2.2/es5/tex-chtml.js",
         "https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-chtml.js",
     ])
-    return f"""<script>
+    return f"""<!--MJ-RUNTIME--><script>
 window.MathJax = {{
   tex: {{
     inlineMath: [['$', '$'], ['\\\\(', '\\\\)']],
@@ -135,7 +180,7 @@ window.MathJax = {{
   }}
   load();
 }})();
-</script>"""
+</script><!--/MJ-RUNTIME-->"""
 
 
 PREAMBLE = r"""% Self-contained preamble for the theory walkthrough PDFs.
@@ -339,4 +384,4 @@ def render_html(cfg: dict, problems: list) -> str:
 </body>
 </html>
 """)
-    return "".join(o)
+    return prerender_math("".join(o))

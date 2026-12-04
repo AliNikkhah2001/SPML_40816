@@ -2,6 +2,8 @@
 """Emit MD + TeX + HTML walkthrough from walkthrough_content.json.
 
 Run:  python3 _gen_walkthrough.py   (then latexmk -pdf hw1-theory-qa.tex)
+Math in the HTML is typeset at build time (inline SVG, no JavaScript needed): run `npm install` once in this
+folder (mathjax-full, see package.json); without node the page falls back to runtime MathJax.
 """
 from __future__ import annotations
 
