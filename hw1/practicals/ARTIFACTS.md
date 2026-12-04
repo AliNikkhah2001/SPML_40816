@@ -22,6 +22,7 @@ Until Drive OAuth is available, use the **GitHub public mirrors below** (already
 | `hw1/practicals/train_accuracies.npy` | train curve | [raw](https://raw.githubusercontent.com/AliNikkhah2001/SPML_40816/main/hw1/practicals/train_accuracies.npy) |
 | `hw1/practicals/cw_full10k_results/summary.json` | full-10k CW (50×5) | [raw](https://raw.githubusercontent.com/AliNikkhah2001/SPML_40816/main/hw1/practicals/cw_full10k_results/summary.json) |
 | `hw1/practicals/models/mnist_patch/*.pt` | P03 fine-tunes | [folder](https://github.com/AliNikkhah2001/SPML_40816/tree/main/hw1/practicals/models/mnist_patch) |
+| `hw1/practicals/p03_multirestart_results/summary.json` | P03 single vs best-of-5 | [raw](https://raw.githubusercontent.com/AliNikkhah2001/SPML_40816/main/hw1/practicals/p03_multirestart_results/summary.json) |
 
 Browse tree: https://github.com/AliNikkhah2001/SPML_40816/tree/main/hw1/practicals
 
