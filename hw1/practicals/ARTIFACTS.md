@@ -1,20 +1,18 @@
 # Public homework artifacts (SPML HW1 + DGM HW2)
 
 Open, anyone-can-download mirrors of every checkpoint / plot / JSON the notebooks claim.
-Prefer these links over local paths when re-running on a clean machine.
 
 ## Google Drive (open folder)
 
-> **Pending rclone OAuth on this machine** (browser sign-in required once).  
-> After `rclone config` creates remote `gdrive:`, run:
-> `courses/_shared/hw-fix-campaign/scripts/sync_artifacts_to_drive.sh`  
-> That script uploads into `gdrive:MSc_Fall_2026_HW_artifacts` and writes the public folder URL here.
+> **Open folder (anyone with the link):** https://drive.google.com/drive/folders/13HXy_tgMhN9UK12XkiSmYwq0zTcgLtne?usp=sharing  
+> Short link: https://drive.google.com/open?id=13HXy_tgMhN9UK12XkiSmYwq0zTcgLtne  
+> Folder name: `MSc_Fall_2026_HW_artifacts` (44 files, ~113 MiB)
 
-Until Drive OAuth is available, use the **GitHub public mirrors below** (already live, HTTP 200 verified).
+Uploaded via rclone after OAuth; contains the claimed SPML/DGM checkpoints, figures, and result JSON.
 
-## GitHub public mirrors (live)
+## GitHub public mirrors (also live)
 
-### SPML HW1 — repo [`AliNikkhah2001/SPML_40816`](https://github.com/AliNikkhah2001/SPML_40816)
+### SPML HW1 — repo [AliNikkhah2001/SPML_40816](https://github.com/AliNikkhah2001/SPML_40816)
 
 | File | Role | Open link |
 |---|---|---|
@@ -26,7 +24,7 @@ Until Drive OAuth is available, use the **GitHub public mirrors below** (already
 
 Browse tree: https://github.com/AliNikkhah2001/SPML_40816/tree/main/hw1/practicals
 
-### DGM HW2 — repo [`AliNikkhah2001/DGM_25855`](https://github.com/AliNikkhah2001/DGM_25855)
+### DGM HW2 — repo [AliNikkhah2001/DGM_25855](https://github.com/AliNikkhah2001/DGM_25855)
 
 | Path | Role | Open link |
 |---|---|---|
@@ -40,4 +38,4 @@ Browse tree: https://github.com/AliNikkhah2001/SPML_40816/tree/main/hw1/practica
 
 ## Notebook wiring
 
-Each practical notebook has a **Public artifacts** markdown cell near the top that points here. Cells that `torch.load` / `np.load` / `savefig` use the same relative paths listed above so a clone of the repo is enough to re-run.
+Each practical notebook has a **Public artifacts** markdown cell near the top that points here. Cells that load checkpoints or write figures use the same relative paths listed above so a clone of the repo (or the Drive folder) is enough to re-run.
