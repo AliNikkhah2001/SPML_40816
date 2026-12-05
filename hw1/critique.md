@@ -1,86 +1,81 @@
 # SPML 40816 HW1 — Critique
 
-Audit of theoretical solutions (`theory-solutions.html` → `theory/hw1-theory-qa.tex`) and measured practical metrics (notebooks under `practicals/`).
+Numbers below match `practicals/cw_full10k_results/summary.json`, `practicals/results.html`, and P02/P03 notebook stdout (2026-12-04).
 
 ## Theory — already solid
 
 | Problem | Verdict | Notes |
 |--------|---------|--------|
-| 1(1)–(3) | Correct | Operator-norm identification, orthogonal/Gram case, entry–Frobenius chain are standard and complete. |
-| 1(4) | Correct in spirit | Uses part (c) via $\|W\|_2\le\|W\|_F$ as asked. $\chi^2$ / sub-exponential tail stated with absolute constant $c$; homework’s $\varepsilon\asymp\sqrt{\log(1/\delta)/(mn)}$ matches. Column lower bound and $\sqrt{n}$ init gap are right. |
-| 2(1)–(5) | Correct | Ball nesting, sharp $\ell_2$ ranges, shell volume $1-1/e$, $\varepsilon=1-0.01^{1/d}$, $\mathbb{E}[\|x\|_2]=d/(d+1)$ all check out. |
-| 3(1)–(3) | Correct | Dual-norm attack, FGSM $=$ $L_\infty$ optimum on linear logistic, $r_p=m/\|w\|_q$, rescale paradox, and $r_2\equiv 1$ under weight decay are the intended morals. |
-| 4(1) | Correct | Remainder $\le\tfrac{M}{2}d\varepsilon^2$; FGSM lower bound; gap $\le Md\varepsilon^2$; sufficient-not-necessary condition for strict increase. |
-| 4(2)–(3) | Correct | Iterates $1/2\to 1\to 1/2$, losses $4,3,4$, global max $4.125$ at $5/8$; best-iterate vs certificate. |
+| 1(1)–(3) | Correct | Operator-norm identification, orthogonal/Gram case, entry–Frobenius chain are complete. |
+| 1(4) | Correct in spirit | Uses $\|W\|_2\le\|W\|_F$. Walkthrough uses Lipschitz Gaussian concentration (not a χ² derivation). Column lower bound and $\sqrt{n}$ init gap are right. **Gap:** concentration stated without full local derivation; no Further blocks. |
+| 2(1)–(5) | Correct | Ball nesting, sharp $\ell_2$ ranges, shell volume $1-1/e$, $\varepsilon=1-0.01^{1/d}$, $\mathbb{E}[\|x\|_2]=d/(d+1)$. |
+| 3(1)–(3) | Correct | Dual-norm attack, FGSM $=L_\infty$ optimum on linear logistic, $r_p=m/\|w\|_q$, rescale paradox, $r_2\equiv 1$ under weight decay. **Gap:** Hölder step needs a 2-line local proof. |
+| 4(1) | Correct | Remainder $\le\tfrac{M}{2}d\varepsilon^2$; FGSM lower bound; gap $\le Md\varepsilon^2$; sufficient-not-necessary. |
+| 4(2)–(3) | Correct | Iterates $1/2\to 1\to 1/2$, losses $4,3,4$, global max $4.125$ at $5/8$. |
 | 5(1)–(4) | Correct | Quadratic model, no finite $\varepsilon^\star$ when $g^\top Hg\le 0$, $\varepsilon^\star=\|g\|_2^2/(g^\top Hg)$, eigenview. |
 
-## Theory — gaps patched / strengthened (no full rewrite)
+## Theory packaging gaps (fixed tree should address)
 
-1. **P1(4) presentation.** The HTML already had the right bound; the distilled Q/A keeps the Frobenius route and spells the init moral more crisply (Frobenius-tuned $\sigma$ can miss spectral scale by $\sim\sqrt{n}$).
-2. **P2(2) wording.** The HTML briefly hedged “$\|x\|_2\le\|x\|_1$”; the Q/A states the clean $p\le q\Rightarrow\|\cdot\|_q\le\|\cdot\|_p$ fact used on the unit $\ell_1$ sphere.
-3. **P4(1) necessity.** Already noted that the increase condition is sufficient not necessary; critique reiterates this so submission write-ups do not claim necessity.
-4. **No wrong closed forms found.** Numerical check of P4(2): $L(1/2)=4$, $L(1)=3$, $L(5/8)=33/8$ — matches the HTML.
+1. Add **Further** to each of 19 subparts.
+2. Expand P1.4 concentration and P3.1 Hölder locally (no black-box).
+3. Align HTML / TeX / walkthrough after edits.
 
-## Practical metrics (from notebook outputs)
+## Practical metrics (canonical)
 
 ### P01 — FGSM / CW (CIFAR-10 PreActResNet-18)
 
 | Setting | Metric |
 |---------|--------|
-| Train acc (epoch 10) | ~96.6% |
-| Clean test | 80.53% |
-| Uniform noise | 78.24% |
-| FGSM @ $\varepsilon=8/255$ | 1.54% |
-| CW | 0.06% |
-| Targeted FGSM success | 53.54% |
-| FGSM curve | 80.53% → 1.54% as $\varepsilon:0\to 8/255$ |
-| RobustBench clean / noise / FGSM / CW | 87.35% / 87.23% / 66.37% / 76.72% |
-| RobustBench FGSM @ 8/255 … 32/255 | 66.37% → 26.44% |
+| Train acc (epoch 10) | 96.62% |
+| Clean test (`model.pth`) | **81.46%** (overnight re-eval; live notebook still prints 80.53%) |
+| Uniform noise | **79.43%** (overnight; live ~78.03% was pre-retrain) |
+| FGSM @ $\varepsilon=8/255$ | **3.50%** overnight on current ckpt (pre-retrain notebook cell had 3.50%; current ckpt measures 3.50%) |
+| CW (50×5, full 10k) | **0.00%**; mean/median ‖δ‖₂ **0.136 / 0.140** |
+| Targeted FGSM success | **48.46%** (current ckpt, target=(y+1)%10) |
+| RobustBench clean / noise / FGSM | **87.35% / 87.25% / 66.37%** |
+| RobustBench FGSM @ 32/255 | **26.44%** |
+| RobustBench CW (same 50×5, full 10k) | **1.47%**; mean/median ‖δ‖₂ **1.018 / 0.806** |
 
-**Sanity critique**
+**Sanity**
 
-- Clean ~80% after short CIFAR training is plausible for PreActResNet-18 without heavy augmentation / long schedule.
-- Noise barely hurts; FGSM at $8/255$ nearly destroys accuracy — classic non-robust network behavior.
-- CW accuracy 0.06% ≪ FGSM 1.54%: optimization-based attack should dominate one-step FGSM on a standard model; directionally correct.
-- Targeted success ~54% at the same budget is harder than untargeted (must hit a specific class); below 100% is expected.
-- **Why RobustBench resists FGSM better:** adversarially trained / robustified weights flatten loss in the $L_\infty$ ball, so one-step sign gradients yield much smaller accuracy drop (66% vs 1.5%). CW still hurts but far less than on the standard net (76.7% vs 0.06%). Residual degradation at larger $\varepsilon$ (down to ~26% at $32/255$) shows robustness is budget-relative, not absolute.
+- Noise barely hurts; FGSM at $8/255$ still collapses accuracy to a few percent — classic non-robust net.
+- CW 0.00% ≪ FGSM 3.50% (overnight): optimization-based attack dominates one-step FGSM.
+- Targeted ~54% at same budget is harder than untargeted.
+- RobustBench resists FGSM (66% vs 1.5%); equal-budget CW still reaches **1.47%** (old 5-step ~76% was under-optimized).
 
-### P02 — PGD vs FGSM (subset of 256 images; 237 clean-correct)
+### P02 — PGD vs FGSM (256 images; 237 clean-correct; hub ResNet-20)
 
 | Metric | Value |
 |--------|-------|
 | Clean on subset | 92.6% (237/256) |
 | FGSM success | 84.8% |
-| PGD final / any-step success | 100% / 100% |
-| Both succeed | 201/237 |
-| PGD-only | 36/237 |
-| FGSM-only | 0/237 |
-| One-step PGD ≡ FGSM | max abs diff 0 |
+| PGD final / any-step | 100% / 100% |
+| Both / PGD-only / FGSM-only | 201 / 36 / 0 |
 | Median margin clean → FGSM | 10.21 → −6.01 |
+| Endpoint examples | 7542 both; 8214 PGD-only |
 
-**Sanity critique**
+### P03 — Patch attacks (MNIST; 1000-image test)
 
-- **Why PGD ≥ FGSM success:** multi-step projected ascent re-linearizes the loss; FGSM is one PGD step with step size $=\varepsilon$. Measured FGSM-only $=0$ and PGD-only $=36$ matches the theory that PGD’s feasible set of iterates contains FGSM’s endpoint as a special case and can find better adversaries when the loss is non-linear.
-- One-step equivalence check (diff 0) validates the PGD implementation against FGSM.
-- Margin sign flip under FGSM is consistent with high attack success on the standard model.
-- Subset clean 92.6% > full-test 80.5% from P01 is fine: different model checkpoint / evaluation subset, not a contradiction.
+**Single-restart (notebook canonical)**
 
-### P03 — Patch attacks (MNIST)
+| Model | Clean | Center | UL | LR | All 3 |
+|-------|------:|-------:|---:|---:|------:|
+| clean | 99.5 | 3.8 | 21.9 | 23.6 | 0.2 |
+| fixed | 98.7 | 94.6 | 55.5 | 40.2 | 29.5 |
+| random | 99.1 | 72.2 | 92.0 | 88.6 | **64.7** |
 
-| Model | Clean | Center | UL | LR | All 3 positions |
-|-------|------:|-------:|---:|---:|----------------:|
-| Fixed-position defense | 98.7 | 94.7 | 55.0 | 34.8 | 26.0 |
-| Random-position defense | 99.2 | 73.2 | 94.5 | 86.9 | **65.2** |
+**Best-of-5 restarts** (`p03_multirestart_results/summary.json`)
 
-**Sanity critique**
+| Model | Clean | Center | UL | LR | All 3 |
+|-------|------:|-------:|---:|---:|------:|
+| clean | 99.5 | 2.2 | 15.8 | 18.4 | 0.2 |
+| fixed | 98.9 | 92.8 | 49.1 | 32.7 | 23.3 |
+| random | 99.4 | 54.0 | 89.0 | 84.6 | **47.7** |
 
-- Fixed training memorizes the training location: strong at center (94.7%) but collapses at unseen corners and under the combined “all 3” probe (26%).
-- **Why random-position training generalizes:** exposing patches at random locations during fine-tuning forces features that are less position-specific, so held-out corners stay high (94.5 / 86.9) and combined robustness jumps to 65.2%.
-- Center is slightly weaker for the random model (73.2%) than fixed (94.7%): expected trade-off when capacity is spent on position invariance rather than one hotspot.
-- Clean accuracy remains ~99% — defense does not obviously destroy clean performance.
+Ranking unchanged under stronger adversary; absolute robustness drops.
 
-## Residual risks / submission notes
+## Residual risks
 
-- Report $\varepsilon$, iteration count, and projection set with every attack number.
-- P01 CW vs RobustBench CW: different threat models / runtimes can flip which attack looks stronger; always state the library defaults used.
-- Theory write-ups should keep the “sufficient ≠ necessary” wording on the FGSM increase condition (P4.1).
+- Report $\varepsilon$, iterations, projection set with every attack number.
+- Live notebook P01 outputs still lag `model.pth` — fixed regenerations re-eval.
+- P01 vs P02 different CIFAR backbones — always name the model.

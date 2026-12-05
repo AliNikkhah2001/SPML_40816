@@ -1,6 +1,6 @@
 # SPML HW1 — TA final audit (ordered)
 
-Scope: theory + P01–P03. **Live tree left intact.** Regenerated fixes under `fixed/`.
+Scope: theory + P01–P03. **Live tree was subsequently fixed** (CUDA re-eval + theory deepen). Historical flaw list kept for traceability; see `courses/_shared/hw-fix-campaign/FIXLIST.md` for status.
 Audit date: 2026-12-04. Canonical live metrics: `cw_full10k_results/summary.json`, `practicals/results.html`, notebook P02/P03 stdout.
 
 Severity: **blocker** → **major** → **minor** → **nit**.
