@@ -7,8 +7,20 @@ import sys
 import time
 from datetime import datetime
 from pathlib import Path
+import os
 
 KERNEL = "alinikkhah2001/spml-hw2-p01-dd-zoo"
+
+
+def _kaggle_env() -> dict[str, str]:
+    env = os.environ.copy()
+    token_path = Path.home() / ".kaggle" / "access_token"
+    if not env.get("KAGGLE_API_TOKEN") and token_path.is_file():
+        env["KAGGLE_API_TOKEN"] = token_path.read_text().strip()
+    return env
+
+
+_KAGGLE_ENV = _kaggle_env()
 HERE = Path(__file__).resolve().parent
 LOG = HERE / "artifacts/metrics/p01_poll.log"
 OUT = HERE / "artifacts/p01/kaggle_out"
@@ -31,6 +43,7 @@ def status() -> str | None:
             capture_output=True,
             text=True,
             timeout=120,
+            env=_KAGGLE_ENV,
         )
     except Exception as e:
         log(f"POLL_NET_FAIL {e!r}")
@@ -55,6 +68,7 @@ def main() -> int:
             subprocess.run(
                 [sys.executable, "-m", "kaggle", "kernels", "output", KERNEL, "-p", str(OUT)],
                 check=False,
+                env=_KAGGLE_ENV,
             )
             log("OUTPUT_PULL_DONE")
             return 0
