@@ -1,9 +1,9 @@
 # SPML HW2 · P01_DD_ZOO — artifacts
 
-**Status: BLOCKED on Kaggle auth** (2026-12-11). Local notebook is fully implemented
-(zero `NotImplementedError` / `# TODO` / bare `pass` / `= ...` in code cells). Unit
-tests of pure helpers passed on CPU. No GPU training has been run; **no metrics or
-figures are claimed**.
+**Status: BLOCKED on partial Kaggle run** (2026-12-11 17:10). Kernel `alinikkhah2001/spml-hw2-p01-dd-zoo`
+returned **ERROR** at RobustBench weight download (GDrive quota). **Synced partial artifacts** (teacher/distill/attacks/transfer/NES):
+`artifacts/metrics/p01_metrics.json`, `p01_kaggle_run.log`, checkpoints `teacher/student/surrogate.pt`, four figures.
+**Not present:** executed notebook, robust_student checkpoints, ARD metrics, written answers.
 
 ## Ready to push (when `kaggle auth login` works)
 

@@ -1,0 +1,179 @@
+[{"stream_name":"stderr","time":18.617683852,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":18.61772039,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":18.896700553,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":18.896728357,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":19.811406016,"data":"[NbConvertApp] Converting notebook P01_DD_ZOO.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":19.850530928,"data":"[NbConvertApp] ERROR | Notebook JSON is invalid: Additional properties are not allowed ('id' was unexpected)\n"}
+,{"stream_name":"stderr","time":19.850552232,"data":"\n"}
+,{"stream_name":"stderr","time":19.85055707,"data":"Failed validating 'additionalProperties' in code_cell:\n"}
+,{"stream_name":"stderr","time":19.850561181,"data":"\n"}
+,{"stream_name":"stderr","time":19.850564859,"data":"On instance['cells'][2]:\n"}
+,{"stream_name":"stderr","time":19.850568514,"data":"{'cell_type': 'code',\n"}
+,{"stream_name":"stderr","time":19.850572261,"data":" 'execution_count': None,\n"}
+,{"stream_name":"stderr","time":19.850575658,"data":" 'id': '8946e996',\n"}
+,{"stream_name":"stderr","time":19.850579204,"data":" 'metadata': {},\n"}
+,{"stream_name":"stderr","time":19.850582497,"data":" 'outputs': ['...0 outputs...'],\n"}
+,{"stream_name":"stderr","time":19.850585961,"data":" 'source': '# '\n"}
+,{"stream_name":"stderr","time":19.850592672,"data":"           '--------------------------------------------------------------...'}\n"}
+,{"stream_name":"stderr","time":20.687820226,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":20.687841197,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":20.687857077,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":20.687861024,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":21.306539688,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":21.306579666,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":21.306584974,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":21.306589247,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":6189.029469108,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":6189.031716547,"data":"  File \"/usr/local/bin/jupyter-nbconvert\", line 10, in \u003cmodule\u003e\n"}
+,{"stream_name":"stderr","time":6189.031734462,"data":"    sys.exit(main())\n"}
+,{"stream_name":"stderr","time":6189.031739885,"data":"             ~~~~^^\n"}
+,{"stream_name":"stderr","time":6189.031744266,"data":"  File \"/usr/local/lib/python3.13/dist-packages/jupyter_core/application.py\", line 284, in launch_instance\n"}
+,{"stream_name":"stderr","time":6189.031748873,"data":"    super().launch_instance(argv=argv, **kwargs)\n"}
+,{"stream_name":"stderr","time":6189.031753721,"data":"    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":6189.031758474,"data":"  File \"/usr/local/lib/python3.13/dist-packages/traitlets/config/application.py\", line 1080, in launch_instance\n"}
+,{"stream_name":"stderr","time":6189.031789148,"data":"    app.start()\n"}
+,{"stream_name":"stderr","time":6189.031792853,"data":"    ~~~~~~~~~^^\n"}
+,{"stream_name":"stderr","time":6189.031795044,"data":"  File \"/usr/local/lib/python3.13/dist-packages/nbconvert/nbconvertapp.py\", line 369, in start\n"}
+,{"stream_name":"stderr","time":6189.031797987,"data":"    self.convert_notebooks()\n"}
+,{"stream_name":"stderr","time":6189.031814445,"data":"    ~~~~~~~~~~~~~~~~~~~~~~^^\n"}
+,{"stream_name":"stderr","time":6189.031818254,"data":"  File \"/usr/local/lib/python3.13/dist-packages/nbconvert/nbconvertapp.py\", line 541, in convert_notebooks\n"}
+,{"stream_name":"stderr","time":6189.031822247,"data":"    self.convert_single_notebook(notebook_filename)\n"}
+,{"stream_name":"stderr","time":6189.031825976,"data":"    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":6189.031830014,"data":"  File \"/usr/local/lib/python3.13/dist-packages/nbconvert/nbconvertapp.py\", line 506, in convert_single_notebook\n"}
+,{"stream_name":"stderr","time":6189.031834021,"data":"    output, resources = self.export_single_notebook(notebook_filename, resources, input_buffer=input_buffer)\n"}
+,{"stream_name":"stderr","time":6189.031837768,"data":"                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":6189.031841342,"data":"  File \"/usr/local/lib/python3.13/dist-packages/nbconvert/nbconvertapp.py\", line 435, in export_single_notebook\n"}
+,{"stream_name":"stderr","time":6189.031844823,"data":"    output, resources = self.exporter.from_filename(notebook_filename, resources=resources)\n"}
+,{"stream_name":"stderr","time":6189.031848673,"data":"                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":6189.031852067,"data":"  File \"/usr/local/lib/python3.13/dist-packages/nbconvert/exporters/exporter.py\", line 190, in from_filename\n"}
+,{"stream_name":"stderr","time":6189.031855608,"data":"    return self.from_file(f, resources=resources, **kw)\n"}
+,{"stream_name":"stderr","time":6189.031859146,"data":"           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":6189.031867574,"data":"  File \"/usr/local/lib/python3.13/dist-packages/nbconvert/exporters/exporter.py\", line 208, in from_file\n"}
+,{"stream_name":"stderr","time":6189.031870184,"data":"    return self.from_notebook_node(nbformat.read(file_stream, as_version=4), resources=resources, **kw)\n"}
+,{"stream_name":"stderr","time":6189.031872517,"data":"           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":6189.03187565,"data":"  File \"/usr/local/lib/python3.13/dist-packages/nbconvert/exporters/notebook.py\", line 32, in from_notebook_node\n"}
+,{"stream_name":"stderr","time":6189.031878146,"data":"    nb_copy, resources = super().from_notebook_node(nb, resources, **kw)\n"}
+,{"stream_name":"stderr","time":6189.031880399,"data":"                         ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":6189.031882624,"data":"  File \"/usr/local/lib/python3.13/dist-packages/nbconvert/exporters/exporter.py\", line 147, in from_notebook_node\n"}
+,{"stream_name":"stderr","time":6189.031884974,"data":"    nb_copy, resources = self._preprocess(nb_copy, resources)\n"}
+,{"stream_name":"stderr","time":6189.03188719,"data":"                         ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":6189.031889387,"data":"  File \"/usr/local/lib/python3.13/dist-packages/nbconvert/exporters/exporter.py\", line 334, in _preprocess\n"}
+,{"stream_name":"stderr","time":6189.031899399,"data":"    nbc, resc = preprocessor(nbc, resc)\n"}
+,{"stream_name":"stderr","time":6189.031915192,"data":"                ~~~~~~~~~~~~^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":6189.031919409,"data":"  File \"/usr/local/lib/python3.13/dist-packages/nbconvert/preprocessors/base.py\", line 47, in __call__\n"}
+,{"stream_name":"stderr","time":6189.031923467,"data":"    return self.preprocess(nb, resources)\n"}
+,{"stream_name":"stderr","time":6189.031927486,"data":"           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":6189.031931318,"data":"  File \"/usr/local/lib/python3.13/dist-packages/nbconvert/preprocessors/execute.py\", line 83, in preprocess\n"}
+,{"stream_name":"stderr","time":6189.03193509,"data":"    self.preprocess_cell(cell, resources, index)\n"}
+,{"stream_name":"stderr","time":6189.031938306,"data":"    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":6189.031941607,"data":"  File \"/usr/local/lib/python3.13/dist-packages/nbconvert/preprocessors/execute.py\", line 104, in preprocess_cell\n"}
+,{"stream_name":"stderr","time":6189.031945147,"data":"    cell = self.execute_cell(cell, index, store_history=True)\n"}
+,{"stream_name":"stderr","time":6189.031954803,"data":"  File \"/usr/local/lib/python3.13/dist-packages/nbclient/util.py\", line 84, in wrapped\n"}
+,{"stream_name":"stderr","time":6189.031958319,"data":"    return just_run(coro(*args, **kwargs))\n"}
+,{"stream_name":"stderr","time":6189.03220158,"data":"  File \"/usr/local/lib/python3.13/dist-packages/nbclient/util.py\", line 62, in just_run\n"}
+,{"stream_name":"stderr","time":6189.032223259,"data":"    return loop.run_until_complete(coro)\n"}
+,{"stream_name":"stderr","time":6189.032227656,"data":"           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\n"}
+,{"stream_name":"stderr","time":6189.032231517,"data":"  File \"/usr/lib/python3.13/asyncio/base_events.py\", line 726, in run_until_complete\n"}
+,{"stream_name":"stderr","time":6189.032235049,"data":"    return future.result()\n"}
+,{"stream_name":"stderr","time":6189.032239032,"data":"           ~~~~~~~~~~~~~^^\n"}
+,{"stream_name":"stderr","time":6189.032242422,"data":"  File \"/usr/local/lib/python3.13/dist-packages/nbclient/client.py\", line 965, in async_execute_cell\n"}
+,{"stream_name":"stderr","time":6189.032246712,"data":"    await self._check_raise_for_error(cell, cell_index, exec_reply)\n"}
+,{"stream_name":"stderr","time":6189.032250122,"data":"  File \"/usr/local/lib/python3.13/dist-packages/nbclient/client.py\", line 862, in _check_raise_for_error\n"}
+,{"stream_name":"stderr","time":6189.032253819,"data":"    raise CellExecutionError.from_cell_and_msg(cell, exec_reply_content)\n"}
+,{"stream_name":"stderr","time":6189.032257164,"data":"nbclient.exceptions.CellExecutionError: An error occurred while executing the following cell:\n"}
+,{"stream_name":"stderr","time":6189.032260522,"data":"------------------\n"}
+,{"stream_name":"stderr","time":6189.03226376,"data":"from robustbench.utils import load_model\n"}
+,{"stream_name":"stderr","time":6189.032267431,"data":"\n"}
+,{"stream_name":"stderr","time":6189.032270707,"data":"robust_teacher = load_model(\n"}
+,{"stream_name":"stderr","time":6189.032274341,"data":"    model_name='Gowal2021Improving_R18_ddpm_100m',\n"}
+,{"stream_name":"stderr","time":6189.032277732,"data":"    dataset='cifar10', threat_model='Linf')\n"}
+,{"stream_name":"stderr","time":6189.032281052,"data":"# Frozen evaluation-mode teacher on the GPU. RobustBench's model already contains its own\n"}
+,{"stream_name":"stderr","time":6189.032284881,"data":"# preprocessing, so NO InputNormalize wrapper and no normalisation of the loader inputs here.\n"}
+,{"stream_name":"stderr","time":6189.032297697,"data":"robust_teacher = robust_teacher.to(device).eval()\n"}
+,{"stream_name":"stderr","time":6189.03230148,"data":"for p in robust_teacher.parameters():\n"}
+,{"stream_name":"stderr","time":6189.032305915,"data":"    p.requires_grad_(False)\n"}
+,{"stream_name":"stderr","time":6189.032309581,"data":"assert not any(p.requires_grad for p in robust_teacher.parameters()) and not robust_teacher.training\n"}
+,{"stream_name":"stderr","time":6189.032313414,"data":"M['ard']['teacher_source'] = (\"RobustBench model zoo 'Gowal2021Improving_R18_ddpm_100m' (CIFAR-10, Linf, eps=8/255), \"\n"}
+,{"stream_name":"stderr","time":6189.032317613,"data":"                              \"official weights downloaded by robustbench.utils.load_model\")\n"}
+,{"stream_name":"stderr","time":6189.032321617,"data":"print(M['ard']['teacher_source'])\n"}
+,{"stream_name":"stderr","time":6189.032325228,"data":"print('parameters:', sum(p.numel() for p in robust_teacher.parameters()))\n"}
+,{"stream_name":"stderr","time":6189.032328972,"data":"------------------\n"}
+,{"stream_name":"stderr","time":6189.032332705,"data":"\n"}
+,{"stream_name":"stderr","time":6189.032336135,"data":"\u001b[0;31m---------------------------------------------------------------------------\u001b[0m\n"}
+,{"stream_name":"stderr","time":6189.032339963,"data":"\u001b[0;31mFileURLRetrievalError\u001b[0m                     Traceback (most recent call last)\n"}
+,{"stream_name":"stderr","time":6189.032344794,"data":"\u001b[0;32m/usr/local/lib/python3.13/dist-packages/gdown/download.py\u001b[0m in \u001b[0;36mdownload\u001b[0;34m(url, output, quiet, proxy, speed, use_cookies, verify, id, fuzzy, resume, format, user_agent, log_messages)\u001b[0m\n"}
+,{"stream_name":"stderr","time":6189.032350325,"data":"\u001b[1;32m    252\u001b[0m         \u001b[0;32mtry\u001b[0m\u001b[0;34m:\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n"}
+,{"stream_name":"stderr","time":6189.032354616,"data":"\u001b[0;32m--\u003e 253\u001b[0;31m             \u001b[0murl\u001b[0m \u001b[0;34m=\u001b[0m \u001b[0mget_url_from_gdrive_confirmation\u001b[0m\u001b[0;34m(\u001b[0m\u001b[0mres\u001b[0m\u001b[0;34m.\u001b[0m\u001b[0mtext\u001b[0m\u001b[0;34m)\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n"}
+,{"stream_name":"stderr","time":6189.032359941,"data":"\u001b[0m\u001b[1;32m    254\u001b[0m         \u001b[0;32mexcept\u001b[0m \u001b[0mFileURLRetrievalError\u001b[0m \u001b[0;32mas\u001b[0m \u001b[0me\u001b[0m\u001b[0;34m:\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n"}
+,{"stream_name":"stderr","time":6189.032364742,"data":"\n"}
+,{"stream_name":"stderr","time":6189.03236807,"data":"\u001b[0;32m/usr/local/lib/python3.13/dist-packages/gdown/download.py\u001b[0m in \u001b[0;36mget_url_from_gdrive_confirmation\u001b[0;34m(contents)\u001b[0m\n"}
+,{"stream_name":"stderr","time":6189.032372223,"data":"\u001b[1;32m     51\u001b[0m             \u001b[0merror\u001b[0m \u001b[0;34m=\u001b[0m \u001b[0mm\u001b[0m\u001b[0;34m.\u001b[0m\u001b[0mgroups\u001b[0m\u001b[0;34m(\u001b[0m\u001b[0;34m)\u001b[0m\u001b[0;34m[\u001b[0m\u001b[0;36m0\u001b[0m\u001b[0;34m]\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n"}
+,{"stream_name":"stderr","time":6189.032377578,"data":"\u001b[0;32m---\u003e 52\u001b[0;31m             \u001b[0;32mraise\u001b[0m \u001b[0mFileURLRetrievalError\u001b[0m\u001b[0;34m(\u001b[0m\u001b[0merror\u001b[0m\u001b[0;34m)\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n"}
+,{"stream_name":"stderr","time":6189.032382469,"data":"\u001b[0m\u001b[1;32m     53\u001b[0m     \u001b[0;32mif\u001b[0m \u001b[0;32mnot\u001b[0m \u001b[0murl\u001b[0m\u001b[0;34m:\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n"}
+,{"stream_name":"stderr","time":6189.032386978,"data":"\n"}
+,{"stream_name":"stderr","time":6189.032395295,"data":"\u001b[0;31mFileURLRetrievalError\u001b[0m: Too many users have viewed or downloaded this file recently. Please try accessing the file again later. If the file you are trying to access is particularly large or is shared with many people, it may take up to 24 hours to be able to view or download the file. If you still can't access a file after 24 hours, contact your domain administrator.\n"}
+,{"stream_name":"stderr","time":6189.032400587,"data":"\n"}
+,{"stream_name":"stderr","time":6189.032404323,"data":"During handling of the above exception, another exception occurred:\n"}
+,{"stream_name":"stderr","time":6189.032407797,"data":"\n"}
+,{"stream_name":"stderr","time":6189.032411283,"data":"\u001b[0;31mFileURLRetrievalError\u001b[0m                     Traceback (most recent call last)\n"}
+,{"stream_name":"stderr","time":6189.032415155,"data":"\u001b[0;32m/tmp/ipykernel_125/3481268585.py\u001b[0m in \u001b[0;36m\u003ccell line: 0\u003e\u001b[0;34m()\u001b[0m\n"}
+,{"stream_name":"stderr","time":6189.032419228,"data":"\u001b[1;32m      1\u001b[0m \u001b[0;32mfrom\u001b[0m \u001b[0mrobustbench\u001b[0m\u001b[0;34m.\u001b[0m\u001b[0mutils\u001b[0m \u001b[0;32mimport\u001b[0m \u001b[0mload_model\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n"}
+,{"stream_name":"stderr","time":6189.032423282,"data":"\u001b[1;32m      2\u001b[0m \u001b[0;34m\u001b[0m\u001b[0m\n"}
+,{"stream_name":"stderr","time":6189.032426993,"data":"\u001b[0;32m----\u003e 3\u001b[0;31m robust_teacher = load_model(\n"}
+,{"stream_name":"stderr","time":6189.032430888,"data":"\u001b[0m\u001b[1;32m      4\u001b[0m     \u001b[0mmodel_name\u001b[0m\u001b[0;34m=\u001b[0m\u001b[0;34m'Gowal2021Improving_R18_ddpm_100m'\u001b[0m\u001b[0;34m,\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n"}
+,{"stream_name":"stderr","time":6189.032435,"data":"\u001b[1;32m      5\u001b[0m     dataset='cifar10', threat_model='Linf')\n"}
+,{"stream_name":"stderr","time":6189.032439239,"data":"\n"}
+,{"stream_name":"stderr","time":6189.032443313,"data":"\u001b[0;32m/usr/local/lib/python3.13/dist-packages/robustbench/utils.py\u001b[0m in \u001b[0;36mload_model\u001b[0;34m(model_name, model_dir, dataset, threat_model, custom_checkpoint, norm)\u001b[0m\n"}
+,{"stream_name":"stderr","time":6189.03244777,"data":"\u001b[1;32m    162\u001b[0m             \u001b[0mos\u001b[0m\u001b[0;34m.\u001b[0m\u001b[0mmakedirs\u001b[0m\u001b[0;34m(\u001b[0m\u001b[0mmodel_dir_\u001b[0m\u001b[0;34m)\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n"}
+,{"stream_name":"stderr","time":6189.032452348,"data":"\u001b[1;32m    163\u001b[0m         \u001b[0;32mif\u001b[0m \u001b[0;32mnot\u001b[0m \u001b[0mos\u001b[0m\u001b[0;34m.\u001b[0m\u001b[0mpath\u001b[0m\u001b[0;34m.\u001b[0m\u001b[0misfile\u001b[0m\u001b[0;34m(\u001b[0m\u001b[0mmodel_path\u001b[0m\u001b[0;34m)\u001b[0m\u001b[0;34m:\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n"}
+,{"stream_name":"stderr","time":6189.03245766,"data":"\u001b[0;32m--\u003e 164\u001b[0;31m             \u001b[0mdownload_gdrive_new\u001b[0m\u001b[0;34m(\u001b[0m\u001b[0mmodels\u001b[0m\u001b[0;34m[\u001b[0m\u001b[0mmodel_name\u001b[0m\u001b[0;34m]\u001b[0m\u001b[0;34m[\u001b[0m\u001b[0;34m'gdrive_id'\u001b[0m\u001b[0;34m]\u001b[0m\u001b[0;34m,\u001b[0m \u001b[0mmodel_path\u001b[0m\u001b[0;34m)\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n"}
+,{"stream_name":"stderr","time":6189.032462795,"data":"\u001b[0m\u001b[1;32m    165\u001b[0m         \u001b[0mcheckpoint\u001b[0m \u001b[0;34m=\u001b[0m \u001b[0mtorch\u001b[0m\u001b[0;34m.\u001b[0m\u001b[0mload\u001b[0m\u001b[0;34m(\u001b[0m\u001b[0mmodel_path\u001b[0m\u001b[0;34m,\u001b[0m \u001b[0mmap_location\u001b[0m\u001b[0;34m=\u001b[0m\u001b[0mtorch\u001b[0m\u001b[0;34m.\u001b[0m\u001b[0mdevice\u001b[0m\u001b[0;34m(\u001b[0m\u001b[0;34m'cpu'\u001b[0m\u001b[0;34m)\u001b[0m\u001b[0;34m)\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n"}
+,{"stream_name":"stderr","time":6189.032473378,"data":"\u001b[1;32m    166\u001b[0m \u001b[0;34m\u001b[0m\u001b[0m\n"}
+,{"stream_name":"stderr","time":6189.032476691,"data":"\n"}
+,{"stream_name":"stderr","time":6189.032480276,"data":"\u001b[0;32m/usr/local/lib/python3.13/dist-packages/robustbench/utils.py\u001b[0m in \u001b[0;36mdownload_gdrive_new\u001b[0;34m(gdrive_id, fname_save)\u001b[0m\n"}
+,{"stream_name":"stderr","time":6189.032484907,"data":"\u001b[1;32m     83\u001b[0m         \u001b[0mfname_save\u001b[0m \u001b[0;34m=\u001b[0m \u001b[0mstr\u001b[0m\u001b[0;34m(\u001b[0m\u001b[0mfname_save\u001b[0m\u001b[0;34m)\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n"}
+,{"stream_name":"stderr","time":6189.032493197,"data":"\u001b[1;32m     84\u001b[0m     \u001b[0mprint\u001b[0m\u001b[0;34m(\u001b[0m\u001b[0;34mf'Downloading {fname_save} (gdrive_id={gdrive_id}).'\u001b[0m\u001b[0;34m)\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n"}
+,{"stream_name":"stderr","time":6189.032497948,"data":"\u001b[0;32m---\u003e 85\u001b[0;31m     \u001b[0mgdown\u001b[0m\u001b[0;34m.\u001b[0m\u001b[0mdownload\u001b[0m\u001b[0;34m(\u001b[0m\u001b[0mid\u001b[0m\u001b[0;34m=\u001b[0m\u001b[0mgdrive_id\u001b[0m\u001b[0;34m,\u001b[0m \u001b[0moutput\u001b[0m\u001b[0;34m=\u001b[0m\u001b[0mfname_save\u001b[0m\u001b[0;34m)\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n"}
+,{"stream_name":"stderr","time":6189.032503727,"data":"\u001b[0m\u001b[1;32m     86\u001b[0m \u001b[0;34m\u001b[0m\u001b[0m\n"}
+,{"stream_name":"stderr","time":6189.032508427,"data":"\u001b[1;32m     87\u001b[0m \u001b[0;34m\u001b[0m\u001b[0m\n"}
+,{"stream_name":"stderr","time":6189.032514346,"data":"\n"}
+,{"stream_name":"stderr","time":6189.032517732,"data":"\u001b[0;32m/usr/local/lib/python3.13/dist-packages/gdown/download.py\u001b[0m in \u001b[0;36mdownload\u001b[0;34m(url, output, quiet, proxy, speed, use_cookies, verify, id, fuzzy, resume, format, user_agent, log_messages)\u001b[0m\n"}
+,{"stream_name":"stderr","time":6189.032522558,"data":"\u001b[1;32m    262\u001b[0m                 \u001b[0murl_origin\u001b[0m\u001b[0;34m,\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n"}
+,{"stream_name":"stderr","time":6189.032527223,"data":"\u001b[1;32m    263\u001b[0m             )\n"}
+,{"stream_name":"stderr","time":6189.032530866,"data":"\u001b[0;32m--\u003e 264\u001b[0;31m             \u001b[0;32mraise\u001b[0m \u001b[0mFileURLRetrievalError\u001b[0m\u001b[0;34m(\u001b[0m\u001b[0mmessage\u001b[0m\u001b[0;34m)\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n"}
+,{"stream_name":"stderr","time":6189.032535413,"data":"\u001b[0m\u001b[1;32m    265\u001b[0m \u001b[0;34m\u001b[0m\u001b[0m\n"}
+,{"stream_name":"stderr","time":6189.032539369,"data":"\u001b[1;32m    266\u001b[0m     \u001b[0mfilename_from_url\u001b[0m \u001b[0;34m=\u001b[0m \u001b[0;32mNone\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n"}
+,{"stream_name":"stderr","time":6189.03254365,"data":"\n"}
+,{"stream_name":"stderr","time":6189.032547166,"data":"\u001b[0;31mFileURLRetrievalError\u001b[0m: Failed to retrieve file url:\n"}
+,{"stream_name":"stderr","time":6189.032551161,"data":"\n"}
+,{"stream_name":"stderr","time":6189.032554417,"data":"\tToo many users have viewed or downloaded this file recently. Please\n"}
+,{"stream_name":"stderr","time":6189.032558025,"data":"\ttry accessing the file again later. If the file you are trying to\n"}
+,{"stream_name":"stderr","time":6189.032561423,"data":"\taccess is particularly large or is shared with many people, it may\n"}
+,{"stream_name":"stderr","time":6189.032565262,"data":"\ttake up to 24 hours to be able to view or download the file. If you\n"}
+,{"stream_name":"stderr","time":6189.032572438,"data":"\tstill can't access a file after 24 hours, contact your domain\n"}
+,{"stream_name":"stderr","time":6189.032576633,"data":"\tadministrator.\n"}
+,{"stream_name":"stderr","time":6189.03258004,"data":"\n"}
+,{"stream_name":"stderr","time":6189.032583533,"data":"You may still be able to access the file from the browser:\n"}
+,{"stream_name":"stderr","time":6189.032587014,"data":"\n"}
+,{"stream_name":"stderr","time":6189.032590416,"data":"\thttps://drive.google.com/uc?id=1-0EuCJashqSXEkkd1DOzFA4tH8KL2kim\n"}
+,{"stream_name":"stderr","time":6189.032593776,"data":"\n"}
+,{"stream_name":"stderr","time":6189.032597108,"data":"but Gdown can't. Please check connections and permissions.\n"}
+,{"stream_name":"stderr","time":6189.032600784,"data":"FileURLRetrievalError: Failed to retrieve file url:\n"}
+,{"stream_name":"stderr","time":6189.032604474,"data":"\n"}
+,{"stream_name":"stderr","time":6189.032607762,"data":"\tToo many users have viewed or downloaded this file recently. Please\n"}
+,{"stream_name":"stderr","time":6189.03261178,"data":"\ttry accessing the file again later. If the file you are trying to\n"}
+,{"stream_name":"stderr","time":6189.032615555,"data":"\taccess is particularly large or is shared with many people, it may\n"}
+,{"stream_name":"stderr","time":6189.032619444,"data":"\ttake up to 24 hours to be able to view or download the file. If you\n"}
+,{"stream_name":"stderr","time":6189.032623127,"data":"\tstill can't access a file after 24 hours, contact your domain\n"}
+,{"stream_name":"stderr","time":6189.032626894,"data":"\tadministrator.\n"}
+,{"stream_name":"stderr","time":6189.032630525,"data":"\n"}
+,{"stream_name":"stderr","time":6189.032633734,"data":"You may still be able to access the file from the browser:\n"}
+,{"stream_name":"stderr","time":6189.032637542,"data":"\n"}
+,{"stream_name":"stderr","time":6189.032640912,"data":"\thttps://drive.google.com/uc?id=1-0EuCJashqSXEkkd1DOzFA4tH8KL2kim\n"}
+,{"stream_name":"stderr","time":6189.032644908,"data":"\n"}
+,{"stream_name":"stderr","time":6189.032648738,"data":"but Gdown can't. Please check connections and permissions.\n"}
+,{"stream_name":"stderr","time":6189.0326519,"data":"\n"}
+,{"stream_name":"stdout","time":6189.355267038,"data":"nbconvert return code 1 wall 6173s\n"}
+,{"stream_name":"stderr","time":6191.784890307,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":6192.289685025,"data":"[NbConvertApp] Writing 405865 bytes to __results__.html\n"}
+]
