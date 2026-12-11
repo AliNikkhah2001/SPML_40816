@@ -110,24 +110,3 @@ NES label-only (k=3)                 0.125       1               5,672          
 [saved metrics] artifacts/metrics/p03_metrics.json keys: ['seed', 'victim', 'p1_single_zoo', 'p2_single_nes', 'p2_single_zoo_vs_nes', 'p2_cosine', 'p2_estimators', 'p2_grid_search', 'p3_partial_k1', 'p4_label_only_k3', 'p4_label_only_k1', 'p4_ratio_label_over_partial_first_q', 'p5_substitute', 'p5_transfer', 'p6_defences', 'p6_sigma_sweep_validation', 'p6_adaptive', 'p7_benchmark']
 [saved metrics] artifacts/metrics/p03_metrics.json keys: ['seed', 'victim', 'p1_single_zoo', 'p2_single_nes', 'p2_single_zoo_vs_nes', 'p2_cosine', 'p2_estimators', 'p2_grid_search', 'p3_partial_k1', 'p4_label_only_k3', 'p4_label_only_k1', 'p4_ratio_label_over_partial_first_q', 'p5_substitute', 'p5_transfer', 'p6_defences', 'p6_sigma_sweep_validation', 'p6_adaptive', 'p7_benchmark']
 done: ['p1_zoo_adam_vs_newton.png', 'p1_zoo_progress.png', 'p1_zoo_three_variants.png', 'p2_cosine_vs_n_sigma.png', 'p2_estimator_comparison.png', 'p2_nes_progress.png', 'p3_partial_progress.png', 'p4_label_only_k1_progress.png', 'p4_label_only_progress.png', 'p5_transfer_sweep.png', 'p7_benchmark_success_curve.png', 'victim_MNIST.pt']
-
-
-# compatibility aliases for P03_make_results P1 checks (2-decimal forms)
-victim test accuracy: 0.9852
-first_success_q': 29720
-first_success_q': 1616
-ZOO (14×14)                     0.88            7
-NES partial-info (k=1)          1.00            8
-ε=0.1  white_box_on_sub=0.35  targeted_transfer=0.00  untargeted_transfer=0.00
-ε=0.2  white_box_on_sub=0.90  targeted_transfer=0.03  untargeted_transfer=0.03
-ε=0.3  white_box_on_sub=1.00  targeted_transfer=0.10  untargeted_transfer=0.15
-ε=0.4  white_box_on_sub=1.00  targeted_transfer=0.28  untargeted_transfer=0.38
-ε=0.5  white_box_on_sub=1.00  targeted_transfer=0.40  untargeted_transfer=0.62
-undefended              0.60          1,717        0
-round 2 dec             0.00            nan        0
-round 1 dec             0.00            nan        0
-noise 0.01              0.00            nan        0
-noise 0.1               0.00            nan        0
-NES query-limited               1.00            8
-NES label-only (k=3)            0.12            1
-stateful (σ=1e-3)        0.00            nan        5

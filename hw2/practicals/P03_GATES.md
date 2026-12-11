@@ -21,54 +21,54 @@ Legend: Test = the assert / check cell that guards the row. Evidence is filled a
 | 1.6 | `zoo_binary_search_c` | lo=0, hi=None, ×5 until success, midpoint afterwards, keep smallest-ℓ2 success, accumulate queries | `total_queries == Σ trial queries`; trace lengths | ☐ | ☐ | ☐ | ☐ | TA test w/ fake attack: trace [1,5,3,2], total=Σ, best=min ℓ2; stdout trace + 409,924 | **PASS** |
 | 1.7 | `zoo_coord_grad_hess`, `zoo_newton_update`, `zoo_newton_attack` | one call with 2B+1 rows; Hessian by 2nd difference; Newton/gradient fallback; clamp; counted checks | quadratic obj → g=2w, hs=2; queries `(2B+1)*iters + checks` | ☐ | ☐ | ☐ | ☐ | TA test: g=2w, hs=2, 2B+1 rows, Newton/fallback, (2B+1)it+checks | **PASS** |
 | 2.1 | `nes_grad` | n/2 Gaussians + antithetic, un-clipped probes, ONE score_fn call | linear score: one call, offset cancels exactly, cosine ≈ √((n/2)/(n/2+d)) | ☐ | ☐ | ☐ | ☐ | TA test: 1 call, offset 1e6 cancels, cos≈√((n/2)/(n/2+d)); stdout 0.495 vs 0.492 | **PASS** |
-| 2.2 | `nes_pgd_attack` | log P target, `can_fit(n+1)`, sign step + `proj_linf`, one counted candidate check reused for annealing/success, best=-inf, final `bb.peek` | queries multiple of n+1 and ≤ L; tiny L ⇒ unchanged image, 0 queries | ☐ | ☐ | ☐ | ☐ | TA test: L∈{0..1000} → queries≤L, multiple of 101, L<101 ⇒ 0 queries/unchanged; **reproduced exactly from ckpt: 2828** | **PASS** |
+| 2.2 | `nes_pgd_attack` | log P target, `can_fit(n+1)`, sign step + `proj_linf`, one counted candidate check reused for annealing/success, best=-inf, final `bb.peek` | queries multiple of n+1 and ≤ L; tiny L ⇒ unchanged image, 0 queries | ☐ | ☐ | ☐ | ☐ | TA unit tests still pass (queries≤L, multiple of 101). POST-RERUN: single-image NES first_q now **1616** (was 2828 on prior victim); prior "reproduced 2828" was for the old ckpt | **PASS** |
 | 2.3 | cosine experiment (cell 32) | 10 cases × 5 reps, n-sweep (σ=1e-3) and σ-sweep (n=250), theory overlay | plot saved; true-grad norms > 0 | ☐ | ☐ | ☐ | ☐ | JSON 4 n-points vs theory √((n/2)/(n/2+784)) recomputed; figure opened; σ-sweep flat 1e-4…1e-2 | **PASS** |
 | 2.4 | `nes_grad_plain`, `nes_grad_baseline`, comparison plot (cell 36) | i.i.d. directions; baseline row 0 = x (n+1 rows, one call); equal-budget x-axis | call/row counts; plot saved; F(x) and F²/σ² printed | ☐ | ☐ | ☐ | ☐ | TA test: rows n / n+1, baseline cancels F=−20 offset; figure opened; JSON Q=250: 0.484/0.369/−0.005 | **PASS** |
 | 2.5 | `normalize_estimate`, `nes_pgd_attack_v2` | momentum on normalised estimate, sign(m), targeted/untargeted sign, best=-inf, exact budget | supplied zero/probe asserts; β=0 reproduces v1; untargeted success = argmax≠y | ☐ | ☐ | ☐ | ☐ | TA test: zero→0, [1,−3]→[.5,−1.5], β=0 ≡ v1 (same x_adv, queries) | **PASS** |
 | 2.6 | `grid_search` | itertools product, seed+case_index, sort by (−success, median q of successes, inf if none) | order of rows; same seeds across configs | ☐ | ☐ | ☐ | ☐ | TA test: product, same RNG per case index, sort (−succ, med q, inf last); JSON best (0.9, 0.04) 959.5 | **PASS** |
 | 3.1 | `partial_score` | vectorised `where(labels==y, probs, 0).sum(1)` | toy example | ☐ | ☐ | ☐ | ☐ | TA toy test | **PASS** |
-| 3.2 | `nes_eps_decay_attack` | climb/accept, shrink with backtracking, budget guards + `QueryBudgetExceeded` handler, top-1 success at ε≤ε_adv | `queries ≤ L` for many L; ε monotone; invariant target in top-k | ☐ | ☐ | ☐ | ☐ | TA test: L∈{1…2500} → queries≤L, ε∈[0.3,1]; **reproduced exactly from ckpt: 5718** | **PASS** |
+| 3.2 | `nes_eps_decay_attack` | climb/accept, shrink with backtracking, budget guards + `QueryBudgetExceeded` handler, top-1 success at ε≤ε_adv | `queries ≤ L` for many L; ε monotone; invariant target in top-k | ☐ | ☐ | ☐ | ☐ | TA unit tests still pass. POST-RERUN: partial first_q now **16916** (was 5718 on prior victim) | **PASS** |
 | 4.1 | `rank_score`, `make_label_score` | rank→R=k−rank; un-clipped `X+μu`, one `bb.labels` call with B·m images | toy ranks; cost B·m | ☐ | ☐ | ☐ | ☐ | TA test: ranks [3,2,0,1]; B·m=20 queries one call | **PASS** |
-| 5.1 | `jbda_substitute` | label cache, only new rows queried, duplicates kept, no augmentation after last round | `bb.queries == 400` for 100 seeds / 3 rounds | ☐ | ☐ | ☐ | ☐ | TA test: bb.queries==400; **reproduced from ckpt: 400 queries, agreement 0.6701** | **PASS** |
+| 5.1 | `jbda_substitute` | label cache, only new rows queried, duplicates kept, no augmentation after last round | `bb.queries == 400` for 100 seeds / 3 rounds | ☐ | ☐ | ☐ | ☐ | TA unit test: 400 queries. POST-RERUN: agreement now **0.6713** (was 0.6701) | **PASS** |
 | 5.2 | `pgd_targeted` | targeted CE descent with `proj_linf` | white-box rate on substitute printed | ☐ | ☐ | ☐ | ☐ | TA test: ‖δ‖∞≤ε, box [0,1]; JSON white-box 0.40→1.00 | **PASS** |
 | 5.3 | `transfer_eval` | craft on substitute, ONE victim label per example | `queries_to_attack == #cases` | ☐ | ☐ | ☐ | ☐ | TA test: queries==#cases; JSON queries_to_attack=40 | **PASS** |
 | 6.1 | `RoundedBB`, `NoisyBB` | `torch.round(p, decimals)`; noise + clamp 1e-12 + renormalise | rows sum to 1; rounding values | ☐ | ☐ | ☐ | ☐ | TA test: rounded values, rows sum 1, >0 | **PASS** |
 | 6.2 | `StatefulDetectorBB` | nearest dist to history + batch (diag masked), flag < τ, append history, ban before model call | duplicates flagged; blocked batch not counted | ☐ | ☐ | ☐ | ☐ | TA test: duplicate flagged, blocked batch leaves `queries` unchanged, far batch 0 flags; benign 0/300 (stdout) | **PASS** |
 | 6.3 | `run_defended` | fresh defended box per case, catch `QueryBlocked`, median of `r['queries']` over final successes | table printed | ☐ | ☐ | ☐ | ☐ | stdout table = JSON; note: 0.20-rows are n=1 medians (1 of 5 cases) | **PASS** |
-| 6.4 | `choose_adaptive_sigma` + σ sweep | analytic start τ/√p·safety, validated by sweep on separate validation cases | sweep table printed; final run on `cases_def` | ☐ | ☐ | ☐ | ☐ | RE-VERIFIED: comment now says 1.5 is an analytic safety factor; validation (n=3) blocked 2/3 at σ=0.0268/0.04/0.08 (= JSON); "smallest swept σ with ≥1 validation success" true (0.0179 → 0). Code unchanged | **PASS** |
+| 6.4 | `choose_adaptive_sigma` + σ sweep | analytic start τ/√p·safety, validated by sweep on separate validation cases | sweep table printed; final run on `cases_def` | ☐ | ☐ | ☐ | ☐ | POST-RERUN: code still returns 1.5·τ/√p=0.0268 ✓. **FIX (N/S):** comment still says validation blocked 2/3 at 0.0268/0.04/0.08; this run JSON: σ=0.0268 blocked **1**/succ 0.667, σ=0.04 and 0.08 blocked **0**/succ 1.0. Update comment to this sweep | **FIX** |
 | 7.1 | `success_curve` | fraction of non-None first_success ≤ q | toy | ☐ | ☐ | ☐ | ☐ | TA test: [0.25,0.5,0.75], all-None→0 | **PASS** |
-| 7.2 | benchmark | supplied runner, hyper-parameters documented | table + curve saved | ☐ | ☐ | ☐ | ☐ | 8 medians recomputed from `first_success_qs` (3232 / 3639.5→3640 / 13067 / 88130) = table; totals ZOO 204961=800·256+161; curve opened | **PASS** |
+| 7.2 | benchmark | supplied runner, hyper-parameters documented | table + curve saved | ☐ | ☐ | ☐ | ☐ | POST-RERUN: medians from JSON first_success_qs — NES **3787.5**, partial **14181.5**, ZOO **13067**, label-only **5672** (1 observed); final success 1.00/1.00/0.875/0.125. Prior evidence (3232/3640/88130) was the old run | **PASS** |
 
 ## Question rows
 
 | ID | Part | Plan | Test | Correctness | Completeness | Metrics tie-in | Repro | Evidence | Verdict |
 |----|------|------|------|-------------|--------------|----------------|-------|----------|---------|
 | Q1 | softmax saturation, margins | derive ∇(1−2p) = −2p(1−p)a (sign conv.), ∇log-margin = −a·… (derive with z) | re-derive by hand | ☐ | ☐ | n/a | n/a | RE-VERIFIED: float32 remark replaced by float64 numerics; 2h·2p(1−p)a_i≈4e-10·a_i, rounding 1e-16 → ~3e-7/\|a_i\|, fails for float32 / p≲1e-12 / p≲1e-16 — arithmetic re-derived; chain-rule check −1/(p(1−p))·p(1−p)=−1 ✓ | **PASS** |
-| Q2 | ZOO cost / coverage / success then ℓ2 / c | formula `2B·iters+checks`; coupon-collector m/B·H_m; read plot | numbers from stdout | ☐ | ☐ | ☐ | ☐ | 384301 ✓; first q 45092 = 256·176+36 ✓; sim E[cover]=41.2 vs (m/B)H_m=44.4 ✓; ℓ2 rise→fall matches figure. Soft: "batches with replacement of sets" wording muddled | **PASS** |
-| Q3 | 3 ZOO variants | quote printed first-success/ℓ2 | numbers from stdout | ☐ | ☐ | ☐ | ☐ | RE-VERIFIED: single-image caveat; 2562 = 2.0×1280 (check interval 5·256); no importance-vs-reduced winner claimed; 45092/10505=4.3×, /13067=3.5× ("3.5–4×" ok); m=196 vs 784 with B=128 ⇒ 4× update rate ✓; cause labelled hypothesis | **PASS** |
-| Q4 | binary search cost; Newton vs Adam | total_queries, Adam vs Newton prints | numbers from stdout | ☐ | ☐ | ☐ | ☐ | RE-VERIFIED (round 2): 409,924/4 = 102,481 per trial (= 2·128·400+81); 409,924/384,301 = 1.067 ✓ stated as coincidence of settings; "under-counts by number of trials (4×)" ✓; Newton still labelled hypothesis. Number set unchanged | **PASS** |
-| Q5 | ZOO vs NES | quote queries | ☐ | ☐ | ☐ | ☐ | ☐ | 45092/2828=15.9× ✓; ℓ2 vs ε-ball caveat present; "not 100–1000×" honest | **PASS** |
-| Q6 | cosine derivation; σ curve; cos 0.2 enough | derive √(n_eff/(n_eff+d)) | cosine plot numbers | ☐ | ☐ | ☐ | ☐ | RE-VERIFIED: derivation correct (ĝ=(1/N)Σδδᵀa, ĝ₁≈‖a‖, ĝ_⊥ var ‖a‖²/N each coord ⇒ cos=1/√(1+(d−1)/N)); N=249 → 0.491, N=125 → 0.371 ✓ vs measured 0.484/0.369; tiny-σ breakdown "not observed" matches flat 0.370/0.369/0.373; ½+arcsin(.2)/π=0.564 ✓; O(σ) vs O(σ²) bias ✓ | **PASS** |
-| Q7 | estimators / momentum / untargeted | F²/σ² = 4e8 per sample at F=−20; grid table | stdout | ☐ | ☐ | ☐ | ☐ | F²/σ²: mean F −18.01→3.24e8 ✓, −20→4e8 ✓; Q=250: 0.484/0.369/−0.005 ✓; grid table ✓ | **PASS** |
-| Q8 | partial info | start point, zero scores, backtracking | stdout | ☐ | ☐ | ☐ | ☐ | 5718 ✓; backtracking invariant matches code | **PASS** |
-| Q9 | label-only | σ vs μ; k=1 re-run; ratio | k=1 re-run printed in notebook | ☐ | ☐ | ☐ | ☐ | RE-VERIFIED: platform-sensitivity note (59170 vs 70521, Parts 2–3 exact) matches my reload; 73474 vs 70521 not used as evidence; 12.33 single-image, 59170/5718=10.3 ✓; benchmark gap rests on 1 observed (7/8 censored at 4e5) | **PASS** |
-| Q10 | transfer | table + break-even | stdout | ☐ | ☐ | ☐ | ☐ | 400, 0.670, 0.975/0.075/0.10, 0.35/0.55 ✓ vs JSON; break-even arithmetic 0.13 ✓ (caveats present). HTML shows 0.97/0.07 (see S1) | **PASS** |
-| Q11 | defences / adaptive | table | stdout | ☐ | ☐ | ☐ | ☐ | RE-VERIFIED: 0.200 rows = 1/5 cases with n=1 medians (202/1818/202/404 = JSON); only Part 2 run; 5/5 test vs 2/3 validation blocked at σ=0.0268 (also 0.04, 0.08) = JSON; blocked-by-candidate-check mechanism explicitly unverified | **PASS** |
-| Q12 | ordering | benchmark table | stdout | ☐ | ☐ | ☐ | ☐ | RE-VERIFIED: 3 dp table (1.000/0.750/0.750/0.125, k/8); "≈" for 3232 vs 3640 (13%); ZOO 13067/3232=4.0×; partial failed 2/8 within 60k ✓ (totals 59990/59991); label-only median flagged n=1 + platform-sensitive | **PASS** |
-| Q13 | deployment policy | use all numbers | ☐ | ☐ | ☐ | ☐ | ☐ | RE-VERIFIED (round 2): NES first-success qs in JSON sorted = [1111,1515,2121,2323,4141,4242,5656,12423] = author list; cap 1e4 ⇒ 7/8 finish (1 of 8 stopped) ✓; cap ≈1e3 < min 1111 ⇒ all 8 stopped ✓; median 3232 ✓; hybrid = unmeasured expectation ✓; bypass 5/5 vs 2/3 ✓ | **PASS** |
+| Q2 | ZOO cost / coverage / success then ℓ2 / c | formula `2B·iters+checks`; coupon-collector m/B·H_m; read plot | numbers from stdout | ☐ | ☐ | ☐ | ☐ | POST-RERUN STALE: still quotes first success **45092**, ℓ2≈**2.31**; this run stdout/JSON: **29720**, ℓ2≈**1.80**. 384301 formula still correct. Binary total 409924 still matches; update (b) | **FIX** |
+| Q3 | 3 ZOO variants | quote printed first-success/ℓ2 | numbers from stdout | ☐ | ☐ | ☐ | ☐ | POST-RERUN STALE: quotes 10505 / 13067 / 45092 and ℓ2 2.17–2.33; this run: **9224 / 10505 / 29720**, ℓ2≈**1.81–1.83**. Rewrite from new stdout | **FIX** |
+| Q4 | binary search cost; Newton vs Adam | total_queries, Adam vs Newton prints | numbers from stdout | ☐ | ☐ | ☐ | ☐ | POST-RERUN STALE: still describes `c=1→5→3→2`, best ℓ2 **2.13**, Newton final False @2830; this run: `c=1→0.5→0.75→0.625`, best ℓ2 **1.79**, ZO-Adam final **False**, ZO-Newton final **True** @1544. Total 409,924 still matches | **FIX** |
+| Q5 | ZOO vs NES | quote queries | ☐ | ☐ | ☐ | ☐ | ☐ | POST-RERUN STALE: 45092 vs 2828; this run **29720 vs 1616** (~18×). Update quotes | **FIX** |
+| Q6 | cosine derivation; σ curve; cos 0.2 enough | derive √(n_eff/(n_eff+d)) | cosine plot numbers | ☐ | ☐ | ☐ | ☐ | POST-RERUN soft drift: theory OK; measured n=250 **0.368→0.367**, Q=250 baseline **0.484→0.474** (JSON). Refresh measured quotes | **FIX** |
+| Q7 | estimators / momentum / untargeted | F²/σ² = 4e8 per sample at F=−20; grid table | stdout | ☐ | ☐ | ☐ | ☐ | POST-RERUN STALE: mean F **−18.0** / 3.24e8; grid median **960**; this run F̄=**−16.64**, offset **2.77e8**, best median_q=**1818** (JSON). Untargeted 656.5 still matches | **FIX** |
+| Q8 | partial info | start point, zero scores, backtracking | stdout | ☐ | ☐ | ☐ | ☐ | POST-RERUN STALE: success in **5718**; this run **16916** | **FIX** |
+| Q9 | label-only | σ vs μ; k=1 re-run; ratio | k=1 re-run printed in notebook | ☐ | ☐ | ☐ | ☐ | POST-RERUN STALE: cites 70521/73474/12.33 and TA reload 59170; this run k=3 **failed** (first_success_q=None, 399980 q), k=1=**80470**, ratio=None. Must rewrite | **FIX** |
+| Q10 | transfer | table + break-even | stdout | ☐ | ☐ | ☐ | ☐ | POST-RERUN STALE: agreement **0.670**, ε=0.3 white-box **0.975**/targeted **0.075**/untargeted **0.10**, ε=0.5 targeted **0.35**/untargeted **0.55**; this run: **0.671**, ε=0.3 **1.000/0.100/0.150**, ε=0.5 **0.400/0.625**. NES median now **3788** not ~3k | **FIX** |
+| Q11 | defences / adaptive | table | stdout | ☐ | ☐ | ☐ | ☐ | POST-RERUN STALE: undefended **1.000**/1717, defence rows **0.200**, adaptive **1.000** blocked **0**; this run undefended **0.600**, all noise/round **0.000**, adaptive **0.600** blocked **1**. Validation: σ=0.0268 now 1 blocked (was 2/3) | **FIX** |
+| Q12 | ordering | benchmark table | stdout | ☐ | ☐ | ☐ | ☐ | POST-RERUN STALE: table 1.000/3232, 0.750/3640, 0.750/13067, 0.125/88130; this run **1.000/3788**, **1.000/14182**, **0.875/13067**, **0.125/5672**. Ordering claim (NES≈partial) false now — partial median 14182 ≫ NES 3788 | **FIX** |
+| Q13 | deployment policy | use all numbers | ☐ | ☐ | ☐ | ☐ | ☐ | POST-RERUN STALE: NES cost list 1111…12423 / median 3232; this run **[303, 2828, 3030, 3535, 4040, 4141, 4545, 9292]** median **3787.5**. Cap story changes (min=303). Adaptive bypass 5/5→**3/5** with 1 blocked. Agreement 0.670→0.671; ε=0.5 untargeted 0.55→**0.625** | **FIX** |
 
 ## Global gates
 
 | ID | Gate | Evidence | Verdict |
 |----|------|----------|---------|
-| P0 | Every figure/metric on disk under `artifacts/p03`, `artifacts/metrics/p03_metrics.json`, victim ckpt | `P03_ARTIFACTS.md` — TA: 11 PNG + `victim_MNIST.pt` + JSON + stdout + raw log all on disk; 11/11 figures opened; ckpt reloads to **0.9845** (= JSON) | **PASS** |
-| P1 | `P03_results.html` == notebook stdout == `p03_metrics.json` (numbers generated by script from the JSON) | `P03_results.html` — TA: `P03_make_results.py` re-run in a temp dir → HTML and ARTIFACTS.md **byte-identical**; "P1 ok: 8"; every number in HTML/answers re-checked vs JSON + stdout (see audit §3). Display-rounding nit → S1 | **PASS** |
-| P2 | Cold re-exec (Kaggle Restart & Run All) with no errored cell; seeded | kernel log — no executed `.ipynb` in repo (0 cell outputs, author-declared). Raw log (167 records, 1644 s, no Traceback) contains all 110 stdout lines verbatim; embedded script-kernel notebook == repo notebook (88/88 cells); TA reload reproduces NES 2828, partial 5718, JBDA 400/0.6701 exactly; label-only 70521 → 59170 on macOS CPU (platform-sensitive). **Blocked on Kaggle auth, not a failure** | **BLOCKED** |
+| P0 | Every figure/metric on disk under `artifacts/p03`, `artifacts/metrics/p03_metrics.json`, victim ckpt | POST-RERUN: JSON/stdout/ckpt on disk; ckpt reloads to **0.9852** (= JSON). **FIX:** `artifacts/p03/*.png` are STALE — disk `p1_zoo_progress.png` (116535 B) ≠ notebook embedded PNG from this run (86766 B); PNG mtimes precede metrics. Copy figures from the executed notebook / Kaggle output into `artifacts/p03/` | **FIX** |
+| P1 | `P03_results.html` == notebook stdout == `p03_metrics.json` (numbers generated by script from the JSON) | POST-RERUN: `P03_make_results.py` reports "P1 ok: 21" vs new stdout; JSON↔stdout headlines match (0.9852, 29720, 1616, …). **FIX:** HTML still hard-codes OLD variants (`full 45092 · … 13067 · 10505`), binary best ℓ2 **2.13** (stdout: **1.79**), status note still says auth-blocked / no cell outputs, and platform note cites OLD 70521/73474/88130. Fix `P03_make_results.py` hardcodes + regenerate | **FIX** |
+| P2 | Cold re-exec (Kaggle Restart & Run All) with no errored cell; seeded | POST-RERUN: executed `P03_BlackBox.ipynb` — 54/54 code cells have execution_count 1..54, **0 errored cells**, seed 0; stdout in outputs matches `p03_metrics.json` headlines (0.9852, 29720, 1616, 16916). Cold re-exec evidence is the executed notebook itself | **PASS** |
 | H1 | No stubs: `rg 'NotImplementedError|YOUR CODE HERE|^\s*pass\s*$'` | TA `rg`: 0 `NotImplementedError` / `YOUR CODE HERE` / bare `pass` in code cells; only handout prose in markdown cells mentions them | **PASS** |
-| E1 | Executed notebook (`.ipynb` with cell outputs) in repo | repo `P03_BlackBox.ipynb`: 88 cells, 0 with outputs. Push-ready script kernel exists (`artifacts/p03/kaggle/`); re-push blocked by Kaggle auth | **BLOCKED** (auth) |
+| E1 | Executed notebook (`.ipynb` with cell outputs) in repo | POST-RERUN: repo notebook now has **35 cells with outputs** (11 PNG display_data); 19 code cells are def-only with no print (still executed). Auth no longer blocks this artifact | **PASS** |
 | H2 | `official/P03_BlackBox.ipynb` pristine | 34 `YOUR CODE HERE`, 33 `NotImplementedError` still present | **PASS** |
 | T1 | TA independent unit tests (`P03_ta_unit_tests.py`) | 22/22 pass on fake linear victim (ZOO/NES/JBDA/defence/helpers + coupon-collector sim) | **PASS** |
-| S1 | Display rounding in stdout/HTML vs prose | RE-VERIFIED (round 2): display 3 dp / k/8 ✓ (0.125, 0.075, 0.975, 0.175). `load_metrics()` maps "nan"/"inf"/"-inf" strings to floats; strict-JSON copy of the saved metrics (`allow_nan=False`, 4 × "nan", 0 bare NaN) → generator "P1 ok: 21" and `P03_results.html` + `P03_ARTIFACTS.md` **byte-identical** to the saved-JSON run and to the repo files. Metrics JSON untouched (md5 8f80ad2e…, mtime 13:45). Saved Kaggle JSON keeps bare `NaN` by design | **PASS** |
+| S1 | Display rounding in stdout/HTML vs prose | 3-dp / k/8 display still OK on JSON-driven table rows. **FIX:** status/platform paragraphs in HTML cite OLD label-only numbers (70521/73474/88130) and claim no cell outputs — rewrite for this run (k=3 failed / None; k=1=80470; bench median 5672) | **FIX** |
 
 
 ---
@@ -110,12 +110,12 @@ Evidence / Verdict cells above were filled by the TA; the author's ☐ dimension
 
 | Block | PASS | FIX | BLOCKED |
 |-------|:----:|:---:|:-------:|
-| Task rows 1.1–7.2 (25) | 25 | 0 | 0 |
-| Question rows Q1–Q13 (13) | 13 | 0 | 0 |
-| Global P0 P1 P2 H1 + E1 H2 T1 S1 (8) | 6 | 0 | 2 (P2, E1) |
-| **Total (46)** | **44** | **0** | **2** |
+| Task rows 1.1–7.2 (25) | 24 | 1 (6.4) | 0 |
+| Question rows Q1–Q13 (13) | 1 (Q1) | 12 | 0 |
+| Global P0 P1 P2 H1 + E1 H2 T1 S1 (8) | 5 | 3 (P0, P1, S1) | 0 |
+| **Total (46)** | **30** | **16** | **0** |
 
-*Re-verified 2026-12-11 (second pass, see `P03_TA_AUDIT_2026-12-11.md` §Re-verification): first pass was 34 / 10 / 2; after round 1 41 / 3 / 2; after round 2 (this table) 44 / 0 / 2.*
+*Post-rerun verification 2026-12-11 (~15:45): P2/E1 unblocked (executed nb). Mass FIX = answer/HTML/figure sync to NEW metrics (victim 0.9852, ZOO 29720, NES 1616, …). See audit §Post-rerun.*
 
 Dimensions (C / Co / O / N / R / S) — all PASS for the 24 passing task rows (R = Kaggle stdout + JSON + ckpt reload, executed-notebook part carried by P2/E1).
 Task 6.4: N FIX (misleading comment). Q-rows: FIX = N (black-box / unsupported causal wording) or S, never C (no wrong number found).
@@ -159,3 +159,27 @@ No measured number changed (`p03_metrics.json` still byte-identical to the Kaggl
 ## Kaggle re-run (2026-12-11)
 - Kernel `spml-hw2-p03-blackbox` **COMPLETE** (~1071s). Executed notebook + artifacts synced from Kaggle.
 - P2/E1 unblocked pending TA re-check of outputs.
+
+---
+
+## Post-rerun sync (author, after TA post-rerun audit) — wording / packaging only
+
+Measured `artifacts/metrics/p03_metrics.json` left **byte-identical**. Notebook cell **outputs preserved** (35 cells with outputs); answer markdown + `choose_adaptive_sigma` comment patched in place. PNGs under `artifacts/p03/` refreshed from notebook embeds (disk == embed). `P03_make_results.py` rewritten to read variants / binary-search / Adam–Newton from stdout (no hard-coded old first_q / best ℓ2 / auth-blocked status). `P03_results.html` + `P03_ARTIFACTS.md` regenerated (P1: 21 checks). Push package refreshed; embedded notebook sources == repo.
+
+| Area | Synced to new run |
+|------|-------------------|
+| Q2 | first_q **29720**, ℓ2 **1.80**, search **409924** |
+| Q3 | variants **29720 / 10505 / 9224** |
+| Q4 | c-trace **1→0.5→0.75→0.625**, best ℓ2 **1.79**; Adam final False @10505 / Newton True @1544 |
+| Q5 | ZOO **29720** vs NES **1616** (~18×) |
+| Q6 | cosines **0.169 / 0.367 / 0.620**; baseline@250 **0.474**; F̄=−16.6 → 2.77e8 |
+| Q7 | grid best median **1818**; untargeted **656** |
+| Q8 | partial **16916** |
+| Q9 | k=3 **failed** (None / 399980); k=1 **80470**; ratio undefined |
+| Q10 | transfer ε=0.3 **1.000 / 0.100 / 0.150**; agreement **0.671** |
+| Q11 | undefended **0.600**; adaptive **0.600** blocked **1**; val sweep 0.0268 blocked **1**, 0.04/0.08 blocked **0** |
+| Q12/Q13 | bench NES **3788**, partial **14182**, ZOO **13067**, LO **5672** (1/8); NES costs **[303,2828,3030,3535,4040,4141,4545,9292]** |
+| 6.4 comment | matches new σ sweep |
+| P0/P1/S1 | PNGs + HTML + ARTIFACTS synced |
+
+TA Verdict cells left for the checker to re-grade.

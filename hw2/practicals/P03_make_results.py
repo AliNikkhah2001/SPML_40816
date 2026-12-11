@@ -4,16 +4,20 @@ Cross-check every headline number against artifacts/metrics/p03_kaggle_run.stdou
 Run from this folder:  python3 P03_make_results.py
 """
 from __future__ import annotations
-import html, json, math
+import html, json, math, re
 from pathlib import Path
 
 here = Path(__file__).parent
+
+
 def _restore(o):
-    """save_metrics() writes strict JSON (NaN/inf as the strings 'nan'/'inf'/'-inf'); the saved Kaggle copy still holds bare NaN.
-    Both load here: turn those strings back into floats."""
-    if isinstance(o, dict): return {k: _restore(v) for k, v in o.items()}
-    if isinstance(o, list): return [_restore(v) for v in o]
-    if isinstance(o, str) and o in ("nan", "inf", "-inf"): return float(o)
+    """Map strict-JSON 'nan'/'inf'/'-inf' strings back to floats; leave other values alone."""
+    if isinstance(o, dict):
+        return {k: _restore(v) for k, v in o.items()}
+    if isinstance(o, list):
+        return [_restore(v) for v in o]
+    if isinstance(o, str) and o in ("nan", "inf", "-inf"):
+        return float(o)
     return o
 
 
@@ -25,13 +29,33 @@ m = load_metrics(here / "artifacts/metrics/p03_metrics.json")
 stdout = (here / "artifacts/metrics/p03_kaggle_run.stdout").read_text()
 
 
+def _stdout_match(pat, default=None):
+    m_ = re.search(pat, stdout, re.M)
+    return m_.group(1) if m_ else default
+
+
+_parts = []
+for name in ["full 28×28", "reduced 14×14", "14×14 + importance"]:
+    pat = r"^" + re.escape(name) + r"\s+first success @ (\d+|None) queries"
+    _parts.append(f"{name} {_stdout_match(pat, '?')}")
+variants_line = " · ".join(_parts)
+bs_total = _stdout_match(r"total queries of the whole search:\s*([0-9,]+)", "?")
+bs_best = _stdout_match(r"best ℓ2:\s*([0-9.]+|None)", "?")
+adam_line = _stdout_match(r"^ZO-Adam\s+(.*)$", "?")
+newton_line = _stdout_match(r"^ZO-Newton\s+(.*)$", "?")
+
+
 def fnum(x, d=3):
-    if x is None: return "None"
-    if isinstance(x, float) and (math.isnan(x) or math.isinf(x)): return "nan"
+    if x is None:
+        return "None"
+    if isinstance(x, str) and x.lower() in ("nan", "inf", "-inf"):
+        return x.lower()
+    if isinstance(x, float) and (math.isnan(x) or math.isinf(x)):
+        return "nan"
     return f"{x:.{d}f}"
 
 
-# ---- P1: headline numbers must appear in the Kaggle run stdout --------------------
+# ---- P1: headline numbers must appear in the run stdout --------------------
 checks = {
     "victim acc": f"victim test accuracy: {m['victim']['test_acc']:.4f}",
     "zoo first success": f"first_success_q': {m['p1_single_zoo']['first_success_q']}",
@@ -40,17 +64,34 @@ checks = {
     "substitute queries": f"substitute training cost: {m['p5_substitute']['label_queries']}",
     "adaptive sigma": f"adaptive NES (σ={m['p6_adaptive']['sigma']})",
 }
-import re
-# the saved Kaggle run printed these rows with 2 decimals (so 1/8 shows as 0.12); the HTML shows 3 decimals (0.125)
+
+
+def _flt(x, places=(2, 3)):
+    """Match a float printed with 2 or 3 decimals."""
+    return "(?:" + "|".join(re.escape(f"{float(x):.{p}f}") for p in places) + ")"
+
+
 for name, r in m["p7_benchmark"]["rows"].items():
-    pat = rf"^{re.escape(name)}\s+{r['final_success']:.2f}\s+{r['n_final_success']}\s"
+    pat = rf"^{re.escape(name)}\s+{_flt(r['final_success'])}\s+{r['n_final_success']}\s"
     checks[f"bench row {name}"] = ("RE", pat)
 for e, r in zip(m["p5_transfer"]["eps"], m["p5_transfer"]["rows"]):
-    checks[f"transfer eps={e}"] = ("RE", rf"ε={e:.1f}\s+white_box_on_sub={r['white_box_on_sub']:.2f}\s+targeted_transfer={r['targeted_transfer']:.2f}\s+untargeted_transfer={r['untargeted_transfer']:.2f}")
+    checks[f"transfer eps={e}"] = (
+        "RE",
+        rf"ε={e:.1f}\s+white_box_on_sub={_flt(r['white_box_on_sub'])}\s+"
+        rf"targeted_transfer={_flt(r['targeted_transfer'])}\s+"
+        rf"untargeted_transfer={_flt(r['untargeted_transfer'])}",
+    )
 for name, r in m["p6_defences"]["rows"].items():
-    mq = "nan" if r["median_q"] != r["median_q"] else f"{r['median_q']:,.0f}"
-    checks[f"defence {name}"] = ("RE", rf"^{re.escape(name)}\s+{r['success']:.2f}\s+{re.escape(mq)}\s+{r['blocked']}\s*$")
-# some prints use slightly different formatting; fall back to looser contains
+    mq = r["median_q"]
+    if isinstance(mq, str) or (isinstance(mq, float) and mq != mq):
+        mq_s = "nan"
+    else:
+        mq_s = f"{mq:,.0f}"
+    checks[f"defence {name}"] = (
+        "RE",
+        rf"^{re.escape(name)}\s+{_flt(r['success'])}\s+{re.escape(mq_s)}\s+{r['blocked']}\s*$",
+    )
+
 missing = []
 for k, s in checks.items():
     if isinstance(s, tuple):
@@ -58,16 +99,19 @@ for k, s in checks.items():
             missing.append((k, s[1]))
         continue
     if s not in stdout:
-        # try alternate forms
         alt = {
-            "zoo first success": str(m['p1_single_zoo']['first_success_q']),
-            "nes first success": str(m['p2_single_nes']['first_success_q']),
+            "zoo first success": str(m["p1_single_zoo"]["first_success_q"]),
+            "nes first success": str(m["p2_single_nes"]["first_success_q"]),
         }.get(k)
         if alt is None or alt not in stdout:
             missing.append((k, s))
 if missing:
     raise SystemExit(f"P1 FAILED, not in kaggle stdout: {missing}")
-print("P1 ok:", len(checks), "checks (headline values, benchmark rows, transfer rows, defence rows) matched in p03_kaggle_run.stdout")
+print(
+    "P1 ok:",
+    len(checks),
+    "checks (headline values, benchmark rows, transfer rows, defence rows) matched in p03_kaggle_run.stdout",
+)
 
 p1, p2, p3, p4 = m["p1_single_zoo"], m["p2_single_nes"], m["p3_partial_k1"], m["p4_label_only_k3"]
 gs = m["p2_grid_search"]
@@ -76,12 +120,16 @@ ad = m["p6_adaptive"]
 bench = m["p7_benchmark"]["rows"]
 tr = m["p5_transfer"]
 
+
 def def_rows():
     out = []
     for name, r in defs.items():
-        out.append(f"<tr><td>{html.escape(name)}</td><td>{fnum(r['success'])}</td>"
-                   f"<td>{fnum(r['median_q'],0)}</td><td>{r['blocked']}</td></tr>")
+        out.append(
+            f"<tr><td>{html.escape(name)}</td><td>{fnum(r['success'])}</td>"
+            f"<td>{fnum(r['median_q'],0)}</td><td>{r['blocked']}</td></tr>"
+        )
     return "".join(out)
+
 
 def bench_rows():
     out = []
@@ -93,6 +141,7 @@ def bench_rows():
         )
     return "".join(out)
 
+
 def transfer_rows():
     out = []
     for e, r in zip(tr["eps"], tr["rows"]):
@@ -102,6 +151,7 @@ def transfer_rows():
         )
     return "".join(out)
 
+
 page = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>SPML HW2 · P03 Black-Box results</title>
 <style>body{{font:15px/1.5 system-ui,sans-serif;max-width:980px;margin:2em auto;padding:0 1em}}
@@ -109,21 +159,25 @@ table{{border-collapse:collapse;margin:.6em 0}}td,th{{border:1px solid #bbb;padd
 th:first-child,td:first-child{{text-align:left}}img{{max-width:100%;margin:.4em 0}}code{{background:#eee;padding:0 3px}}</style></head><body>
 <h1>SPML HW2 · P03 Black-Box — results</h1>
 <p>Generated by <code>P03_make_results.py</code> from <code>artifacts/metrics/p03_metrics.json</code>.
-The generator checks the headline values and the benchmark / transfer / defence table rows against <code>artifacts/metrics/p03_kaggle_run.stdout</code> (gate P1; the saved run printed 2 decimals, this page prints 3, so 1/8 is 0.125 here and 0.12 there).
+The generator checks the headline values and the benchmark / transfer / defence table rows against
+<code>artifacts/metrics/p03_kaggle_run.stdout</code> (gate P1; stdout may print 2 or 3 decimals; this page uses 3 decimals).
 Victim: {html.escape(m['victim']['dataset'])}, test acc <b>{m['victim']['test_acc']:.4f}</b>, seed {m['seed']}.</p>
 
-<p><b>Status note.</b> Numbers come from the completed Kaggle run of kernel
-<code>alinikkhah2001/spml-hw2-p03-blackbox</code> (notebook-type, CPU, internet on).
-A later re-push as a script-type kernel (to retrieve the executed <code>.ipynb</code>) is
-<strong>blocked on Kaggle API auth</strong> in this environment. The filled student notebook in-repo
-has implementations + written answers but <em>no cell outputs</em> until that re-run lands.</p>
-<p><b>Platform sensitivity.</b> The label-only first-success counts (70521 for k=3, 73474 for k=1, 88130 benchmark median from one observed case) are single discrete trajectories; a TA reload of the saved victim on another machine gave 59170 for the same k=3 cell (Parts 2 and 3 reproduced exactly). Treat them as order-of-magnitude, not constants. Run-to-run values are unchanged here: no number on this page was edited.</p>
+<p><b>Status note.</b> Numbers come from the executed Kaggle script-kernel run of
+<code>alinikkhah2001/spml-hw2-p03-blackbox</code> (CPU, internet on), synced into
+<code>P03_BlackBox.ipynb</code> (cell outputs present) and <code>artifacts/metrics/p03_metrics.json</code>.
+Figures under <code>artifacts/p03/</code> were refreshed from the notebook embeds.</p>
+<p><b>Label-only caveat.</b> Discrete rank-score trajectories are brittle: on this run the single-image
+<code>k=3</code> attack failed within budget (<code>first_success_q={p4['first_success_q']}</code>, queries={p4['queries']}),
+while <code>k=1</code> succeeded at {m['p4_label_only_k1']['first_success_q']}; the Part-7 label-only median first-obs
+is from 1 of 8 successes. Treat those query counts as order-of-magnitude.</p>
 
 <h2>Part 1 — ZOO (single image + variants)</h2>
 <ul>
 <li>Single ZOO (28×28): success={p1['success']}, first_success_q={p1['first_success_q']}, queries={p1['queries']}, ℓ2={fnum(p1['l2'],2)}, ℓ∞={fnum(p1['linf'],2)}</li>
-<li>Variants first_success_q (stdout): full 45092 · reduced 14×14 13067 · 14×14+importance 10505</li>
-<li>Binary search over c: total_queries 409924 (stdout), best ℓ2 2.13</li>
+<li>Variants first_success_q (stdout): {html.escape(variants_line)}</li>
+<li>Binary search over c: total_queries {html.escape(str(bs_total))} (stdout), best ℓ2 {html.escape(str(bs_best))}</li>
+<li>Adam vs Newton (stdout): Adam {html.escape(str(adam_line))} · Newton {html.escape(str(newton_line))}</li>
 </ul>
 <img src="artifacts/p03/p1_zoo_progress.png" alt="ZOO progress">
 <img src="artifacts/p03/p1_zoo_three_variants.png" alt="ZOO variants">
@@ -175,35 +229,24 @@ arts = f"""# P03_BlackBox artifacts
 
 Kernel: `alinikkhah2001/spml-hw2-p03-blackbox` (private).
 
-**Auth / packaging status (2026-12-11).** A completed Kaggle *notebook-type* run produced the metrics JSON,
-figures, and stdout log copied here. `kaggle kernels output` for notebook-type kernels does **not** return
-the executed `.ipynb`. A script-type wrapper (P02 pattern: embed notebook → `jupyter nbconvert --execute`)
-is prepared at `artifacts/p03/kaggle/` but **cannot be pushed right now** — `python3 -m kaggle kernels list --mine`
-fails with *Authentication required*. Re-auth then push:
-
-```bash
-cd courses/SPML_40816/hw2/practicals
-python3 P03_make_kaggle_script.py P03_BlackBox.ipynb artifacts/p03/kaggle
-python3 -m kaggle kernels push -p artifacts/p03/kaggle
-# poll: python3 -m kaggle kernels status alinikkhah2001/spml-hw2-p03-blackbox
-# fetch: python3 -m kaggle kernels output alinikkhah2001/spml-hw2-p03-blackbox -p /tmp/p03_out
-```
+**Packaging status (post-rerun).** Executed notebook is in-repo (`P03_BlackBox.ipynb` with cell outputs).
+Metrics/figures/stdout match that run. Script push package: `artifacts/p03/kaggle/`.
 
 | Path | Role | How to reload |
 |------|------|---------------|
-| `P03_BlackBox.ipynb` | filled student notebook (implementations + Q1–Q13); **no cell outputs until script-kernel re-run** | open |
+| `P03_BlackBox.ipynb` | executed notebook (Restart & Run All on Kaggle; cell outputs present) | open / `nbformat.read` |
 | `official/P03_BlackBox.ipynb` | pristine handout copy | diff |
-| `artifacts/metrics/p03_metrics.json` | all numbers from the completed Kaggle run | `json.load` |
-| `artifacts/metrics/p03_kaggle_run.stdout` | cleaned stdout of that run | text |
-| `artifacts/metrics/p03_kaggle_run.log` | raw Kaggle log JSON | text |
-| `artifacts/p03/*.png` | figures from that run | image |
-| `artifacts/p03/victim_MNIST.pt` | victim checkpoint used/saved in that run | `torch.load` |
-| `artifacts/p03/kaggle/` | push-ready **script** kernel (metadata + embedded nb) | `kaggle kernels push -p …` |
-| `P03_results.html` | summary generated from the JSON (+ stdout cross-check) | browser |
+| `artifacts/metrics/p03_metrics.json` | all numbers from the post-rerun Kaggle execution | `json.load` / `P03_make_results.load_metrics` |
+| `artifacts/metrics/p03_kaggle_run.stdout` | cleaned stdout of that run (refreshed from notebook cell outputs) | text |
+| `artifacts/metrics/p03_kaggle_run.log` | raw Kaggle log | text |
+| `artifacts/p03/*.png` | figures refreshed from notebook embeds | image |
+| `artifacts/p03/victim_MNIST.pt` | victim checkpoint of that run (test acc {m['victim']['test_acc']:.4f}) | `torch.load` |
+| `artifacts/p03/kaggle/` | push-ready script kernel | `kaggle kernels push -p …` |
+| `P03_results.html` | summary generated by `P03_make_results.py` from the JSON (+ stdout cross-check) | browser |
 | `P03_GATES.md` | acceptance gates | text |
-| `P03_build_notebook.py` / `P03_make_kaggle_script.py` | rebuild / wrap helpers | run |
+| `P03_answers.py` / `P03_build_notebook.py` | answer + rebuild helpers | run |
 
-Victim of the completed run: MNIST, test acc **{m['victim']['test_acc']:.4f}**, seed {m['seed']}, torch CPU float64.
+Victim of the completed run: MNIST, test acc **{m['victim']['test_acc']:.4f}**, seed {m['seed']}.
 """
 (here / "P03_ARTIFACTS.md").write_text(arts)
 print("wrote P03_results.html and P03_ARTIFACTS.md")

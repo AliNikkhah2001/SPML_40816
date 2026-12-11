@@ -806,10 +806,10 @@ rep("be72fd45", '''    # YOUR CODE HERE
     # Return the positive sigma to use in the supplied test-case runner.
     raise NotImplementedError("choose_adaptive_sigma")''', r'''    # Distance between two independent probes is sigma*sqrt(2p) (=tau at sigma = tau/sqrt(2p) ~ 0.0126), BUT the detector also
     # sees the iterate itself (probe-to-centre distance is only sigma*sqrt(p)), and the minimum over ~100 probes sits
-    # below the typical value.  So we need sigma*sqrt(p) > tau with a safety factor.  1.5 is an ANALYTIC safety factor, not a
-    # tuned guarantee: in the validation sweep above (only 3 validation cases) no sigma avoided blocking everywhere --
-    # sigma = 0.0268 still got 2 of 3 validation cases blocked (success 0.333), and so did 0.04 and 0.08.  It is simply the
-    # smallest sigma of the sweep at which at least one validation case succeeded (larger sigma only degrades the gradient).
+    # below the typical value.  So we need sigma*sqrt(p) > tau with a safety factor.  1.5 is an ANALYTIC starting point
+    # (=0.0268): validation sweep on THIS run blocked 1/3 at 0.0268 (success 0.667) and 0/3 at 0.04 and 0.08 (success 1.0).
+    # Keep 0.0268 as the returned sigma (smallest swept value with high validation success); larger sigma clears the
+    # pixel detector but coarsens the NES gradient.
     return round(1.5 * tau / math.sqrt(p), 4)''')
 c = nb.cells[by_id["be72fd45"]]
 c.source = c.source.replace('print(f"adaptive NES', 'METRICS["p6_adaptive"] = dict(sigma=SIGMA_ADAPT, success=s, median_q=mq, blocked=bl, cases=len(cases_def))\nprint(f"adaptive NES')
