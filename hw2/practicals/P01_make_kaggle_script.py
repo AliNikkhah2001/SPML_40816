@@ -14,11 +14,22 @@ import base64, json, os, sys
 nbp, outdir = sys.argv[1], sys.argv[2]
 os.makedirs(outdir, exist_ok=True)
 b = base64.b64encode(open(nbp, "rb").read()).decode()
-script = f'''import base64, os, subprocess, sys, shutil, time
+RB_DATASET = "alinikkhah2001/spml-gowal-r18-ddpm-100m"
+script = f'''import base64, glob, os, subprocess, sys, shutil, time
+from pathlib import Path
 os.chdir("/kaggle/working")
 open("P01_DD_ZOO.ipynb", "wb").write(base64.b64decode("""{b}"""))
-# RobustBench weights need internet; pull the package before nbconvert so the notebook
-# !pip cell is a no-op if already installed.
+# Seed RobustBench teacher checkpoint from the attached dataset (avoids GDrive quota).
+_rb = Path("models/cifar10/Linf")
+_rb.mkdir(parents=True, exist_ok=True)
+_rb_ckpt = _rb / "Gowal2021Improving_R18_ddpm_100m.pt"
+if not _rb_ckpt.is_file():
+    _cands = sorted(glob.glob("/kaggle/input/**/Gowal2021Improving_R18_ddpm_100m.pt", recursive=True))
+    if not _cands:
+        raise FileNotFoundError("RobustBench teacher .pt not found under /kaggle/input (attach {RB_DATASET})")
+    shutil.copy2(_cands[0], _rb_ckpt)
+    print("seeded RobustBench checkpoint", _rb_ckpt, "from", _cands[0])
+# Install RobustBench before nbconvert so the notebook !pip cell is a no-op if already installed.
 subprocess.check_call([sys.executable, "-m", "pip", "install", "-q",
                        "git+https://github.com/RobustBench/robustbench.git"])
 t0 = time.time()
@@ -49,7 +60,7 @@ json.dump({
     "enable_gpu": "true",
     "enable_tpu": "false",
     "enable_internet": "true",
-    "dataset_sources": [],
+    "dataset_sources": [RB_DATASET],
     "competition_sources": [],
     "kernel_sources": [],
     "model_sources": [],

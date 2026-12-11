@@ -1,9 +1,25 @@
 # SPML HW2 · P01_DD_ZOO — artifacts
 
-**Status: BLOCKED on partial Kaggle run** (2026-12-11 17:10). Kernel `alinikkhah2001/spml-hw2-p01-dd-zoo`
-returned **ERROR** at RobustBench weight download (GDrive quota). **Synced partial artifacts** (teacher/distill/attacks/transfer/NES):
+**Status: Kaggle re-run v2 in progress** (2026-12-11 17:18+). Prior run **ERROR** at GDrive; partial artifacts below.
+Kernel `alinikkhah2001/spml-hw2-p01-dd-zoo` **v2** uses dataset `alinikkhah2001/spml-gowal-r18-ddpm-100m` (no GDrive).
+**Synced partial artifacts from v1** (teacher/distill/attacks/transfer/NES):
 `artifacts/metrics/p01_metrics.json`, `p01_kaggle_run.log`, checkpoints `teacher/student/surrogate.pt`, four figures.
 **Not present:** executed notebook, robust_student checkpoints, ARD metrics, written answers.
+
+## RobustBench teacher weights (GDrive quota workaround)
+
+Official zoo model `Gowal2021Improving_R18_ddpm_100m` is vendored as a **private Kaggle dataset**
+(DeepMind GCS mirror, same checkpoint as RobustBench):
+
+```bash
+cd courses/SPML_40816/hw2/practicals
+# one-time (after placing the .pt under artifacts/p01/kaggle_dataset/…):
+python3 -m kaggle datasets create -p artifacts/p01/kaggle_dataset
+# or new version:
+python3 -m kaggle datasets version -p artifacts/p01/kaggle_dataset -m "refresh"
+```
+
+Dataset slug: `alinikkhah2001/spml-gowal-r18-ddpm-100m` (mounted at `/kaggle/input/...`; notebook + kernel script seed `models/cifar10/Linf/` before `load_model`).
 
 ## Ready to push (when `kaggle auth login` works)
 

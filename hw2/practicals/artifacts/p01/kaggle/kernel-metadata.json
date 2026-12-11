@@ -8,7 +8,9 @@
   "enable_gpu": "true",
   "enable_tpu": "false",
   "enable_internet": "true",
-  "dataset_sources": [],
+  "dataset_sources": [
+    "alinikkhah2001/spml-gowal-r18-ddpm-100m"
+  ],
   "competition_sources": [],
   "kernel_sources": [],
   "model_sources": []

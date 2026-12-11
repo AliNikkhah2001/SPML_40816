@@ -1,6 +1,6 @@
 # SPML HW2 · P01_DD_ZOO — acceptance gates
 
-**Author status 2026-12-11 17:10:** Kaggle kernel **ERROR** after ~103 min (RobustBench GDrive quota on `load_model`). Partial pull synced: `artifacts/metrics/p01_metrics.json`, 3 checkpoints, 4 figures, `p01_kaggle_run.log`. **ARD + written answers + executed notebook still missing** — no invented numbers. **TA audit: BLOCKED** (`P01_TA_AUDIT_2026-12-11.md`).
+**Author status 2026-12-11 17:18:** **Re-run v2 pushed** — RobustBench teacher seeded from Kaggle dataset `alinikkhah2001/spml-gowal-r18-ddpm-100m` (DeepMind GCS mirror; same `Gowal2021Improving_R18_ddpm_100m` checkpoint). Prior ERROR run partial pull still on disk until v2 COMPLETE sync. **TA audit: BLOCKED** until full metrics/notebook (`P01_TA_AUDIT_2026-12-11.md`).
 TA checker owns Verdict. Legend: ☐ open · ☑ done · ✗ not satisfied.
 
 Notebook: `P01_DD_ZOO.ipynb` (pristine: `official/P01_DD_ZOO.ipynb`).

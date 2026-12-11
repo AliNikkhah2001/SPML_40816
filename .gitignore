@@ -14,3 +14,11 @@ hw2/theory/*.log
 hw2/theory/*.out
 hw2/theory/*.toc
 hw2/theory/_build/
+
+# P01 — local RobustBench cache for Kaggle dataset packaging (~48MB; lives on Kaggle dataset)
+hw2/practicals/artifacts/p01/robustbench_weights/
+hw2/practicals/artifacts/p01/kaggle_dataset/cifar10/
+hw2/practicals/artifacts/p01/kaggle_dataset/*.zip
+hw2/practicals/artifacts/metrics/p01_poll.log
+hw2/practicals/artifacts/p01/kaggle_out/artifacts/checkpoints/
+homeworks/HW2/SPML-HW2-Practicals.zip
