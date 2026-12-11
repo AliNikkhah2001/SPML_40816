@@ -35,7 +35,7 @@ Legend: Test = the assert / check cell that guards the row. Evidence is filled a
 | 6.1 | `RoundedBB`, `NoisyBB` | `torch.round(p, decimals)`; noise + clamp 1e-12 + renormalise | rows sum to 1; rounding values | ☐ | ☐ | ☐ | ☐ | TA test: rounded values, rows sum 1, >0 | **PASS** |
 | 6.2 | `StatefulDetectorBB` | nearest dist to history + batch (diag masked), flag < τ, append history, ban before model call | duplicates flagged; blocked batch not counted | ☐ | ☐ | ☐ | ☐ | TA test: duplicate flagged, blocked batch leaves `queries` unchanged, far batch 0 flags; benign 0/300 (stdout) | **PASS** |
 | 6.3 | `run_defended` | fresh defended box per case, catch `QueryBlocked`, median of `r['queries']` over final successes | table printed | ☐ | ☐ | ☐ | ☐ | stdout table = JSON; note: 0.20-rows are n=1 medians (1 of 5 cases) | **PASS** |
-| 6.4 | `choose_adaptive_sigma` + σ sweep | analytic start τ/√p·safety, validated by sweep on separate validation cases | sweep table printed; final run on `cases_def` | ☐ | ☐ | ☐ | ☐ | `choose_adaptive_sigma` comment says 1.5 = "smallest σ that never got blocked on validation" — stdout/JSON: **no** σ had 0 blocked (σ=0.0268: 2/3 blocked, succ 0.33). Reword (Q11b already honest) | **FIX** |
+| 6.4 | `choose_adaptive_sigma` + σ sweep | analytic start τ/√p·safety, validated by sweep on separate validation cases | sweep table printed; final run on `cases_def` | ☐ | ☐ | ☐ | ☐ | RE-VERIFIED: comment now says 1.5 is an analytic safety factor; validation (n=3) blocked 2/3 at σ=0.0268/0.04/0.08 (= JSON); "smallest swept σ with ≥1 validation success" true (0.0179 → 0). Code unchanged | **PASS** |
 | 7.1 | `success_curve` | fraction of non-None first_success ≤ q | toy | ☐ | ☐ | ☐ | ☐ | TA test: [0.25,0.5,0.75], all-None→0 | **PASS** |
 | 7.2 | benchmark | supplied runner, hyper-parameters documented | table + curve saved | ☐ | ☐ | ☐ | ☐ | 8 medians recomputed from `first_success_qs` (3232 / 3639.5→3640 / 13067 / 88130) = table; totals ZOO 204961=800·256+161; curve opened | **PASS** |
 
@@ -43,19 +43,19 @@ Legend: Test = the assert / check cell that guards the row. Evidence is filled a
 
 | ID | Part | Plan | Test | Correctness | Completeness | Metrics tie-in | Repro | Evidence | Verdict |
 |----|------|------|------|-------------|--------------|----------------|-------|----------|---------|
-| Q1 | softmax saturation, margins | derive ∇(1−2p) = −2p(1−p)a (sign conv.), ∇log-margin = −a·… (derive with z) | re-derive by hand | ☐ | ☐ | n/a | n/a | derivation ✓ (∇(1−2p)=−2p(1−p)a, log-margin=−z). Last ¶ says "float32→softmax path" but victim runs **float64** — fix/remove | **FIX** |
+| Q1 | softmax saturation, margins | derive ∇(1−2p) = −2p(1−p)a (sign conv.), ∇log-margin = −a·… (derive with z) | re-derive by hand | ☐ | ☐ | n/a | n/a | RE-VERIFIED: float32 remark replaced by float64 numerics; 2h·2p(1−p)a_i≈4e-10·a_i, rounding 1e-16 → ~3e-7/\|a_i\|, fails for float32 / p≲1e-12 / p≲1e-16 — arithmetic re-derived; chain-rule check −1/(p(1−p))·p(1−p)=−1 ✓ | **PASS** |
 | Q2 | ZOO cost / coverage / success then ℓ2 / c | formula `2B·iters+checks`; coupon-collector m/B·H_m; read plot | numbers from stdout | ☐ | ☐ | ☐ | ☐ | 384301 ✓; first q 45092 = 256·176+36 ✓; sim E[cover]=41.2 vs (m/B)H_m=44.4 ✓; ℓ2 rise→fall matches figure. Soft: "batches with replacement of sets" wording muddled | **PASS** |
-| Q3 | 3 ZOO variants | quote printed first-success/ℓ2 | numbers from stdout | ☐ | ☐ | ☐ | ☐ | n=1 image/seed (iters=1000): 10505 vs 13067 differ by ≈2 check intervals (1280 q) and curves overlap → "importance finds success sooner" not supported; hedge as single-run | **FIX** |
-| Q4 | binary search cost; Newton vs Adam | total_queries, Adam vs Newton prints | numbers from stdout | ☐ | ☐ | ☐ | ☐ | 409,924 / c-trace / 2830 / 3.92 / 2.24 ✓ vs stdout. "Newton unstable from tiny ĥ" is not measured (no ĥ printed); single image — hedge | **FIX** |
+| Q3 | 3 ZOO variants | quote printed first-success/ℓ2 | numbers from stdout | ☐ | ☐ | ☐ | ☐ | RE-VERIFIED: single-image caveat; 2562 = 2.0×1280 (check interval 5·256); no importance-vs-reduced winner claimed; 45092/10505=4.3×, /13067=3.5× ("3.5–4×" ok); m=196 vs 784 with B=128 ⇒ 4× update rate ✓; cause labelled hypothesis | **PASS** |
+| Q4 | binary search cost; Newton vs Adam | total_queries, Adam vs Newton prints | numbers from stdout | ☐ | ☐ | ☐ | ☐ | RE-VERIFIED (round 2): 409,924/4 = 102,481 per trial (= 2·128·400+81); 409,924/384,301 = 1.067 ✓ stated as coincidence of settings; "under-counts by number of trials (4×)" ✓; Newton still labelled hypothesis. Number set unchanged | **PASS** |
 | Q5 | ZOO vs NES | quote queries | ☐ | ☐ | ☐ | ☐ | ☐ | 45092/2828=15.9× ✓; ℓ2 vs ε-ball caveat present; "not 100–1000×" honest | **PASS** |
-| Q6 | cosine derivation; σ curve; cos 0.2 enough | derive √(n_eff/(n_eff+d)) | cosine plot numbers | ☐ | ☐ | ☐ | ☐ | (a) "standard calculation gives √(n_eff/(n_eff+d))" is a black box → add 3-line derivation (TA derived: cos=1/√(1+(d−1)/N)); (b) "tiny σ drowns in float noise" **not observed** (σ=1e-4 ≈ σ=1e-3, float64); (c) "cos 0.2 ⇒ majority sign correct" unproved (≈½+arcsin(.2)/π≈0.56) | **FIX** |
+| Q6 | cosine derivation; σ curve; cos 0.2 enough | derive √(n_eff/(n_eff+d)) | cosine plot numbers | ☐ | ☐ | ☐ | ☐ | RE-VERIFIED: derivation correct (ĝ=(1/N)Σδδᵀa, ĝ₁≈‖a‖, ĝ_⊥ var ‖a‖²/N each coord ⇒ cos=1/√(1+(d−1)/N)); N=249 → 0.491, N=125 → 0.371 ✓ vs measured 0.484/0.369; tiny-σ breakdown "not observed" matches flat 0.370/0.369/0.373; ½+arcsin(.2)/π=0.564 ✓; O(σ) vs O(σ²) bias ✓ | **PASS** |
 | Q7 | estimators / momentum / untargeted | F²/σ² = 4e8 per sample at F=−20; grid table | stdout | ☐ | ☐ | ☐ | ☐ | F²/σ²: mean F −18.01→3.24e8 ✓, −20→4e8 ✓; Q=250: 0.484/0.369/−0.005 ✓; grid table ✓ | **PASS** |
 | Q8 | partial info | start point, zero scores, backtracking | stdout | ☐ | ☐ | ☐ | ☐ | 5718 ✓; backtracking invariant matches code | **PASS** |
-| Q9 | label-only | σ vs μ; k=1 re-run; ratio | k=1 re-run printed in notebook | ☐ | ☐ | ☐ | ☐ | TA reload from ckpt: label-only k=3 first_q **59170** (JSON 70521), deterministic locally ⇒ single trajectory is platform-sensitive; k=1 vs k=3 (73474 vs 70521) is within that noise; "Part-7 gap even larger" rests on n=1 observed. Hedge; ratio 12.33 is one image | **FIX** |
+| Q9 | label-only | σ vs μ; k=1 re-run; ratio | k=1 re-run printed in notebook | ☐ | ☐ | ☐ | ☐ | RE-VERIFIED: platform-sensitivity note (59170 vs 70521, Parts 2–3 exact) matches my reload; 73474 vs 70521 not used as evidence; 12.33 single-image, 59170/5718=10.3 ✓; benchmark gap rests on 1 observed (7/8 censored at 4e5) | **PASS** |
 | Q10 | transfer | table + break-even | stdout | ☐ | ☐ | ☐ | ☐ | 400, 0.670, 0.975/0.075/0.10, 0.35/0.55 ✓ vs JSON; break-even arithmetic 0.13 ✓ (caveats present). HTML shows 0.97/0.07 (see S1) | **PASS** |
-| Q11 | defences / adaptive | table | stdout | ☐ | ☐ | ☐ | ☐ | (a) 0.20-rows are 1/5 cases (n=1 medians); "rounding hurts Parts 1–3 most" — only NES (Part 2) was run under defences. (b) honest ✓ (2/3 blocked on val) | **FIX** |
-| Q12 | ordering | benchmark table | stdout | ☐ | ☐ | ☐ | ☐ | table ✓. "NES full ≪ partial" overclaims: 3232 vs 3640 (≈13%), curves overlap; label-only median is n=1 observed; "0.12" is 1/8=0.125 | **FIX** |
-| Q13 | deployment policy | use all numbers | ☐ | ☐ | ☐ | ☐ | ☐ | "hybrid NES … far fewer online queries than cold NES" **never measured**; "pixel-space τ bypassed by σ≈0.027" true on 5 test cases but 2/3 blocked on val; cap 1e3–1e4/day vs NES median 3.2k (max 12.4k) not reconciled | **FIX** |
+| Q11 | defences / adaptive | table | stdout | ☐ | ☐ | ☐ | ☐ | RE-VERIFIED: 0.200 rows = 1/5 cases with n=1 medians (202/1818/202/404 = JSON); only Part 2 run; 5/5 test vs 2/3 validation blocked at σ=0.0268 (also 0.04, 0.08) = JSON; blocked-by-candidate-check mechanism explicitly unverified | **PASS** |
+| Q12 | ordering | benchmark table | stdout | ☐ | ☐ | ☐ | ☐ | RE-VERIFIED: 3 dp table (1.000/0.750/0.750/0.125, k/8); "≈" for 3232 vs 3640 (13%); ZOO 13067/3232=4.0×; partial failed 2/8 within 60k ✓ (totals 59990/59991); label-only median flagged n=1 + platform-sensitive | **PASS** |
+| Q13 | deployment policy | use all numbers | ☐ | ☐ | ☐ | ☐ | ☐ | RE-VERIFIED (round 2): NES first-success qs in JSON sorted = [1111,1515,2121,2323,4141,4242,5656,12423] = author list; cap 1e4 ⇒ 7/8 finish (1 of 8 stopped) ✓; cap ≈1e3 < min 1111 ⇒ all 8 stopped ✓; median 3232 ✓; hybrid = unmeasured expectation ✓; bypass 5/5 vs 2/3 ✓ | **PASS** |
 
 ## Global gates
 
@@ -68,7 +68,7 @@ Legend: Test = the assert / check cell that guards the row. Evidence is filled a
 | E1 | Executed notebook (`.ipynb` with cell outputs) in repo | repo `P03_BlackBox.ipynb`: 88 cells, 0 with outputs. Push-ready script kernel exists (`artifacts/p03/kaggle/`); re-push blocked by Kaggle auth | **BLOCKED** (auth) |
 | H2 | `official/P03_BlackBox.ipynb` pristine | 34 `YOUR CODE HERE`, 33 `NotImplementedError` still present | **PASS** |
 | T1 | TA independent unit tests (`P03_ta_unit_tests.py`) | 22/22 pass on fake linear victim (ZOO/NES/JBDA/defence/helpers + coupon-collector sim) | **PASS** |
-| S1 | Display rounding in stdout/HTML vs prose | exact halves print as `0.12` (1/8=0.125), `0.07` (0.075), `0.97` (0.975), `0.17` (0.175) in stdout + `P03_results.html` while Q10/Q12 prose says 0.075/0.975/1/8. Use 3 dp or k/n. JSON also holds bare `NaN` (non-standard JSON) | **FIX** (minor) |
+| S1 | Display rounding in stdout/HTML vs prose | RE-VERIFIED (round 2): display 3 dp / k/8 ✓ (0.125, 0.075, 0.975, 0.175). `load_metrics()` maps "nan"/"inf"/"-inf" strings to floats; strict-JSON copy of the saved metrics (`allow_nan=False`, 4 × "nan", 0 bare NaN) → generator "P1 ok: 21" and `P03_results.html` + `P03_ARTIFACTS.md` **byte-identical** to the saved-JSON run and to the repo files. Metrics JSON untouched (md5 8f80ad2e…, mtime 13:45). Saved Kaggle JSON keeps bare `NaN` by design | **PASS** |
 
 
 ---
@@ -110,10 +110,12 @@ Evidence / Verdict cells above were filled by the TA; the author's ☐ dimension
 
 | Block | PASS | FIX | BLOCKED |
 |-------|:----:|:---:|:-------:|
-| Task rows 1.1–7.2 (25) | 24 | 1 (6.4) | 0 |
-| Question rows Q1–Q13 (13) | 5 | 8 | 0 |
-| Global P0 P1 P2 H1 + E1 H2 T1 S1 (8) | 5 | 1 (S1) | 2 (P2, E1) |
-| **Total (46)** | **34** | **10** | **2** |
+| Task rows 1.1–7.2 (25) | 25 | 0 | 0 |
+| Question rows Q1–Q13 (13) | 13 | 0 | 0 |
+| Global P0 P1 P2 H1 + E1 H2 T1 S1 (8) | 6 | 0 | 2 (P2, E1) |
+| **Total (46)** | **44** | **0** | **2** |
+
+*Re-verified 2026-12-11 (second pass, see `P03_TA_AUDIT_2026-12-11.md` §Re-verification): first pass was 34 / 10 / 2; after round 1 41 / 3 / 2; after round 2 (this table) 44 / 0 / 2.*
 
 Dimensions (C / Co / O / N / R / S) — all PASS for the 24 passing task rows (R = Kaggle stdout + JSON + ckpt reload, executed-notebook part carried by P2/E1).
 Task 6.4: N FIX (misleading comment). Q-rows: FIX = N (black-box / unsupported causal wording) or S, never C (no wrong number found).
@@ -143,3 +145,13 @@ TA Verdict cells above are left untouched for the checker to re-grade.
 
 Local smoke of the rebuilt notebook (reduced budgets, scratch dir, no errors, strict-JSON metrics) was run only to check the code paths; **no new measured numbers** are quoted anywhere.
 Still BLOCKED: P2 / E1 (executed notebook with outputs) until Kaggle auth is fixed; after the re-run, the printed 3-dp stdout will replace the 2-dp saved stdout and label-only counts may legitimately differ (Q9/Q12 are hedged accordingly).
+
+### Second round of fixes (author, after TA re-verification) — wording / code path only
+
+No measured number changed (`p03_metrics.json` still byte-identical to the Kaggle copy). Notebook rebuilt (88 cells, 0 stubs), `P03_results.html` / `P03_ARTIFACTS.md` regenerated (P1: 21 checks), push package `artifacts/p03/kaggle/` regenerated (embedded notebook == repo notebook).
+
+| # | Row | What changed |
+|---|-----|--------------|
+| 1 | Q4 | Removed the non-sequitur "about 4 single runs": the search (409,924 for 4 × 400-iteration 14×14 trials, ≈1.0e5 each) is ≈1.07× the 384,301 of the single 1500-iteration full-space run, which is stated as a coincidence of settings; the real point is that omitting the search under-counts by the number of trials (4×). |
+| 2 | Q13 | Cap claim rewritten with the 8 observed NES costs (1111, 1515, 2121, 2323, 4141, 4242, 5656, 12423): a ~1e4/day cap stops only 1 of 8 (7 of 8 finish below 5.7k, so it only slows/forces account-spreading); only a cap ≈1e3 (below the cheapest success, 1111) stops all 8. Hybrid claim remains an unmeasured expectation. |
+| 3 | S1 | `P03_make_results.py` now loads metrics through `load_metrics()`, which maps the strings `"nan"`/`"inf"`/`"-inf"` back to floats (the saved Kaggle JSON with bare `NaN` still loads). Tested on a strict-JSON copy (`allow_nan=False`, 4 non-finite values → `"nan"`): HTML and ARTIFACTS.md byte-identical to those from the saved JSON. The notebook itself has no JSON reload cell (it only writes `p03_metrics.json`), so there is no other reader to change in it. |

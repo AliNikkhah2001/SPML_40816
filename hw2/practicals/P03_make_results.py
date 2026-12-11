@@ -8,7 +8,20 @@ import html, json, math
 from pathlib import Path
 
 here = Path(__file__).parent
-m = json.loads((here / "artifacts/metrics/p03_metrics.json").read_text())
+def _restore(o):
+    """save_metrics() writes strict JSON (NaN/inf as the strings 'nan'/'inf'/'-inf'); the saved Kaggle copy still holds bare NaN.
+    Both load here: turn those strings back into floats."""
+    if isinstance(o, dict): return {k: _restore(v) for k, v in o.items()}
+    if isinstance(o, list): return [_restore(v) for v in o]
+    if isinstance(o, str) and o in ("nan", "inf", "-inf"): return float(o)
+    return o
+
+
+def load_metrics(path):
+    return _restore(json.loads(Path(path).read_text()))
+
+
+m = load_metrics(here / "artifacts/metrics/p03_metrics.json")
 stdout = (here / "artifacts/metrics/p03_kaggle_run.stdout").read_text()
 
 
