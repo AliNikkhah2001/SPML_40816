@@ -1,6 +1,6 @@
 # SPML HW2 · P01_DD_ZOO — acceptance gates
 
-**Author status 2026-12-11:** code complete locally; **BLOCKED on Kaggle auth** (no GPU metrics, no invented numbers).
+**Author status 2026-12-11 16:19:** code complete locally; Kaggle kernel `alinikkhah2001/spml-hw2-p01-dd-zoo` is **RUNNING** (auth OK). **BLOCKED on GPU completion** — no stdout metrics pulled yet; **no invented numbers**. Watcher: `/tmp/kaggle_monitor.py` (COMPLETE→auto-pull → `practicals/_kaggle_pull_p01/`). After COMPLETE: sync notebook/artifacts → fill written answers from real stdout → TA audit path `P01_TA_AUDIT_2026-12-11.md`.
 TA checker owns Verdict. Legend: ☐ open · ☑ done · ✗ not satisfied.
 
 Notebook: `P01_DD_ZOO.ipynb` (pristine: `official/P01_DD_ZOO.ipynb`).
