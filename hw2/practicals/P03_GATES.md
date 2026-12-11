@@ -35,7 +35,7 @@ Legend: Test = the assert / check cell that guards the row. Evidence is filled a
 | 6.1 | `RoundedBB`, `NoisyBB` | `torch.round(p, decimals)`; noise + clamp 1e-12 + renormalise | rows sum to 1; rounding values | ☐ | ☐ | ☐ | ☐ | TA test: rounded values, rows sum 1, >0 | **PASS** |
 | 6.2 | `StatefulDetectorBB` | nearest dist to history + batch (diag masked), flag < τ, append history, ban before model call | duplicates flagged; blocked batch not counted | ☐ | ☐ | ☐ | ☐ | TA test: duplicate flagged, blocked batch leaves `queries` unchanged, far batch 0 flags; benign 0/300 (stdout) | **PASS** |
 | 6.3 | `run_defended` | fresh defended box per case, catch `QueryBlocked`, median of `r['queries']` over final successes | table printed | ☐ | ☐ | ☐ | ☐ | stdout table = JSON; note: 0.20-rows are n=1 medians (1 of 5 cases) | **PASS** |
-| 6.4 | `choose_adaptive_sigma` + σ sweep | analytic start τ/√p·safety, validated by sweep on separate validation cases | sweep table printed; final run on `cases_def` | ☐ | ☐ | ☐ | ☐ | POST-RERUN: code still returns 1.5·τ/√p=0.0268 ✓. **FIX (N/S):** comment still says validation blocked 2/3 at 0.0268/0.04/0.08; this run JSON: σ=0.0268 blocked **1**/succ 0.667, σ=0.04 and 0.08 blocked **0**/succ 1.0. Update comment to this sweep | **FIX** |
+| 6.4 | `choose_adaptive_sigma` + σ sweep | analytic start τ/√p·safety, validated by sweep on separate validation cases | sweep table printed; final run on `cases_def` | ☐ | ☐ | ☐ | ☐ | SYNC-VERIFIED: comment now matches this run — σ=0.0268 blocked 1/3 (succ 0.667); 0.04/0.08 blocked 0 (succ 1.0) = JSON `p6_sigma_sweep_validation`. Code still returns 1.5·τ/√p=0.0268 | **PASS** |
 | 7.1 | `success_curve` | fraction of non-None first_success ≤ q | toy | ☐ | ☐ | ☐ | ☐ | TA test: [0.25,0.5,0.75], all-None→0 | **PASS** |
 | 7.2 | benchmark | supplied runner, hyper-parameters documented | table + curve saved | ☐ | ☐ | ☐ | ☐ | POST-RERUN: medians from JSON first_success_qs — NES **3787.5**, partial **14181.5**, ZOO **13067**, label-only **5672** (1 observed); final success 1.00/1.00/0.875/0.125. Prior evidence (3232/3640/88130) was the old run | **PASS** |
 
@@ -44,31 +44,31 @@ Legend: Test = the assert / check cell that guards the row. Evidence is filled a
 | ID | Part | Plan | Test | Correctness | Completeness | Metrics tie-in | Repro | Evidence | Verdict |
 |----|------|------|------|-------------|--------------|----------------|-------|----------|---------|
 | Q1 | softmax saturation, margins | derive ∇(1−2p) = −2p(1−p)a (sign conv.), ∇log-margin = −a·… (derive with z) | re-derive by hand | ☐ | ☐ | n/a | n/a | RE-VERIFIED: float32 remark replaced by float64 numerics; 2h·2p(1−p)a_i≈4e-10·a_i, rounding 1e-16 → ~3e-7/\|a_i\|, fails for float32 / p≲1e-12 / p≲1e-16 — arithmetic re-derived; chain-rule check −1/(p(1−p))·p(1−p)=−1 ✓ | **PASS** |
-| Q2 | ZOO cost / coverage / success then ℓ2 / c | formula `2B·iters+checks`; coupon-collector m/B·H_m; read plot | numbers from stdout | ☐ | ☐ | ☐ | ☐ | POST-RERUN STALE: still quotes first success **45092**, ℓ2≈**2.31**; this run stdout/JSON: **29720**, ℓ2≈**1.80**. 384301 formula still correct. Binary total 409924 still matches; update (b) | **FIX** |
-| Q3 | 3 ZOO variants | quote printed first-success/ℓ2 | numbers from stdout | ☐ | ☐ | ☐ | ☐ | POST-RERUN STALE: quotes 10505 / 13067 / 45092 and ℓ2 2.17–2.33; this run: **9224 / 10505 / 29720**, ℓ2≈**1.81–1.83**. Rewrite from new stdout | **FIX** |
-| Q4 | binary search cost; Newton vs Adam | total_queries, Adam vs Newton prints | numbers from stdout | ☐ | ☐ | ☐ | ☐ | POST-RERUN STALE: still describes `c=1→5→3→2`, best ℓ2 **2.13**, Newton final False @2830; this run: `c=1→0.5→0.75→0.625`, best ℓ2 **1.79**, ZO-Adam final **False**, ZO-Newton final **True** @1544. Total 409,924 still matches | **FIX** |
-| Q5 | ZOO vs NES | quote queries | ☐ | ☐ | ☐ | ☐ | ☐ | POST-RERUN STALE: 45092 vs 2828; this run **29720 vs 1616** (~18×). Update quotes | **FIX** |
-| Q6 | cosine derivation; σ curve; cos 0.2 enough | derive √(n_eff/(n_eff+d)) | cosine plot numbers | ☐ | ☐ | ☐ | ☐ | POST-RERUN soft drift: theory OK; measured n=250 **0.368→0.367**, Q=250 baseline **0.484→0.474** (JSON). Refresh measured quotes | **FIX** |
-| Q7 | estimators / momentum / untargeted | F²/σ² = 4e8 per sample at F=−20; grid table | stdout | ☐ | ☐ | ☐ | ☐ | POST-RERUN STALE: mean F **−18.0** / 3.24e8; grid median **960**; this run F̄=**−16.64**, offset **2.77e8**, best median_q=**1818** (JSON). Untargeted 656.5 still matches | **FIX** |
-| Q8 | partial info | start point, zero scores, backtracking | stdout | ☐ | ☐ | ☐ | ☐ | POST-RERUN STALE: success in **5718**; this run **16916** | **FIX** |
-| Q9 | label-only | σ vs μ; k=1 re-run; ratio | k=1 re-run printed in notebook | ☐ | ☐ | ☐ | ☐ | POST-RERUN STALE: cites 70521/73474/12.33 and TA reload 59170; this run k=3 **failed** (first_success_q=None, 399980 q), k=1=**80470**, ratio=None. Must rewrite | **FIX** |
-| Q10 | transfer | table + break-even | stdout | ☐ | ☐ | ☐ | ☐ | POST-RERUN STALE: agreement **0.670**, ε=0.3 white-box **0.975**/targeted **0.075**/untargeted **0.10**, ε=0.5 targeted **0.35**/untargeted **0.55**; this run: **0.671**, ε=0.3 **1.000/0.100/0.150**, ε=0.5 **0.400/0.625**. NES median now **3788** not ~3k | **FIX** |
-| Q11 | defences / adaptive | table | stdout | ☐ | ☐ | ☐ | ☐ | POST-RERUN STALE: undefended **1.000**/1717, defence rows **0.200**, adaptive **1.000** blocked **0**; this run undefended **0.600**, all noise/round **0.000**, adaptive **0.600** blocked **1**. Validation: σ=0.0268 now 1 blocked (was 2/3) | **FIX** |
-| Q12 | ordering | benchmark table | stdout | ☐ | ☐ | ☐ | ☐ | POST-RERUN STALE: table 1.000/3232, 0.750/3640, 0.750/13067, 0.125/88130; this run **1.000/3788**, **1.000/14182**, **0.875/13067**, **0.125/5672**. Ordering claim (NES≈partial) false now — partial median 14182 ≫ NES 3788 | **FIX** |
-| Q13 | deployment policy | use all numbers | ☐ | ☐ | ☐ | ☐ | ☐ | POST-RERUN STALE: NES cost list 1111…12423 / median 3232; this run **[303, 2828, 3030, 3535, 4040, 4141, 4545, 9292]** median **3787.5**. Cap story changes (min=303). Adaptive bypass 5/5→**3/5** with 1 blocked. Agreement 0.670→0.671; ε=0.5 untargeted 0.55→**0.625** | **FIX** |
+| Q2 | ZOO cost / coverage / success then ℓ2 / c | formula `2B·iters+checks`; coupon-collector m/B·H_m; read plot | numbers from stdout | ☐ | ☐ | ☐ | ☐ | SYNC-VERIFIED: first_q **29720**, ℓ2≈**1.80**, ℓ∞≈**0.53**, 384301 formula, binary total 409924 — match JSON/stdout | **PASS** |
+| Q3 | 3 ZOO variants | quote printed first-success/ℓ2 | numbers from stdout | ☐ | ☐ | ☐ | ☐ | SYNC-VERIFIED: 9224 / 10505 / 29720; ℓ2 1.81/1.83/1.83; no clear 14×14 winner — match stdout | **PASS** |
+| Q4 | binary search cost; Newton vs Adam | total_queries, Adam vs Newton prints | numbers from stdout | ☐ | ☐ | ☐ | ☐ | SYNC-VERIFIED: c=1→0.5→0.75→0.625, best ℓ2 **1.79**, total 409924; Adam final False @10505 / Newton True @1544 ℓ2 5.80 — match stdout | **PASS** |
+| Q5 | ZOO vs NES | quote queries | ☐ | ☐ | ☐ | ☐ | ☐ | SYNC-VERIFIED: 29720 vs 1616 (~18×), ℓ2 1.80 / 3.46 — match JSON | **PASS** |
+| Q6 | cosine derivation; σ curve; cos 0.2 enough | derive √(n_eff/(n_eff+d)) | cosine plot numbers | ☐ | ☐ | ☐ | ☐ | SYNC-VERIFIED: measured 0.169/0.367/0.620; baseline@250 **0.474**; theory intact — match JSON | **PASS** |
+| Q7 | estimators / momentum / untargeted | F²/σ² = 4e8 per sample at F=−20; grid table | stdout | ☐ | ☐ | ☐ | ☐ | SYNC-VERIFIED: F̄=−16.6 → 2.77e8; Q=250 baseline 0.474; grid best median **1818**; untargeted **656** — match JSON | **PASS** |
+| Q8 | partial info | start point, zero scores, backtracking | stdout | ☐ | ☐ | ☐ | ☐ | SYNC-VERIFIED: partial **16916**, eps=0.3 — match JSON | **PASS** |
+| Q9 | label-only | σ vs μ; k=1 re-run; ratio | k=1 re-run printed in notebook | ☐ | ☐ | ☐ | ☐ | SYNC-VERIFIED: k=3 failed (None/399980); k=1 **80470**; ratio undefined — match JSON | **PASS** |
+| Q10 | transfer | table + break-even | stdout | ☐ | ☐ | ☐ | ☐ | SYNC-VERIFIED: agreement **0.671**; ε=0.3 **1.000/0.100/0.150**; ε=0.5 **0.400/0.625** — match JSON | **PASS** |
+| Q11 | defences / adaptive | table | stdout | ☐ | ☐ | ☐ | ☐ | SYNC-VERIFIED: undefended **0.600**/1717; defence rows 0.000; adaptive **0.600** blocked **1**; val 0.0268 blocked 1, 0.04/0.08 blocked 0 — match JSON | **PASS** |
+| Q12 | ordering | benchmark table | stdout | ☐ | ☐ | ☐ | ☐ | SYNC-VERIFIED: table 1.000@3788, 0.875@13067, 1.000@14182, 0.125@5672; ordering NES ≪ ZOO ≈ partial — match JSON | **PASS** |
+| Q13 | deployment policy | use all numbers | ☐ | ☐ | ☐ | ☐ | ☐ | SYNC-VERIFIED: NES costs [303,2828,3030,3535,4040,4141,4545,9292] (=sorted JSON); 8/8 <1e4 so ~1e4 barely slows; ~1e3 stops most; transfer 0.625 / agreement 0.671; hybrid unmeasured | **PASS** |
 
 ## Global gates
 
 | ID | Gate | Evidence | Verdict |
 |----|------|----------|---------|
-| P0 | Every figure/metric on disk under `artifacts/p03`, `artifacts/metrics/p03_metrics.json`, victim ckpt | POST-RERUN: JSON/stdout/ckpt on disk; ckpt reloads to **0.9852** (= JSON). **FIX:** `artifacts/p03/*.png` are STALE — disk `p1_zoo_progress.png` (116535 B) ≠ notebook embedded PNG from this run (86766 B); PNG mtimes precede metrics. Copy figures from the executed notebook / Kaggle output into `artifacts/p03/` | **FIX** |
-| P1 | `P03_results.html` == notebook stdout == `p03_metrics.json` (numbers generated by script from the JSON) | POST-RERUN: `P03_make_results.py` reports "P1 ok: 21" vs new stdout; JSON↔stdout headlines match (0.9852, 29720, 1616, …). **FIX:** HTML still hard-codes OLD variants (`full 45092 · … 13067 · 10505`), binary best ℓ2 **2.13** (stdout: **1.79**), status note still says auth-blocked / no cell outputs, and platform note cites OLD 70521/73474/88130. Fix `P03_make_results.py` hardcodes + regenerate | **FIX** |
+| P0 | Every figure/metric on disk under `artifacts/p03`, `artifacts/metrics/p03_metrics.json`, victim ckpt | SYNC-VERIFIED: all 11 `artifacts/p03/*.png` **byte-identical** to notebook embeds; JSON/stdout/ckpt on disk; ckpt reload 0.9852 | **PASS** |
+| P1 | `P03_results.html` == notebook stdout == `p03_metrics.json` (numbers generated by script from the JSON) | SYNC-VERIFIED: `make_results` "P1 ok: 21"; HTML byte-identical from regen; variants 29720/10505/9224, best ℓ2 1.79; no auth-blocked / no-outputs status; no old 45092/70521 | **PASS** |
 | P2 | Cold re-exec (Kaggle Restart & Run All) with no errored cell; seeded | POST-RERUN: executed `P03_BlackBox.ipynb` — 54/54 code cells have execution_count 1..54, **0 errored cells**, seed 0; stdout in outputs matches `p03_metrics.json` headlines (0.9852, 29720, 1616, 16916). Cold re-exec evidence is the executed notebook itself | **PASS** |
 | H1 | No stubs: `rg 'NotImplementedError|YOUR CODE HERE|^\s*pass\s*$'` | TA `rg`: 0 `NotImplementedError` / `YOUR CODE HERE` / bare `pass` in code cells; only handout prose in markdown cells mentions them | **PASS** |
 | E1 | Executed notebook (`.ipynb` with cell outputs) in repo | POST-RERUN: repo notebook now has **35 cells with outputs** (11 PNG display_data); 19 code cells are def-only with no print (still executed). Auth no longer blocks this artifact | **PASS** |
 | H2 | `official/P03_BlackBox.ipynb` pristine | 34 `YOUR CODE HERE`, 33 `NotImplementedError` still present | **PASS** |
 | T1 | TA independent unit tests (`P03_ta_unit_tests.py`) | 22/22 pass on fake linear victim (ZOO/NES/JBDA/defence/helpers + coupon-collector sim) | **PASS** |
-| S1 | Display rounding in stdout/HTML vs prose | 3-dp / k/8 display still OK on JSON-driven table rows. **FIX:** status/platform paragraphs in HTML cite OLD label-only numbers (70521/73474/88130) and claim no cell outputs — rewrite for this run (k=3 failed / None; k=1=80470; bench median 5672) | **FIX** |
+| S1 | Display rounding in stdout/HTML vs prose | SYNC-VERIFIED: 3-dp/k/8 tables; platform/status copy rewritten for this run; no stale 70521/73474/88130 | **PASS** |
 
 
 ---
@@ -110,12 +110,12 @@ Evidence / Verdict cells above were filled by the TA; the author's ☐ dimension
 
 | Block | PASS | FIX | BLOCKED |
 |-------|:----:|:---:|:-------:|
-| Task rows 1.1–7.2 (25) | 24 | 1 (6.4) | 0 |
-| Question rows Q1–Q13 (13) | 1 (Q1) | 12 | 0 |
-| Global P0 P1 P2 H1 + E1 H2 T1 S1 (8) | 5 | 3 (P0, P1, S1) | 0 |
-| **Total (46)** | **30** | **16** | **0** |
+| Task rows 1.1–7.2 (25) | 25 | 0 | 0 |
+| Question rows Q1–Q13 (13) | 13 | 0 | 0 |
+| Global P0 P1 P2 H1 + E1 H2 T1 S1 (8) | 8 | 0 | 0 |
+| **Total (46)** | **46** | **0** | **0** |
 
-*Post-rerun verification 2026-12-11 (~15:45): P2/E1 unblocked (executed nb). Mass FIX = answer/HTML/figure sync to NEW metrics (victim 0.9852, ZOO 29720, NES 1616, …). See audit §Post-rerun.*
+*Post-rerun sync re-check 2026-12-11 (~15:52): author refreshed Q2–Q13 / 6.4 / PNGs / HTML / ARTIFACTS to new JSON; all 16 former FIX → PASS. See audit §Post-rerun sync re-check.*
 
 Dimensions (C / Co / O / N / R / S) — all PASS for the 24 passing task rows (R = Kaggle stdout + JSON + ckpt reload, executed-notebook part carried by P2/E1).
 Task 6.4: N FIX (misleading comment). Q-rows: FIX = N (black-box / unsupported causal wording) or S, never C (no wrong number found).
@@ -182,4 +182,4 @@ Measured `artifacts/metrics/p03_metrics.json` left **byte-identical**. Notebook 
 | 6.4 comment | matches new σ sweep |
 | P0/P1/S1 | PNGs + HTML + ARTIFACTS synced |
 
-TA Verdict cells left for the checker to re-grade.
+TA re-check (this pass): all former FIX → **PASS** (46/0/0). See audit §Post-rerun sync re-check.
