@@ -30,4 +30,4 @@ python3 -m kaggle kernels push -p artifacts/p03/kaggle
 | `P03_GATES.md` | acceptance gates | text |
 | `P03_build_notebook.py` / `P03_make_kaggle_script.py` | rebuild / wrap helpers | run |
 
-Victim of the completed run: MNIST, test acc **0.9845**, seed 0, torch CPU float64.
+Victim of the completed run: MNIST, test acc **0.9852**, seed 0, torch CPU float64.

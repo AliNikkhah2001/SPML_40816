@@ -155,3 +155,7 @@ No measured number changed (`p03_metrics.json` still byte-identical to the Kaggl
 | 1 | Q4 | Removed the non-sequitur "about 4 single runs": the search (409,924 for 4 × 400-iteration 14×14 trials, ≈1.0e5 each) is ≈1.07× the 384,301 of the single 1500-iteration full-space run, which is stated as a coincidence of settings; the real point is that omitting the search under-counts by the number of trials (4×). |
 | 2 | Q13 | Cap claim rewritten with the 8 observed NES costs (1111, 1515, 2121, 2323, 4141, 4242, 5656, 12423): a ~1e4/day cap stops only 1 of 8 (7 of 8 finish below 5.7k, so it only slows/forces account-spreading); only a cap ≈1e3 (below the cheapest success, 1111) stops all 8. Hybrid claim remains an unmeasured expectation. |
 | 3 | S1 | `P03_make_results.py` now loads metrics through `load_metrics()`, which maps the strings `"nan"`/`"inf"`/`"-inf"` back to floats (the saved Kaggle JSON with bare `NaN` still loads). Tested on a strict-JSON copy (`allow_nan=False`, 4 non-finite values → `"nan"`): HTML and ARTIFACTS.md byte-identical to those from the saved JSON. The notebook itself has no JSON reload cell (it only writes `p03_metrics.json`), so there is no other reader to change in it. |
+
+## Kaggle re-run (2026-12-11)
+- Kernel `spml-hw2-p03-blackbox` **COMPLETE** (~1071s). Executed notebook + artifacts synced from Kaggle.
+- P2/E1 unblocked pending TA re-check of outputs.

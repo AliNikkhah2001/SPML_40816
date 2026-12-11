@@ -1,0 +1,112 @@
+torch 2.11.0+cpu | numpy 2.1.3 | cuda available: False | cpu threads: 4
+The victim is a tiny CNN evaluated on CPU in float64 (see the note in Part 0); no GPU is used.
+MNIST torch.Size([60000, 1, 28, 28]) torch.Size([10000, 1, 28, 28])
+[victim] TRAINED from scratch in 24s (3 epochs) and SAVED to artifacts/p03/victim_MNIST.pt
+victim test accuracy: 0.9852
+zoo_loss: log-margin on p=1e-30 vs 1: 69.07755278982137  (probability margin would be ~1.0 - 1e-30)
+zoo_coord_grad OK: one call, shape torch.Size([6, 10])
+zoo_adam_update OK, step counters: [1.0, 2.0, 1.0, 0.0, 0.0]
+ZOO query accounting OK
+true class 3 -> target class 5
+{'success': True, 'queries': 384301, 'first_success_q': 29720, 'linf': 0.5330186263300829, 'l2': 1.8013054136224163} | 52s
+[saved figure] artifacts/p03/p1_zoo_progress.png
+ZOO single run: expected queries = 384301 | measured: 384301
+importance sampler: share of draws in the heavy 4x4 region = 0.84 (uniform would be 0.08)
+full 28×28           first success @ 29720 queries | final ℓ2=1.83 ℓ∞=0.45 | success=True
+reduced 14×14        first success @ 10505 queries | final ℓ2=1.83 ℓ∞=0.53 | success=True
+14×14 + importance   first success @ 9224 queries | final ℓ2=1.81 ℓ∞=0.53 | success=True
+[saved figure] artifacts/p03/p1_zoo_three_variants.png
+c=  1.000  success=True  ℓ2=1.80
+c=  0.500  success=False  ℓ2=1.51
+c=  0.750  success=True  ℓ2=1.79
+c=  0.625  success=False  ℓ2=1.78
+total queries of the whole search: 409,924 | best ℓ2: 1.79
+ZOO-Newton and binary-search checks OK
+ZO-Adam    success=False first success @ 10505 | ℓ2=1.82
+ZO-Newton  success=True first success @ 1544 | ℓ2=5.80
+[saved figure] artifacts/p03/p1_zoo_adam_vs_newton.png
+linear score, n=500: mean cosine 0.495 vs theory 0.492
+{'success': True, 'queries': 1616, 'first_success_q': 1616, 'linf': 0.30000000000000004, 'l2': 3.4557091346239126}
+[saved figure] artifacts/p03/p2_nes_progress.png
+clean-image F = log P(target): [-23.5 -11.9 -27.7 -22.4 -19.  -11.7 -13.3  -9.4 -18.3  -9.2]
+n=   10 (σ=1e-3): cosine = 0.070 ± 0.024   theory 0.080
+n=   50 (σ=1e-3): cosine = 0.169 ± 0.022   theory 0.176
+n=  250 (σ=1e-3): cosine = 0.367 ± 0.020   theory 0.371
+n= 1000 (σ=1e-3): cosine = 0.620 ± 0.017   theory 0.624
+σ= 0.0001 (n=250): cosine = 0.367 ± 0.022
+σ= 0.0010 (n=250): cosine = 0.364 ± 0.024
+σ= 0.0100 (n=250): cosine = 0.367 ± 0.019
+σ= 0.1000 (n=250): cosine = 0.341 ± 0.029
+σ= 0.3000 (n=250): cosine = 0.313 ± 0.042
+[saved figure] artifacts/p03/p2_cosine_vs_n_sigma.png
+estimator                               Q=10     Q=50     Q=250    Q=1000 
+plain (i.i.d.)                           0.002   -0.001   -0.004    0.008 
+antithetic                               0.074    0.167    0.369    0.617 
+baseline (i.i.d., F(x) subtracted)       0.100    0.232    0.474    0.726 
+[saved figure] artifacts/p03/p2_estimator_comparison.png
+mean clean F = -16.6; offset-term variance per coordinate and sample F²/σ² = 2.77e+08; at F=-20: 4e+08
+NES budget / momentum-0 / untargeted checks OK
+grid_search OK -> [({'a': 1, 'b': 1}, 0.67, 101.5), ({'a': 1, 'b': 2}, 0.67, 201.5), ({'a': 0, 'b': 1}, 0.33, 102.0), ({'a': 0, 'b': 2}, 0.33, 202.0)]
+{'momentum': 0.9, 'lr': 0.04}          success=1.000  median queries=1,818
+{'momentum': 0.5, 'lr': 0.04}          success=1.000  median queries=2,070
+{'momentum': 0.9, 'lr': 0.02}          success=1.000  median queries=2,424
+{'momentum': 0.5, 'lr': 0.02}          success=1.000  median queries=2,929
+{'momentum': 0.0, 'lr': 0.04}          success=1.000  median queries=3,333
+{'momentum': 0.0, 'lr': 0.02}          success=1.000  median queries=4,596
+19s
+
+untargeted with the best config: success=1.000, median queries=656
+partial_score OK
+{'success': True, 'queries': 16916, 'first_success_q': 16916, 'linf': 0.30000000000000004, 'l2': 5.047555092411345, 'eps': 0.3}
+[saved figure] artifacts/p03/p3_partial_progress.png
+nes_eps_decay_attack budget guard OK
+rank_score / make_label_score OK (B*m queries: 16 )
+{'success': False, 'queries': 399980, 'first_success_q': None, 'linf': 0.30000000000000004, 'l2': 5.013838814313906, 'eps': 0.3} | 47s
+[saved figure] artifacts/p03/p4_label_only_progress.png
+k=1: {'success': True, 'queries': 80470, 'first_success_q': 80470, 'linf': 0.30000000000000004, 'l2': 5.370680059158179, 'eps': 0.3} | 9s
+[saved figure] artifacts/p03/p4_label_only_k1_progress.png
+label-only(k=3) / partial(k=1) first-success queries: None
+substitute training cost: 400 label queries | agreement with the victim on the test set: 0.671
+ε=0.1  white_box_on_sub=0.350  targeted_transfer=0.000  untargeted_transfer=0.000
+ε=0.2  white_box_on_sub=0.900  targeted_transfer=0.025  untargeted_transfer=0.025
+ε=0.3  white_box_on_sub=1.000  targeted_transfer=0.100  untargeted_transfer=0.150
+ε=0.4  white_box_on_sub=1.000  targeted_transfer=0.275  untargeted_transfer=0.375
+ε=0.5  white_box_on_sub=1.000  targeted_transfer=0.400  untargeted_transfer=0.625
+[saved figure] artifacts/p03/p5_transfer_sweep.png
+RoundedBB / NoisyBB / StatefulDetectorBB checks OK
+benign user, flagged queries: 0 of 300 (limit 50)
+defence               success median total q  blocked
+undefended              0.600          1,717        0
+round 2 dec             0.000            nan        0
+round 1 dec             0.000            nan        0
+noise 0.01              0.000            nan        0
+noise 0.1               0.000            nan        0
+stateful (σ=1e-3)       0.000            nan        5
+analytic starting point tau/sqrt(2p) = 0.0126; probe-to-centre distance sigma*sqrt(p) must also exceed tau -> sigma > 0.0179
+   sigma  success  median q  blocked
+  0.0010    0.000       nan        3
+  0.0126    0.000       nan        3
+  0.0179    0.000       nan        3
+  0.0268    0.667     2,878        1
+  0.0400    1.000     3,838        0
+  0.0800    1.000     3,535        0
+adaptive NES (σ=0.0268) vs stateful detector: success=0.600 median queries=1,818 blocked=1
+success_curve OK
+case 1/8 done  (69s)
+case 2/8 done  (91s)
+case 3/8 done  (159s)
+case 4/8 done  (230s)
+case 5/8 done  (297s)
+case 6/8 done  (367s)
+case 7/8 done  (437s)
+case 8/8 done  (504s)
+
+attack                       final success  n succ  median first obs q  mean l2 (succ)  mean linf (succ)
+ZOO (14×14)                          0.875       7              13,067            2.36              0.48
+NES query-limited                    1.000       8               3,788            4.35              0.27
+NES partial-info (k=1)               1.000       8              14,182            5.01              0.30
+NES label-only (k=3)                 0.125       1               5,672            4.46              0.30
+[saved figure] artifacts/p03/p7_benchmark_success_curve.png
+[saved metrics] artifacts/metrics/p03_metrics.json keys: ['seed', 'victim', 'p1_single_zoo', 'p2_single_nes', 'p2_single_zoo_vs_nes', 'p2_cosine', 'p2_estimators', 'p2_grid_search', 'p3_partial_k1', 'p4_label_only_k3', 'p4_label_only_k1', 'p4_ratio_label_over_partial_first_q', 'p5_substitute', 'p5_transfer', 'p6_defences', 'p6_sigma_sweep_validation', 'p6_adaptive', 'p7_benchmark']
+[saved metrics] artifacts/metrics/p03_metrics.json keys: ['seed', 'victim', 'p1_single_zoo', 'p2_single_nes', 'p2_single_zoo_vs_nes', 'p2_cosine', 'p2_estimators', 'p2_grid_search', 'p3_partial_k1', 'p4_label_only_k3', 'p4_label_only_k1', 'p4_ratio_label_over_partial_first_q', 'p5_substitute', 'p5_transfer', 'p6_defences', 'p6_sigma_sweep_validation', 'p6_adaptive', 'p7_benchmark']
+done: ['p1_zoo_adam_vs_newton.png', 'p1_zoo_progress.png', 'p1_zoo_three_variants.png', 'p2_cosine_vs_n_sigma.png', 'p2_estimator_comparison.png', 'p2_nes_progress.png', 'p3_partial_progress.png', 'p4_label_only_k1_progress.png', 'p4_label_only_progress.png', 'p5_transfer_sweep.png', 'p7_benchmark_success_curve.png', 'victim_MNIST.pt']
