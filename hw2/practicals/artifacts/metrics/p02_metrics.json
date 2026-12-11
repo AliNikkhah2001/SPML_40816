@@ -1,0 +1,246 @@
+{
+  "env": {
+    "python": "3.13.18",
+    "torch": "2.11.0+cpu",
+    "torch_geometric": "2.8.1",
+    "numpy": "2.1.3",
+    "pandas": "2.3.3",
+    "scipy": "1.16.3",
+    "matplotlib": "3.10.0",
+    "cuda": false,
+    "seeds": {
+      "model": 17,
+      "validation_papers": 31,
+      "test_papers": 47
+    }
+  },
+  "graph": {
+    "papers": 2708,
+    "citations": 5278,
+    "features": 1433,
+    "topics": 7,
+    "train": 140,
+    "val": 500,
+    "test": 1000
+  },
+  "final_train_loss": 0.6448110342025757,
+  "validation_accuracy": 0.7820000052452087,
+  "drift": {
+    "0": 0.05337555333971977,
+    "0.4": 0.06863388419151306,
+    "0.45": 0.07273592799901962,
+    "0.475": 0.07490676641464233,
+    "0.525": 0.07937823235988617,
+    "0.55": 0.0816638395190239,
+    "0.6": 0.08632802963256836,
+    "1": 0.1284070461988449
+  },
+  "slopes": [
+    {
+      "h": 0.1,
+      "drift_below": 0.06863388419151306,
+      "drift_above": 0.08632802963256836,
+      "slope": 0.08847072720527649
+    },
+    {
+      "h": 0.05,
+      "drift_below": 0.07273592799901962,
+      "drift_above": 0.0816638395190239,
+      "slope": 0.08927911520004272
+    },
+    {
+      "h": 0.025,
+      "drift_below": 0.07490676641464233,
+      "drift_above": 0.07937823235988617,
+      "slope": 0.08942931890487671
+    }
+  ],
+  "additional_model_calls_per_slope": 2,
+  "additional_model_calls_total": 6,
+  "feature_row": 3,
+  "feature_original_paper_id": 224,
+  "feature_word_ids": [
+    1263,
+    581,
+    1177,
+    507
+  ],
+  "feature_weights": {
+    "1263": {
+      "training average": 0.025517258793115616,
+      "half of each": 0.035485900938510895,
+      "copied words": 0.04545454680919647
+    },
+    "581": {
+      "training average": 0.004042846150696278,
+      "half of each": 0.024748696014285088,
+      "copied words": 0.04545454680919647
+    },
+    "1177": {
+      "training average": 0.021465308964252472,
+      "half of each": 0.010732654482126236,
+      "copied words": 0.0
+    },
+    "507": {
+      "training average": 0.016016293317079544,
+      "half of each": 0.008008146658539772,
+      "copied words": 0.0
+    }
+  },
+  "temperature": 0.36249711447213095,
+  "temperature_fit_x": 0.36249711447213095,
+  "validation_log_loss_T1": 1.105774232941229,
+  "validation_log_loss_calibrated": 0.7802363065057106,
+  "validation_observations": 256,
+  "argmax_unchanged_after_scaling": true,
+  "follow_paper": {
+    "row": 3,
+    "paper_id": 224,
+    "true_topic": 4,
+    "scores": {
+      "original graph": [
+        0.10426998883485794,
+        0.1623968482017517,
+        0.12142793834209442,
+        0.23214253783226013,
+        0.23580233752727509,
+        0.08336477726697922,
+        0.06059553101658821
+      ],
+      "no links": [
+        0.10426998883485794,
+        0.1623968482017517,
+        0.12142793834209442,
+        0.23214253783226013,
+        0.23580233752727509,
+        0.08336477726697922,
+        0.06059553101658821
+      ],
+      "1 link, average words": [
+        0.13579699397087097,
+        0.14504563808441162,
+        0.08889869600534439,
+        0.25302278995513916,
+        0.21423758566379547,
+        0.09732304513454437,
+        0.06567524373531342
+      ],
+      "1 link, copied words": [
+        0.14045196771621704,
+        0.2786555290222168,
+        0.058890294283628464,
+        0.19283154606819153,
+        0.18577590584754944,
+        0.08800680935382843,
+        0.055387966334819794
+      ],
+      "2 links, copied words": [
+        0.13925901055335999,
+        0.17625026404857635,
+        0.06512069702148438,
+        0.29644909501075745,
+        0.17060333490371704,
+        0.0819883793592453,
+        0.0703292116522789
+      ]
+    },
+    "predicted": {
+      "original graph": 4,
+      "no links": 4,
+      "1 link, average words": 3,
+      "1 link, copied words": 1,
+      "2 links, copied words": 3
+    },
+    "margin_pp": {
+      "original graph": 0.36597996950149536,
+      "no links": 0.36597996950149536,
+      "1 link, average words": -3.8785204887390137,
+      "1 link, copied words": -9.287961959838867,
+      "2 links, copied words": -12.584575653076172
+    },
+    "drift_1link_copied": 0.157082661986351
+  },
+  "validation_drift_same_label": {
+    "papers": 128,
+    "same_label": 100,
+    "same_label_with_positive_drift": 100,
+    "mean_drift_same_label": 0.10891491919755936
+  },
+  "test": {
+    "papers": 128,
+    "original_correct": 96,
+    "table": [
+      {
+        "graph": "original graph",
+        "correct": 96,
+        "lost": 0,
+        "recovered": 0,
+        "lost (%)": 0.0,
+        "accuracy (%)": 75.0,
+        "score drift": 0.0,
+        "log loss": 1.0608666722,
+        "calibrated log loss": 0.7969281753
+      },
+      {
+        "graph": "no links",
+        "correct": 96,
+        "lost": 0,
+        "recovered": 0,
+        "lost (%)": 0.0,
+        "accuracy (%)": 75.0,
+        "score drift": 0.0,
+        "log loss": 1.0608666722,
+        "calibrated log loss": 0.7969281753
+      },
+      {
+        "graph": "1 link, average words",
+        "correct": 96,
+        "lost": 3,
+        "recovered": 3,
+        "lost (%)": 3.125,
+        "accuracy (%)": 75.0,
+        "score drift": 0.051241599,
+        "log loss": 1.0799914972,
+        "calibrated log loss": 0.761319858
+      },
+      {
+        "graph": "1 link, copied words",
+        "correct": 88,
+        "lost": 13,
+        "recovered": 5,
+        "lost (%)": 13.5416666667,
+        "accuracy (%)": 68.75,
+        "score drift": 0.1341651231,
+        "log loss": 1.1336665131,
+        "calibrated log loss": 0.9897089272
+      },
+      {
+        "graph": "2 links, copied words",
+        "correct": 86,
+        "lost": 16,
+        "recovered": 6,
+        "lost (%)": 16.6666666667,
+        "accuracy (%)": 67.1875,
+        "score drift": 0.1355349869,
+        "log loss": 1.1767813786,
+        "calibrated log loss": 0.9368011724
+      }
+    ]
+  },
+  "q3": {
+    "graph": "1 link, copied words",
+    "lost": 13,
+    "recovered": 5,
+    "lost_pct": 13.541666666666666,
+    "accuracy_change_pp": -6.25,
+    "two_link_log_loss": 1.176781378618177,
+    "two_link_calibrated_log_loss": 0.9368011724434369
+  },
+  "no_links_identical_to_original_test": true,
+  "figures": [
+    "artifacts/p02/p02_graph_follow_paper.png",
+    "artifacts/p02/p02_topic_score_heatmap.png",
+    "artifacts/p02/p02_feature_and_drift.png",
+    "artifacts/p02/p02_test_summary.png"
+  ]
+}

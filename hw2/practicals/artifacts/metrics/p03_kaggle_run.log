@@ -1,0 +1,168 @@
+[{"stream_name":"stderr","time":10.167074794,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":10.167121234,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":10.167126502,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":10.167129811,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":11.001099916,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":11.001140531,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":11.001152815,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":11.001155943,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":16.43893832,"data":"torch 2.11.0+cpu | numpy 2.1.3 | cuda available: False | cpu threads: 4\n"}
+,{"stream_name":"stdout","time":16.439001826,"data":"The victim is a tiny CNN evaluated on CPU in float64 (see the note in Part 0); no GPU is used.\n"}
+,{"stream_name":"stderr","time":24.110018101,"data":"\r  0%|          | 0.00/9.91M [00:00\u003c?, ?B/s]\n"}
+,{"stream_name":"stderr","time":24.22984678,"data":"\r  0%|          | 0.00/9.91M [00:00\u003c?, ?B/s]\r  1%|          | 98.3k/9.91M [00:00\u003c00:11, 831kB/s]\n"}
+,{"stream_name":"stderr","time":24.352598043,"data":"\r  1%|          | 98.3k/9.91M [00:00\u003c00:11, 831kB/s]\r  3%|▎         | 328k/9.91M [00:00\u003c00:06, 1.45MB/s]\n"}
+,{"stream_name":"stderr","time":24.476554289,"data":"\r  3%|▎         | 328k/9.91M [00:00\u003c00:06, 1.45MB/s]\r 14%|█▎        | 1.34M/9.91M [00:00\u003c00:01, 4.58MB/s]\n"}
+,{"stream_name":"stderr","time":24.599432192,"data":"\r 14%|█▎        | 1.34M/9.91M [00:00\u003c00:01, 4.58MB/s]\r 55%|█████▍    | 5.44M/9.91M [00:00\u003c00:00, 15.9MB/s]\n"}
+,{"stream_name":"stderr","time":24.666053027,"data":"\r 55%|█████▍    | 5.44M/9.91M [00:00\u003c00:00, 15.9MB/s]\r100%|██████████| 9.91M/9.91M [00:00\u003c00:00, 17.9MB/s]\n"}
+,{"stream_name":"stderr","time":24.677738129,"data":"\r100%|██████████| 9.91M/9.91M [00:00\u003c00:00, 17.9MB/s]\n"}
+,{"stream_name":"stderr","time":24.677793398,"data":"\n"}
+,{"stream_name":"stderr","time":24.677799697,"data":"\n"}
+,{"stream_name":"stderr","time":25.438912632,"data":"\r  0%|          | 0.00/28.9k [00:00\u003c?, ?B/s]\n"}
+,{"stream_name":"stderr","time":25.499807179,"data":"\r  0%|          | 0.00/28.9k [00:00\u003c?, ?B/s]\r100%|██████████| 28.9k/28.9k [00:00\u003c00:00, 485kB/s]\n"}
+,{"stream_name":"stderr","time":25.639756223,"data":"\r100%|██████████| 28.9k/28.9k [00:00\u003c00:00, 485kB/s]\n"}
+,{"stream_name":"stderr","time":25.639800207,"data":"\n"}
+,{"stream_name":"stderr","time":25.639827515,"data":"\n"}
+,{"stream_name":"stderr","time":25.940058069,"data":"\r  0%|          | 0.00/1.65M [00:00\u003c?, ?B/s]\n"}
+,{"stream_name":"stderr","time":26.065340129,"data":"\r  0%|          | 0.00/1.65M [00:00\u003c?, ?B/s]\r  6%|▌         | 98.3k/1.65M [00:00\u003c00:01, 794kB/s]\n"}
+,{"stream_name":"stderr","time":26.185356512,"data":"\r  6%|▌         | 98.3k/1.65M [00:00\u003c00:01, 794kB/s]\r 24%|██▍       | 393k/1.65M [00:00\u003c00:00, 1.76MB/s]\n"}
+,{"stream_name":"stderr","time":26.309184694,"data":"\r 24%|██▍       | 393k/1.65M [00:00\u003c00:00, 1.76MB/s]\r 64%|██████▎   | 1.05M/1.65M [00:00\u003c00:00, 3.40MB/s]\n"}
+,{"stream_name":"stderr","time":26.31262331,"data":"\r 64%|██████▎   | 1.05M/1.65M [00:00\u003c00:00, 3.40MB/s]\r100%|██████████| 1.65M/1.65M [00:00\u003c00:00, 4.44MB/s]\n"}
+,{"stream_name":"stderr","time":26.386820819,"data":"\r100%|██████████| 1.65M/1.65M [00:00\u003c00:00, 4.44MB/s]\n"}
+,{"stream_name":"stderr","time":26.386909269,"data":"\n"}
+,{"stream_name":"stderr","time":26.386936687,"data":"\n"}
+,{"stream_name":"stderr","time":26.804994722,"data":"\r  0%|          | 0.00/4.54k [00:00\u003c?, ?B/s]\n"}
+,{"stream_name":"stderr","time":26.806623225,"data":"\r  0%|          | 0.00/4.54k [00:00\u003c?, ?B/s]\r100%|██████████| 4.54k/4.54k [00:00\u003c00:00, 5.47MB/s]\n"}
+,{"stream_name":"stderr","time":27.011179115,"data":"\r100%|██████████| 4.54k/4.54k [00:00\u003c00:00, 5.47MB/s]\n"}
+,{"stream_name":"stderr","time":27.011229669,"data":"\n"}
+,{"stream_name":"stderr","time":27.011235403,"data":"\n"}
+,{"stream_name":"stdout","time":27.367708644,"data":"MNIST torch.Size([60000, 1, 28, 28]) torch.Size([10000, 1, 28, 28])\n"}
+,{"stream_name":"stdout","time":63.251461896,"data":"[victim] TRAINED from scratch in 36s (3 epochs) and SAVED to artifacts/p03/victim_MNIST.pt\n"}
+,{"stream_name":"stdout","time":66.467540361,"data":"victim test accuracy: 0.9845\n"}
+,{"stream_name":"stdout","time":66.672677649,"data":"zoo_loss: log-margin on p=1e-30 vs 1: 69.07755278982137  (probability margin would be ~1.0 - 1e-30)\n"}
+,{"stream_name":"stdout","time":66.763176677,"data":"zoo_coord_grad OK: one call, shape torch.Size([6, 10])\n"}
+,{"stream_name":"stdout","time":66.84556884,"data":"zoo_adam_update OK, step counters: [1.0, 2.0, 1.0, 0.0, 0.0]\n"}
+,{"stream_name":"stdout","time":70.104148175,"data":"ZOO query accounting OK\n"}
+,{"stream_name":"stdout","time":73.504457538,"data":"true class 9 -\u003e target class 2\n"}
+,{"stream_name":"stdout","time":152.532745022,"data":"{'success': True, 'queries': 384301, 'first_success_q': 45092, 'linf': 0.736205078406665, 'l2': 2.3119216095574586} | 79s\n"}
+,{"stream_name":"stdout","time":153.446300252,"data":"[saved figure] artifacts/p03/p1_zoo_progress.png\n"}
+,{"stream_name":"stdout","time":153.718468289,"data":"ZOO single run: expected queries = 384301 | measured: 384301\n"}
+,{"stream_name":"stdout","time":153.92346699,"data":"importance sampler: share of draws in the heavy 4x4 region = 0.84 (uniform would be 0.08)\n"}
+,{"stream_name":"stdout","time":207.09330406,"data":"full 28×28           first success @ 45092 queries | final ℓ2=2.33 ℓ∞=0.54 | success=True\n"}
+,{"stream_name":"stdout","time":262.114909035,"data":"reduced 14×14        first success @ 13067 queries | final ℓ2=2.18 ℓ∞=0.43 | success=True\n"}
+,{"stream_name":"stdout","time":318.207897938,"data":"14×14 + importance   first success @ 10505 queries | final ℓ2=2.17 ℓ∞=0.44 | success=True\n"}
+,{"stream_name":"stdout","time":318.552512711,"data":"[saved figure] artifacts/p03/p1_zoo_three_variants.png\n"}
+,{"stream_name":"stdout","time":406.990131285,"data":"c=  1.000  success=False  ℓ2=2.13\n"}
+,{"stream_name":"stdout","time":406.990265896,"data":"c=  5.000  success=True  ℓ2=2.27\n"}
+,{"stream_name":"stdout","time":406.990271262,"data":"c=  3.000  success=True  ℓ2=2.20\n"}
+,{"stream_name":"stdout","time":406.990274937,"data":"c=  2.000  success=True  ℓ2=2.13\n"}
+,{"stream_name":"stdout","time":406.990278433,"data":"total queries of the whole search: 409,924 | best ℓ2: 2.13\n"}
+,{"stream_name":"stdout","time":410.32643688,"data":"ZOO-Newton and binary-search checks OK\n"}
+,{"stream_name":"stdout","time":477.517821797,"data":"ZO-Adam    success=True first success @ 13067 | ℓ2=2.24\n"}
+,{"stream_name":"stdout","time":477.51786503,"data":"ZO-Newton  success=False first success @ 2830 | ℓ2=3.92\n"}
+,{"stream_name":"stdout","time":477.870750136,"data":"[saved figure] artifacts/p03/p1_zoo_adam_vs_newton.png\n"}
+,{"stream_name":"stdout","time":478.37668892,"data":"linear score, n=500: mean cosine 0.495 vs theory 0.492\n"}
+,{"stream_name":"stdout","time":479.118749552,"data":"{'success': True, 'queries': 2828, 'first_success_q': 2828, 'linf': 0.30000000000000004, 'l2': 4.434247370962071}\n"}
+,{"stream_name":"stdout","time":479.944875322,"data":"[saved figure] artifacts/p03/p2_nes_progress.png\n"}
+,{"stream_name":"stdout","time":483.703462494,"data":"clean-image F = log P(target): [-10.3 -12.9 -20.1  -7.3 -21.2  -9.8 -20.5 -29.2 -21.8 -27. ]\n"}
+,{"stream_name":"stdout","time":517.655179538,"data":"n=   10 (σ=1e-3): cosine = 0.073 ± 0.022   theory 0.080\n"}
+,{"stream_name":"stdout","time":517.655237415,"data":"n=   50 (σ=1e-3): cosine = 0.169 ± 0.024   theory 0.176\n"}
+,{"stream_name":"stdout","time":517.655245319,"data":"n=  250 (σ=1e-3): cosine = 0.368 ± 0.021   theory 0.371\n"}
+,{"stream_name":"stdout","time":517.655252792,"data":"n= 1000 (σ=1e-3): cosine = 0.622 ± 0.013   theory 0.624\n"}
+,{"stream_name":"stdout","time":517.655262375,"data":"σ= 0.0001 (n=250): cosine = 0.370 ± 0.022\n"}
+,{"stream_name":"stdout","time":517.655265975,"data":"σ= 0.0010 (n=250): cosine = 0.369 ± 0.024\n"}
+,{"stream_name":"stdout","time":517.655269547,"data":"σ= 0.0100 (n=250): cosine = 0.373 ± 0.021\n"}
+,{"stream_name":"stdout","time":517.655273132,"data":"σ= 0.1000 (n=250): cosine = 0.351 ± 0.018\n"}
+,{"stream_name":"stdout","time":517.655276664,"data":"σ= 0.3000 (n=250): cosine = 0.315 ± 0.025\n"}
+,{"stream_name":"stdout","time":518.434720478,"data":"[saved figure] artifacts/p03/p2_cosine_vs_n_sigma.png\n"}
+,{"stream_name":"stdout","time":579.84517146,"data":"estimator                               Q=10     Q=50     Q=250    Q=1000 \n"}
+,{"stream_name":"stdout","time":579.84523495,"data":"plain (i.i.d.)                           0.002    0.009   -0.005   -0.005 \n"}
+,{"stream_name":"stdout","time":579.845242472,"data":"antithetic                               0.075    0.174    0.369    0.621 \n"}
+,{"stream_name":"stdout","time":579.845248358,"data":"baseline (i.i.d., F(x) subtracted)       0.104    0.237    0.484    0.740 \n"}
+,{"stream_name":"stdout","time":580.164349828,"data":"[saved figure] artifacts/p03/p2_estimator_comparison.png\n"}
+,{"stream_name":"stdout","time":580.192520274,"data":"mean clean F = -18.0; offset-term variance per coordinate and sample F²/σ² = 3.24e+08; at F=-20: 4e+08\n"}
+,{"stream_name":"stdout","time":584.145774091,"data":"NES budget / momentum-0 / untargeted checks OK\n"}
+,{"stream_name":"stdout","time":584.294748117,"data":"grid_search OK -\u003e [({'a': 1, 'b': 1}, 0.67, 101.5), ({'a': 1, 'b': 2}, 0.67, 201.5), ({'a': 0, 'b': 1}, 0.33, 102.0), ({'a': 0, 'b': 2}, 0.33, 202.0)]\n"}
+,{"stream_name":"stdout","time":600.867735598,"data":"{'momentum': 0.9, 'lr': 0.04}          success=1.00  median queries=960\n"}
+,{"stream_name":"stdout","time":600.867787038,"data":"{'momentum': 0.5, 'lr': 0.04}          success=1.00  median queries=1,162\n"}
+,{"stream_name":"stdout","time":600.867799985,"data":"{'momentum': 0.9, 'lr': 0.02}          success=1.00  median queries=1,515\n"}
+,{"stream_name":"stdout","time":600.867806373,"data":"{'momentum': 0.0, 'lr': 0.04}          success=1.00  median queries=1,768\n"}
+,{"stream_name":"stdout","time":600.867812505,"data":"{'momentum': 0.5, 'lr': 0.02}          success=1.00  median queries=1,919\n"}
+,{"stream_name":"stdout","time":600.867854222,"data":"{'momentum': 0.0, 'lr': 0.02}          success=1.00  median queries=2,980\n"}
+,{"stream_name":"stdout","time":600.867860404,"data":"13s\n"}
+,{"stream_name":"stdout","time":601.374747111,"data":"\n"}
+,{"stream_name":"stdout","time":601.374784582,"data":"untargeted with the best config: success=1.00, median queries=656\n"}
+,{"stream_name":"stdout","time":601.53025017,"data":"partial_score OK\n"}
+,{"stream_name":"stdout","time":606.194722066,"data":"{'success': True, 'queries': 5718, 'first_success_q': 5718, 'linf': 0.30000000000000004, 'l2': 4.903460257366352, 'eps': 0.3}\n"}
+,{"stream_name":"stdout","time":607.210168045,"data":"[saved figure] artifacts/p03/p3_partial_progress.png\n"}
+,{"stream_name":"stdout","time":610.714662366,"data":"nes_eps_decay_attack budget guard OK\n"}
+,{"stream_name":"stdout","time":610.855182949,"data":"rank_score / make_label_score OK (B*m queries: 16 )\n"}
+,{"stream_name":"stdout","time":625.177536971,"data":"{'success': True, 'queries': 70521, 'first_success_q': 70521, 'linf': 0.30000000000000004, 'l2': 5.190231020271198, 'eps': 0.3} | 11s\n"}
+,{"stream_name":"stdout","time":626.115929047,"data":"[saved figure] artifacts/p03/p4_label_only_progress.png\n"}
+,{"stream_name":"stdout","time":638.210887846,"data":"k=1: {'success': True, 'queries': 73474, 'first_success_q': 73474, 'linf': 0.30000000000000004, 'l2': 4.823509147741168, 'eps': 0.3} | 12s\n"}
+,{"stream_name":"stdout","time":639.076823308,"data":"[saved figure] artifacts/p03/p4_label_only_k1_progress.png\n"}
+,{"stream_name":"stdout","time":639.356205892,"data":"label-only(k=3) / partial(k=1) first-success queries: 12.333158447009444\n"}
+,{"stream_name":"stdout","time":645.184602187,"data":"substitute training cost: 400 label queries | agreement with the victim on the test set: 0.670\n"}
+,{"stream_name":"stdout","time":648.954669738,"data":"ε=0.1  white_box_on_sub=0.40  targeted_transfer=0.00  untargeted_transfer=0.00\n"}
+,{"stream_name":"stdout","time":648.954710555,"data":"ε=0.2  white_box_on_sub=0.95  targeted_transfer=0.00  untargeted_transfer=0.00\n"}
+,{"stream_name":"stdout","time":648.954718018,"data":"ε=0.3  white_box_on_sub=0.97  targeted_transfer=0.07  untargeted_transfer=0.10\n"}
+,{"stream_name":"stdout","time":648.954723394,"data":"ε=0.4  white_box_on_sub=1.00  targeted_transfer=0.17  untargeted_transfer=0.25\n"}
+,{"stream_name":"stdout","time":648.954728633,"data":"ε=0.5  white_box_on_sub=1.00  targeted_transfer=0.35  untargeted_transfer=0.55\n"}
+,{"stream_name":"stdout","time":648.954733774,"data":"[saved figure] artifacts/p03/p5_transfer_sweep.png\n"}
+,{"stream_name":"stdout","time":649.276774786,"data":"RoundedBB / NoisyBB / StatefulDetectorBB checks OK\n"}
+,{"stream_name":"stdout","time":649.480684923,"data":"benign user, flagged queries: 0 of 300 (limit 50)\n"}
+,{"stream_name":"stdout","time":652.798062692,"data":"defence               success median total q  blocked\n"}
+,{"stream_name":"stdout","time":655.524968831,"data":"undefended               1.00          1,717        0\n"}
+,{"stream_name":"stdout","time":668.133478365,"data":"round 2 dec              0.20            202        0\n"}
+,{"stream_name":"stdout","time":680.9421265,"data":"round 1 dec              0.20          1,818        0\n"}
+,{"stream_name":"stdout","time":693.730786758,"data":"noise 0.01               0.20            202        0\n"}
+,{"stream_name":"stdout","time":706.284057799,"data":"noise 0.1                0.20            404        0\n"}
+,{"stream_name":"stdout","time":706.284104113,"data":"stateful (σ=1e-3)        0.00            nan        5\n"}
+,{"stream_name":"stdout","time":709.580548073,"data":"analytic starting point tau/sqrt(2p) = 0.0126; probe-to-centre distance sigma*sqrt(p) must also exceed tau -\u003e sigma \u003e 0.0179\n"}
+,{"stream_name":"stdout","time":709.580608099,"data":"   sigma  success  median q  blocked\n"}
+,{"stream_name":"stdout","time":709.580613222,"data":"  0.0010     0.00       nan        3\n"}
+,{"stream_name":"stdout","time":709.580616921,"data":"  0.0126     0.00       nan        3\n"}
+,{"stream_name":"stdout","time":709.580620495,"data":"  0.0179     0.00       nan        3\n"}
+,{"stream_name":"stdout","time":722.648001991,"data":"  0.0268     0.33     2,424        2\n"}
+,{"stream_name":"stdout","time":734.632405426,"data":"  0.0400     0.33     2,525        2\n"}
+,{"stream_name":"stdout","time":746.595560585,"data":"  0.0800     0.33     2,626        2\n"}
+,{"stream_name":"stdout","time":750.07066348,"data":"adaptive NES (σ=0.0268) vs stateful detector: success=1.00 median queries=1,717 blocked=0\n"}
+,{"stream_name":"stdout","time":750.282443811,"data":"success_curve OK\n"}
+,{"stream_name":"stdout","time":863.238295848,"data":"case 1/8 done  (110s)\n"}
+,{"stream_name":"stdout","time":992.816620168,"data":"case 2/8 done  (239s)\n"}
+,{"stream_name":"stdout","time":1066.034149658,"data":"case 3/8 done  (312s)\n"}
+,{"stream_name":"stdout","time":1188.89510294,"data":"case 4/8 done  (435s)\n"}
+,{"stream_name":"stdout","time":1296.991030668,"data":"case 5/8 done  (543s)\n"}
+,{"stream_name":"stdout","time":1405.291730443,"data":"case 6/8 done  (652s)\n"}
+,{"stream_name":"stdout","time":1518.074697944,"data":"case 7/8 done  (764s)\n"}
+,{"stream_name":"stdout","time":1632.666580268,"data":"case 8/8 done  (879s)\n"}
+,{"stream_name":"stdout","time":1632.666684872,"data":"\n"}
+,{"stream_name":"stdout","time":1632.666690544,"data":"attack                       final success  n succ  median first obs q  mean l2 (succ)  mean linf (succ)\n"}
+,{"stream_name":"stdout","time":1632.666694319,"data":"ZOO (14×14)                           0.75       6              13,067            2.30              0.44\n"}
+,{"stream_name":"stdout","time":1632.666703798,"data":"NES query-limited                     1.00       8               3,232            4.34              0.30\n"}
+,{"stream_name":"stdout","time":1632.666707815,"data":"NES partial-info (k=1)                0.75       6               3,640            4.67              0.30\n"}
+,{"stream_name":"stdout","time":1632.666711539,"data":"NES label-only (k=3)                  0.12       1              88,130            4.96              0.30\n"}
+,{"stream_name":"stdout","time":1632.96923697,"data":"[saved figure] artifacts/p03/p7_benchmark_success_curve.png\n"}
+,{"stream_name":"stdout","time":1632.986698004,"data":"[saved metrics] artifacts/metrics/p03_metrics.json keys: ['seed', 'victim', 'p1_single_zoo', 'p2_single_nes', 'p2_single_zoo_vs_nes', 'p2_cosine', 'p2_estimators', 'p2_grid_search', 'p3_partial_k1', 'p4_label_only_k3', 'p4_label_only_k1', 'p4_ratio_label_over_partial_first_q', 'p5_substitute', 'p5_transfer', 'p6_defences', 'p6_sigma_sweep_validation', 'p6_adaptive', 'p7_benchmark']\n"}
+,{"stream_name":"stdout","time":1633.087400824,"data":"[saved metrics] artifacts/metrics/p03_metrics.json keys: ['seed', 'victim', 'p1_single_zoo', 'p2_single_nes', 'p2_single_zoo_vs_nes', 'p2_cosine', 'p2_estimators', 'p2_grid_search', 'p3_partial_k1', 'p4_label_only_k3', 'p4_label_only_k1', 'p4_ratio_label_over_partial_first_q', 'p5_substitute', 'p5_transfer', 'p6_defences', 'p6_sigma_sweep_validation', 'p6_adaptive', 'p7_benchmark']\n"}
+,{"stream_name":"stdout","time":1633.087444549,"data":"done: ['p1_zoo_adam_vs_newton.png', 'p1_zoo_progress.png', 'p1_zoo_three_variants.png', 'p2_cosine_vs_n_sigma.png', 'p2_estimator_comparison.png', 'p2_nes_progress.png', 'p3_partial_progress.png', 'p4_label_only_k1_progress.png', 'p4_label_only_progress.png', 'p5_transfer_sweep.png', 'p7_benchmark_success_curve.png', 'victim_MNIST.pt']\n"}
+,{"stream_name":"stderr","time":1638.45435313,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1638.454422319,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1638.682644018,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1638.682679421,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1639.675810046,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":1639.858782534,"data":"[NbConvertApp] Writing 1209350 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":1643.309221553,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1644.595405809,"data":"[NbConvertApp] Support files will be in __results___files/\n"}
+,{"stream_name":"stderr","time":1644.595440077,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1644.595920359,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1644.596310887,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1644.596543226,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1644.596937618,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1644.597081935,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1644.597461128,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1644.597727786,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1644.598008968,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1644.598280763,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1644.598649864,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1644.598929699,"data":"[NbConvertApp] Writing 773130 bytes to __results__.html\n"}
+]

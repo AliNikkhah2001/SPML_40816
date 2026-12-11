@@ -1,0 +1,15 @@
+{
+  "id": "alinikkhah2001/spml-hw2-p02-gzoo",
+  "title": "SPML HW2 P02 GZOO",
+  "code_file": "spml-hw2-p02-gzoo.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "false",
+  "enable_tpu": "false",
+  "enable_internet": "true",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}
