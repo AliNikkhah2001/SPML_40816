@@ -67,7 +67,7 @@ details.qa .summary-title { font-weight: 600; }
   border-left: 3px solid var(--line);
 }
 .qa-body em, .qa-body i { color: #3a3548; }
-.think, .example, .corner, .step {
+.think, .example, .corner, .step, .notation, .inwords, .watch, .visual {
   margin: .85rem 0;
   padding: .7rem .9rem;
   border-radius: 5px;
@@ -75,6 +75,49 @@ details.qa .summary-title { font-weight: 600; }
 }
 .think { background: var(--thinkbg); border-color: #c8c3d8; }
 .think::before { content: "What is this asking? "; font-style: italic; color: var(--think); font-weight: 600; }
+.notation {
+  background: #f7f4ee;
+  border-color: #d2c7b0;
+}
+.notation::before {
+  content: "Notation hint. ";
+  font-style: italic;
+  color: #6a5430;
+  font-weight: 600;
+}
+.watch {
+  background: #faf6f0;
+  border-color: #e0d0b0;
+  border-style: dashed;
+  font-style: italic;
+  color: #5a4a32;
+}
+.watch::before {
+  content: "Watch the notation. ";
+  font-style: italic;
+  color: #8a5a12;
+  font-weight: 700;
+}
+.inwords {
+  background: #eef6f4;
+  border-color: #b7d0c8;
+}
+.inwords::before {
+  content: "In words. ";
+  font-style: italic;
+  color: #2f5e52;
+  font-weight: 600;
+}
+.visual {
+  background: #f0f3f8;
+  border-color: #c5cedc;
+}
+.visual::before {
+  content: "Picture / real-world. ";
+  font-style: italic;
+  color: #3e4a59;
+  font-weight: 600;
+}
 .example { background: var(--exbg); border-color: #b7cde0; }
 .example::before { content: "Warm-up / simple case. "; font-style: italic; color: var(--ex); font-weight: 600; }
 .corner { background: var(--cornerbg); border-color: #e0bdbd; }
@@ -103,3 +146,11 @@ ol.steps > li { margin: .55rem 0; }
 table { border-collapse: collapse; width: 100%; margin: .7rem 0; font-size: .95em; }
 th, td { border: 1px solid var(--line); padding: .35rem .55rem; text-align: left; vertical-align: top; }
 th { background: #f3eee4; font-weight: 600; }
+.further {
+  margin: .85rem 0;
+  padding: .7rem .9rem;
+  border-radius: 5px;
+  border: 1px solid #c8c3d8;
+  background: #f3f1f8;
+}
+.further::before { content: "Further. "; font-style: italic; color: var(--think); font-weight: 700; }

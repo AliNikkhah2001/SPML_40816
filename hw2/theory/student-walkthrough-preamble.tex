@@ -1,0 +1,81 @@
+% Self-contained preamble for the theory walkthrough PDFs.
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,bm}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue!50!black}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\definecolor{qcol}{HTML}{8A5A12}
+\definecolor{qsoft}{HTML}{FBF3E4}
+\definecolor{scol}{HTML}{3E4A59}
+\definecolor{ssoft}{HTML}{FFFFFF}
+\definecolor{intuit}{HTML}{1D6A5A}
+\definecolor{thinksoft}{HTML}{E7F0F7}
+\definecolor{thinkcol}{HTML}{1F4E79}
+\definecolor{exsoft}{HTML}{E5F4EF}
+\definecolor{cornersoft}{HTML}{F6EBE7}
+\definecolor{cornercol}{HTML}{8D3B2E}
+\newtcolorbox{hwqbox}[1][]{breakable,enhanced,colback=qsoft,colframe=qcol,
+  coltitle=white,fonttitle=\bfseries,title={Question},arc=2pt,boxrule=0.6pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,#1}
+\newtcolorbox{hwsolbox}[1][]{breakable,enhanced,colback=ssoft,colframe=scol,
+  coltitle=white,fonttitle=\bfseries,title={Solution},arc=2pt,boxrule=0.6pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,#1}
+\newtcolorbox{thinkbox}[1][]{breakable,enhanced,colback=thinksoft,colframe=thinkcol,
+  boxrule=0.4pt,arc=1pt,left=5pt,right=5pt,top=3pt,bottom=3pt,
+  fontupper=\small,title={What is being asked},fonttitle=\bfseries\small,coltitle=white,#1}
+\newtcolorbox{exbox}[1][]{breakable,enhanced,colback=exsoft,colframe=intuit,
+  boxrule=0.4pt,arc=1pt,left=5pt,right=5pt,top=3pt,bottom=3pt,
+  fontupper=\small,title={Warm-up},fonttitle=\bfseries\small,coltitle=white,#1}
+\definecolor{notesoft}{HTML}{F7F4EE}
+\definecolor{notecol}{HTML}{6A5430}
+\definecolor{wordsoft}{HTML}{EEF6F4}
+\definecolor{wordcol}{HTML}{2F5E52}
+\definecolor{watchsoft}{HTML}{FAF6F0}
+\definecolor{watchcol}{HTML}{8A5A12}
+\definecolor{vissoft}{HTML}{F0F3F8}
+\definecolor{viscol}{HTML}{3E4A59}
+\newtcolorbox{notationbox}[1][]{breakable,enhanced,colback=notesoft,colframe=notecol,
+  boxrule=0.4pt,arc=1pt,left=5pt,right=5pt,top=3pt,bottom=3pt,
+  fontupper=\small,title={Notation hint},fonttitle=\bfseries\small,coltitle=white,#1}
+\newtcolorbox{watchbox}[1][]{breakable,enhanced,colback=watchsoft,colframe=watchcol,
+  boxrule=0.5pt,arc=1pt,left=5pt,right=5pt,top=3pt,bottom=3pt,
+  fontupper=\small\itshape,title={Watch the notation},fonttitle=\bfseries\small,coltitle=white,#1}
+\newtcolorbox{inwordsbox}[1][]{breakable,enhanced,colback=wordsoft,colframe=wordcol,
+  boxrule=0.4pt,arc=1pt,left=5pt,right=5pt,top=3pt,bottom=3pt,
+  fontupper=\small,title={In words},fonttitle=\bfseries\small,coltitle=white,#1}
+\newtcolorbox{visualbox}[1][]{breakable,enhanced,colback=vissoft,colframe=viscol,
+  boxrule=0.4pt,arc=1pt,left=5pt,right=5pt,top=3pt,bottom=3pt,
+  fontupper=\small,title={Picture / real-world},fonttitle=\bfseries\small,coltitle=white,#1}
+\newtcolorbox{cornerbox}[1][]{breakable,enhanced,colback=cornersoft,colframe=cornercol,
+  boxrule=0.4pt,arc=1pt,left=5pt,right=5pt,top=3pt,bottom=3pt,
+  fontupper=\small,title={Corner case},fonttitle=\bfseries\small,coltitle=white,#1}
+\definecolor{furthersoft}{HTML}{F3F1F8}
+\definecolor{furthercol}{HTML}{4A4660}
+\newtcolorbox{furtherbox}[1][]{breakable,enhanced,colback=furthersoft,colframe=furthercol,
+  boxrule=0.4pt,arc=1pt,left=5pt,right=5pt,top=3pt,bottom=3pt,
+  fontupper=\small,title={Further},fonttitle=\bfseries\small,coltitle=white,#1}
+\newcommand{\stephead}[1]{\par\medskip\noindent\textbf{\textcolor{scol}{#1.}}\enspace}
+\newcommand{\why}[1]{\par\noindent{\small\itshape\textcolor{intuit}{#1}}\par}
+\newcommand{\finalans}[1]{\par\medskip\noindent\textbf{Putting it together:}\enspace #1\par}
+\providecommand{\R}{\mathbb{R}}
+\providecommand{\E}{\mathbb{E}}
+\providecommand{\Prb}{\mathbb{P}}
+\providecommand{\Ind}{\mathbf{1}}
+\providecommand{\eps}{\varepsilon}
+\providecommand{\Var}{\mathrm{Var}}
+\providecommand{\KL}{\mathrm{KL}}
+\providecommand{\N}{\mathcal{N}}
+\providecommand{\norm}[1]{\lVert #1\rVert}
+\providecommand{\diag}{\operatorname{diag}}
+\providecommand{\tr}{\operatorname{tr}}
+\allowdisplaybreaks
+\emergencystretch=2em

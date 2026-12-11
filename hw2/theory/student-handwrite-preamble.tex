@@ -1,0 +1,28 @@
+% Compact preamble for the handwriting sheet (not the study walkthrough).
+\usepackage[margin=1.55cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,bm}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue!50!black}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.35em}
+\setlist[enumerate]{leftmargin=1.35em,itemsep=0.25em,topsep=0.2em,parsep=0pt}
+\newcommand{\finalans}[1]{\par\smallskip\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\textbf{Answer.}\enspace #1}}\par\smallskip}
+\providecommand{\R}{\mathbb{R}}
+\providecommand{\E}{\mathbb{E}}
+\providecommand{\Prb}{\mathbb{P}}
+\providecommand{\Ind}{\mathbf{1}}
+\providecommand{\eps}{\varepsilon}
+\providecommand{\Var}{\mathrm{Var}}
+\providecommand{\KL}{\mathrm{KL}}
+\providecommand{\N}{\mathcal{N}}
+\providecommand{\norm}[1]{\lVert #1\rVert}
+\providecommand{\diag}{\operatorname{diag}}
+\providecommand{\tr}{\operatorname{tr}}
+\allowdisplaybreaks
+\emergencystretch=2em

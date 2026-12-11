@@ -1,0 +1,69 @@
+PASS p1_1_linear_strict_radius_keeps_sign  [min g on sphere=0.0269>0]
+PASS p1_1_linear_min_equals_m_minus_eps_Lg
+PASS p1_1_linear_tight_at_m_over_Lg
+PASS p1_1_mvt_lower_bound_random_tanh
+PASS p1_1_counterexample_never_adversarial  [min g over [-50,50] = 0.9500; condition eps<1 fails for eps=5 yet sign never flips]
+PASS p1_1_counterexample_Lg_is_1
+PASS p1_1_loose_Lg_example
+PASS p1_2_random_linear_logits  [200 random nets x 60 perturbations at 0.999*M/(2Lz)]
+PASS p1_2_margin_lower_bound_M_minus_2Lz_eps  [min slack=6.550e-03]
+PASS p1_2_tightness_witness_tie_at_radius
+PASS p1_2_witness_flips_beyond_radius
+PASS p1_2_remark_sqrt2_joint_lipschitz  [max ratio=0.870]
+PASS p1_3_interval_certificate_is_sound
+PASS p1_3_true_margin_is_constant_1
+PASS p1_3_interval_bound_fails_though_robust  [lower z1=0.0, upper z2=1.0]
+PASS p1_3_relational_bound_certifies
+PASS p2_1_Rrob_ge_R  [R=1.0497, Rrob=1.4882]
+PASS p2_1_gap_le_Lell_eps  [gap=0.4385 <= 0.7907]
+PASS p2_1_tight_linear_loss
+PASS p2_1_max_ge_value_at_zero
+PASS p2_1_logistic_exact_max_sandwich
+PASS p2_2_maximizer_value
+PASS p2_2_no_direction_beats_CS_bound
+PASS p2_2_cauchy_schwarz_identity
+PASS p2_2_error_bound_half_Lambda_eps2  [logistic loss, eps in {.05,.3,1,2.5}]
+PASS p2_2_quadratic_witness_bound_tight
+PASS p2_2_integral_remainder_identity
+PASS p2_3_regulariser_close_for_small_eps_worse_for_large  [rel err eps=.01:2.77e-05  eps=.2:9.34e-03]
+PASS p2_3_curvature_witness  [grad=0 so penalty=0, true worst case=50]
+PASS p2_3_relu_kink_first_order_blind  [first-order model at x0<0 (slope 0) predicts no increase; true max over the ball is 0.499]
+PASS p3_1_f_equals_logit_form_and_characterisation
+PASS p3_1_shift_invariant
+PASS p3_1_kappa0_tie_gives_zero
+PASS p3_2i_lagrange_remainders_bounded  [|R+|=2.66e-02, |R-|=2.66e-02 <= 9.52e-02]
+PASS p3_2i_remainder_is_phi3_at_some_point
+PASS p3_2i_f_equals_smooth_expression_on_segment
+PASS p3_2ii_error_le_B_h2_over_6  [4 functions x 4 step sizes]
+PASS p3_2ii_constant_1_over_6_is_tight
+PASS p3_2ii_symbolic_cubic_identity
+PASS p3_2ii_order_two_convergence  [slope=1.997]
+PASS p3_3_sympy_kappa=0  [right=1 left=-2 ghat=-1/2]
+PASS p3_3_sympy_kappa=1/2  [right=1 left=-2 ghat=-1/2]
+PASS p3_3_sympy_kappa=3  [right=1 left=-2 ghat=-1/2]
+PASS p3_3_ghat_is_minus_half_for_all_h
+PASS p3_3_average_of_one_sided_slopes  [numeric right=1.00000 left=-2.00000]
+PASS p3_3_zero_is_minimiser_of_f
+PASS p3_3_zoo_step_leaves_minimiser
+PASS p4_1i_grad_log_pi
+PASS p4_1ii_1d_cubic_J_and_gradient_formula
+PASS p4_1ii_domination_bound_C_rho  [ratio lhs/rhs <= 1 on 4 configs x 60000 random (w,u)]
+PASS p4_1ii_elementary_inequalities
+PASS p4_1ii_MC_matches_exact_gradient  [MC=[ 1.2191 -0.2413] exact=[ 1.2193 -0.24  ]]
+PASS p4_2_unbiased_for_gradJ  [mean=[0.92  1.014] gJ=[0.92   1.0149] se=[0.0034 0.0018]]
+PASS p4_2_not_unbiased_for_gradS  [gS=[0.17   1.1301] (smoothing bias visible)]
+PASS p4_3i_Z_closed_form
+PASS p4_3i_gradS0_zero
+PASS p4_3i_EZ_equals_3sigma2_e1
+PASS p4_3i_MC_EZ  [[ 1.926e+00  1.000e-03  2.000e-03 -2.000e-03]]
+PASS p4_3ii_sympy_second_moment_d=1  [E||Z||^2=105*sigma**4]
+PASS p4_3ii_sympy_second_moment_d=2  [E||Z||^2=120*sigma**4]
+PASS p4_3ii_sympy_second_moment_d=3  [E||Z||^2=135*sigma**4]
+PASS p4_3ii_sympy_second_moment_d=6  [E||Z||^2=180*sigma**4]
+PASS p4_3ii_MC_formula_d=2_n=10  [MC=7.7066 formula=7.4911 (direct est.=6.739)]
+PASS p4_3ii_MC_formula_d=5_n=40  [MC=1.0570 formula=1.0500 (direct est.=1.121)]
+PASS p4_3ii_MC_formula_d=10_n=200  [MC=11.3125 formula=11.3100 (direct est.=11.278)]
+PASS p4_3ii_symbolic_final
+PASS p4_3ii_variance_about_gradJ
+
+ALL CHECKS PASSED

@@ -1,0 +1,6 @@
+{
+  "name": "theory-page-math",
+  "private": true,
+  "description": "Build-time math typesetting for the theory-solution pages (see prerender_math.js).",
+  "dependencies": { "mathjax-full": "3.2.2" }
+}

@@ -7,3 +7,10 @@ last semester slides/
 
 hw1/fixed/overnight/
 hw1/fixed/overnight_*.py
+
+node_modules/
+hw2/theory/*.aux
+hw2/theory/*.log
+hw2/theory/*.out
+hw2/theory/*.toc
+hw2/theory/_build/

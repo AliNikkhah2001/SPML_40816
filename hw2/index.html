@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homework 2 — Security and Privacy in Machine Learning</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="wrap">
+    <div class="masthead">
+    <a class="brand" href="https://alinikkhah2001.github.io/AI_MSc/">AI MSc</a>
+  </div>
+<nav class="site" aria-label="Site">
+    <a href="../">Course</a>
+    <a href="../teach/">Teach</a>
+    <a href="../homeworks/">Homeworks</a>
+    <a href="../hw1/">Homework 1</a>
+    <a href="./" aria-current="page">Homework 2</a>
+  </nav>
+  <p class="crumb">Homework 2 · course 40816 · due 20 Azar (11 December)</p>
+  <h1>Homework 2</h1>
+  <p class="lede">Certified robustness, adversarial training and robust risk, ZOO coordinate finite differences, black-box gradient estimation with NES, and three practical notebooks (distillation under attack, node injection on Cora, black-box attacks).</p>
+  <div class="grid">
+    <article class="wide">
+      <h2>Study with the teaching deck</h2>
+      <p>Interactive slides with the prerequisites used here (Lipschitz constants, Taylor expansion, Gaussians, FGSM-style first-order attacks).</p>
+      <a href="../teach/">Open teaching deck</a>
+      ·
+      <a href="../teach/resources/catalog.html">Resource catalog</a>
+    </article>
+    <article class="wide">
+      <h2>Theoretical sheet</h2>
+      <p>Problems 1–4 (100 points). P1 certified robustness (mean-value radius, margin radius <code>M/(2L_z)</code>, interval-style bounds); P2 adversarial training and robust risk (<code>R ≤ R_rob ≤ R + L_ℓ ε</code>, first-order inner maximum, gradient-norm regularizer); P3 ZOO loss and central finite differences (error <code>B h²/6</code>, <code>2d</code> queries, the kink example); P4 NES (differentiation under the integral with dominated convergence, antithetic estimator, <code>w₁³</code> bias–variance computation). Due 20 Azar (11 December).</p>
+      <p>The handout says <strong>write your solutions by hand</strong>: the <em>Handwriting sheet</em> is the one to copy onto paper (Q / Write with a reason for every step / Answer); the detailed walkthrough is the study version.</p>
+      <a href="SPML-HW2-Theoretical.pdf">Open the handout PDF</a>
+      ·
+      <a href="theory-solutions-handwrite.html"><strong>Handwriting sheet</strong> (HTML)</a>
+      ·
+      <a href="theory/hw2-theory-handwrite.pdf">Handwriting PDF</a>
+      ·
+      <a href="theory/hw2-theory-handwrite.tex">Handwriting TeX</a>
+      <br>
+      <a href="theory-solutions.html"><strong>Detailed walkthrough</strong> (HTML)</a>
+      ·
+      <a href="theory/hw2-theory-qa.pdf">Detailed PDF</a>
+      ·
+      <a href="theory/hw2-theory-qa.tex">Detailed TeX</a>
+      ·
+      <a href="theory/solutions-walkthrough.md">Walkthrough MD</a>
+      ·
+      <a href="theory/solutions-handwrite.md">Handwriting MD</a>
+      <br>
+      <a href="theory/verify_theory.py">verify_theory.py</a> (symbolic / Monte-Carlo checks)
+      ·
+      <a href="theory/GATES.md">Gate table</a>
+    </article>
+    <article>
+      <h2>Practical 1 · Distillation under attack</h2>
+      <p>Does distillation protect a CIFAR-10 classifier? Teacher / student training, attacks with and without gradients.</p>
+      <a href="practicals/P01_DD_ZOO.ipynb">Open the notebook</a>
+      ·
+      <a href="practicals/P01_results.html">Results (when built)</a>
+    </article>
+    <article>
+      <h2>Practical 2 · Node injection and graph sensitivity</h2>
+      <p>Cora GCN with frozen weights: how injected nodes change predictions (score-based sensitivity).</p>
+      <a href="practicals/P02_GZOO.ipynb">Open the notebook</a>
+      ·
+      <a href="practicals/P02_results.html">Results</a>
+    </article>
+    <article>
+      <h2>Practical 3 · Black-box attacks</h2>
+      <p>Coordinate-based ZOO, NES with probabilities / partial scores / labels only, transfer attacks; query costs.</p>
+      <a href="practicals/P03_BlackBox.ipynb">Open the notebook</a>
+      ·
+      <a href="practicals/P03_results.html">Results (when built)</a>
+    </article>
+    <article class="wide">
+      <h2>Assignment pack</h2>
+      <p>The original theoretical PDF and the practical zip also sit in <code>homeworks/HW2/</code> and <code>hw2/practicals/</code> of this repository.</p>
+      <a href="../homeworks/HW2/SPML-HW2-Theoretical.pdf">Theory PDF</a>
+      ·
+      <a href="../homeworks/HW2/SPML-HW2-Practicals.zip">Practicals zip</a>
+    </article>
+  </div>
+</div>
+</body>
+</html>
