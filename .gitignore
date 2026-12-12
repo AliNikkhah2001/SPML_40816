@@ -22,3 +22,11 @@ hw2/practicals/artifacts/p01/kaggle_dataset/*.zip
 hw2/practicals/artifacts/metrics/p01_poll.log
 hw2/practicals/artifacts/p01/kaggle_out/artifacts/checkpoints/
 homeworks/HW2/SPML-HW2-Practicals.zip
+
+# Large local-only files (>20MB; 2026-12-12 cleanup) - kept on disk, not committed
+/hw1/final version.zip
+/hw1/final version/P01_fgsm_cw/p01_preactresnet18_cifar10_adam_e10_s42.pt
+/hw1/final version/P03_patch_attacks/p03_base_warmup_e10_s42.pt
+/hw1/final version/P03_patch_attacks/p03_clean_ft5_s42.pt
+/hw1/final version/P03_patch_attacks/p03_fixed_position_ft5_s42.pt
+/hw1/final version/P03_patch_attacks/p03_random_position_ft5_s42.pt

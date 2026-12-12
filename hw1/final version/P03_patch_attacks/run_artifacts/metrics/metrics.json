@@ -1,0 +1,90 @@
+{
+  "warmup_final_valid_acc": 99.21,
+  "finetune_wall_s_clean": 246.4,
+  "finetune_wall_s_fixed_position": 831.4,
+  "finetune_wall_s_random_position": 831.7,
+  "results_single_restart": {
+    "clean": {
+      "Clean": 99.4,
+      "Center": 5.1,
+      "Upper-left": 26.4,
+      "Lower-right": 26.5,
+      "All 3 positions": 2.2
+    },
+    "fixed position": {
+      "Clean": 99.0,
+      "Center": 95.8,
+      "Upper-left": 52.1,
+      "Lower-right": 41.2,
+      "All 3 positions": 28.5
+    },
+    "random position": {
+      "Clean": 98.8,
+      "Center": 72.2,
+      "Upper-left": 94.5,
+      "Lower-right": 90.8,
+      "All 3 positions": 67.1
+    }
+  },
+  "results_multirestart": {
+    "clean": {
+      "single_restart": [
+        99.4,
+        5.1,
+        26.4,
+        26.5,
+        2.2
+      ],
+      "multi_restart": [
+        99.4,
+        2.4,
+        19.9,
+        19.7,
+        0.7
+      ]
+    },
+    "fixed position": {
+      "single_restart": [
+        99.0,
+        95.8,
+        52.1,
+        41.2,
+        28.5
+      ],
+      "multi_restart": [
+        99.0,
+        94.0,
+        44.7,
+        35.3,
+        22.8
+      ]
+    },
+    "random position": {
+      "single_restart": [
+        98.8,
+        72.2,
+        94.5,
+        90.8,
+        67.1
+      ],
+      "multi_restart": [
+        98.8,
+        54.1,
+        90.8,
+        86.1,
+        48.8
+      ]
+    }
+  },
+  "total_wall_s": 2934.8,
+  "section_times_s": {
+    "setup": 7.08,
+    "data_mnist": 1.969,
+    "warmup_train": 491.683,
+    "visualize_clean_model": 1.107,
+    "finetune_three_models": 1909.512,
+    "eval_table_single_restart": 74.093,
+    "visualize_random_defense": 0.947,
+    "multirestart_eval": 446.924
+  }
+}

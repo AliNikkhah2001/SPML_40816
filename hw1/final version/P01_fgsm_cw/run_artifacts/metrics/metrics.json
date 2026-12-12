@@ -1,0 +1,108 @@
+{
+  "standard_train_acc_per_epoch": [
+    50.954,
+    69.416,
+    77.628,
+    82.772,
+    86.148,
+    89.368,
+    91.874,
+    94.154,
+    95.518,
+    96.652
+  ],
+  "standard_train_wall_s": 581.8,
+  "standard_clean_acc": 83.64,
+  "standard_noise_acc": 82.19,
+  "standard_fgsm_acc_eps8": 3.73,
+  "standard_fgsm_curve": {
+    "0/255": 83.64,
+    "1/255": 40.82,
+    "2/255": 18.54,
+    "3/255": 10.71,
+    "4/255": 7.47,
+    "5/255": 5.92,
+    "6/255": 4.95,
+    "7/255": 4.25,
+    "8/255": 3.73
+  },
+  "standard_cw": {
+    "name": "standard",
+    "n": 10000,
+    "acc": 0.0,
+    "l2_mean": 0.12425577640533447,
+    "l2_median": 0.12497395277023315,
+    "l2_success_mean": 0.12425577640533447,
+    "params": {
+      "steps": 50,
+      "lr": 0.01,
+      "binary_search_steps": 5
+    },
+    "batch_size": 256,
+    "n_gpus": 2,
+    "elapsed_s": 1431.8
+  },
+  "fgsm_eps8_mean_l2_full_test": {
+    "n": 10000,
+    "mean_l2": 1.7233740091323853,
+    "cw_l2_mean": 0.12425577640533447
+  },
+  "targeted_fgsm_success_eps8": 51.79,
+  "robustbench_weights": {
+    "files": [
+      "robustbench_models/cifar10/Linf/Gowal2021Improving_R18_ddpm_100m.pt"
+    ],
+    "sha256": [
+      "1aabc844baee3d21a621d4efd42d304713da27fd746f6b3378e37cba1d551290"
+    ],
+    "load_s": 2.8
+  },
+  "robust_fgsm_curve": {
+    "0/255": 87.35,
+    "4/255": 77.26,
+    "8/255": 66.38,
+    "12/255": 55.83,
+    "16/255": 47.24,
+    "20/255": 40.54,
+    "24/255": 35.16,
+    "28/255": 30.41,
+    "32/255": 26.48
+  },
+  "robust_clean_acc": 87.35,
+  "robust_noise_acc": 87.34,
+  "robust_fgsm_acc_eps8": 66.38,
+  "robust_cw": {
+    "name": "robust",
+    "n": 10000,
+    "acc": 1.48,
+    "l2_mean": 1.0178604125976562,
+    "l2_median": 0.8063842058181763,
+    "l2_success_mean": 1.033056616783142,
+    "params": {
+      "steps": 50,
+      "lr": 0.01,
+      "binary_search_steps": 5
+    },
+    "batch_size": 256,
+    "n_gpus": 2,
+    "elapsed_s": 2108.7
+  },
+  "total_wall_s": 6324.3,
+  "section_times_s": {
+    "setup": 7.607,
+    "data_cifar10": 1723.073,
+    "train_standard_model": 582.577,
+    "eval_standard_clean": 5.398,
+    "eval_standard_noise": 5.399,
+    "eval_standard_fgsm": 16.292,
+    "fgsm_sweep_standard": 135.484,
+    "cw_setup": 0.006,
+    "fgsm_matched_l2": 1443.603,
+    "cw_visualize": 4.087,
+    "targeted_fgsm": 14.582,
+    "robustbench_install": 15.51,
+    "robustbench_load": 2.798,
+    "fgsm_sweep_robust": 202.14,
+    "robust_eval_and_cw_full10k": 2145.081
+  }
+}

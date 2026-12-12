@@ -1,0 +1,15 @@
+{
+  "repo": "AliNikkhah2001/SPML_40816",
+  "commit": "7e02bc87e0cb455917ce12df0677e5972a8867c5",
+  "path": "hw1/practicals/P01_FGSM_CW.ipynb",
+  "inlined": [
+    "retrain_model.py (training now runs in-notebook via train())",
+    "run_cw_full10k.py (full-10k CW for standard + RobustBench now computed in-notebook)",
+    "fgsm_matched_l2 computation"
+  ],
+  "removed": [
+    "apply_cw_full10k_results.py regex notebook editing",
+    "loading cw_full10k_results/summary.json",
+    "loading model.pth / train_accuracies.npy"
+  ]
+}

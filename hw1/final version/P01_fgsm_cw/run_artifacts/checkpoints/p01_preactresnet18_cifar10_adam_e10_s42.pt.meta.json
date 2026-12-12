@@ -1,0 +1,70 @@
+{
+  "checkpoint": "checkpoints/p01_preactresnet18_cifar10_adam_e10_s42.pt",
+  "sha256": "0598c57163df155c44a8791720f8f0dc666db326f3b8942fd18e2311c1bc3a9a",
+  "bytes": 44759177,
+  "config": {
+    "arch": "PreActResNet18",
+    "optimizer": "Adam(lr=1e-3)",
+    "epochs": 10,
+    "batch_size": 128
+  },
+  "seeds": {
+    "SEED": 42
+  },
+  "split": {
+    "train": "CIFAR-10 train 50000",
+    "test": "CIFAR-10 test 10000"
+  },
+  "metrics": {
+    "final_train_acc": 96.652,
+    "clean_test_acc": 83.64,
+    "train_wall_s": 581.8
+  },
+  "source": {
+    "repo": "AliNikkhah2001/SPML_40816",
+    "commit": "7e02bc87e0cb455917ce12df0677e5972a8867c5",
+    "path": "hw1/practicals/P01_FGSM_CW.ipynb",
+    "inlined": [
+      "retrain_model.py (training now runs in-notebook via train())",
+      "run_cw_full10k.py (full-10k CW for standard + RobustBench now computed in-notebook)",
+      "fgsm_matched_l2 computation"
+    ],
+    "removed": [
+      "apply_cw_full10k_results.py regex notebook editing",
+      "loading cw_full10k_results/summary.json",
+      "loading model.pth / train_accuracies.npy"
+    ]
+  },
+  "env": {
+    "python": "3.13.16",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "packages": {
+      "torch": "2.11.0+cu130",
+      "torchvision": "0.26.0+cu130",
+      "numpy": "2.1.3",
+      "scipy": "1.16.3",
+      "scikit-learn": "1.6.1",
+      "scikit-image": "0.25.2",
+      "matplotlib": "3.10.0",
+      "pandas": "2.3.3",
+      "seaborn": "0.13.2",
+      "huggingface_hub": "1.33.0",
+      "Pillow": "13.0.0",
+      "tqdm": "4.67.3"
+    },
+    "cuda_available": true,
+    "cuda": "13.0",
+    "cudnn": 92700,
+    "gpu": [
+      "Tesla T4",
+      "Tesla T4"
+    ],
+    "kaggle_kernel_run_type": "Batch"
+  },
+  "section_times_s": {
+    "setup": 7.607,
+    "data_cifar10": 1723.073,
+    "train_standard_model": 582.577
+  },
+  "created_utc": "2026-12-04T11:16:50+00:00"
+}

@@ -1,0 +1,16 @@
+{
+  "name": "standard",
+  "n": 10000,
+  "acc": 0.0,
+  "l2_mean": 0.12425577640533447,
+  "l2_median": 0.12497395277023315,
+  "l2_success_mean": 0.12425577640533447,
+  "params": {
+    "steps": 50,
+    "lr": 0.01,
+    "binary_search_steps": 5
+  },
+  "batch_size": 256,
+  "n_gpus": 2,
+  "elapsed_s": 1431.8
+}

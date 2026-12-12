@@ -1,0 +1,10 @@
+{
+  "setup": 5.889,
+  "model_and_data": 1518.383,
+  "clean_eval": 3.855,
+  "fgsm": 0.818,
+  "pgd_full_subset": 0.734,
+  "pick_examples": 0.038,
+  "slices": 3.494,
+  "rays": 4.231
+}

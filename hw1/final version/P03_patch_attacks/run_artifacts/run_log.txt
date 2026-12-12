@@ -1,0 +1,38 @@
+[2026-12-04T10:37:14+00:00] saved metrics/environment.json
+[2026-12-04T10:37:14+00:00] saved metrics/source.json
+[2026-12-04T10:37:14+00:00] run start: spml-hw1-p03-patch-attacks | GPU: ['Tesla T4', 'Tesla T4'] | outputs -> /kaggle/working | data -> /tmp/hw_data
+[2026-12-04T10:37:14+00:00] SECTION setup
+[2026-12-04T10:37:21+00:00] SECTION data_mnist
+[2026-12-04T10:37:23+00:00] SECTION warmup_train
+[2026-12-04T10:45:35+00:00] checkpoint saved: checkpoints/p03_base_warmup_e10_s42.pt (44772555 bytes, sha256 5cc5272e1b45...)
+[2026-12-04T10:45:35+00:00] saved metrics/metrics.json
+[2026-12-04T10:45:35+00:00] metric warmup_final_valid_acc = 99.21
+[2026-12-04T10:45:35+00:00] SECTION visualize_clean_model
+[2026-12-04T10:45:36+00:00] figure saved: figures/001_visualize_clean_model.png
+[2026-12-04T10:45:36+00:00] SECTION finetune_three_models
+[2026-12-04T10:49:43+00:00] checkpoint saved: checkpoints/p03_clean_ft5_s42.pt (44771723 bytes, sha256 d00d46c10c34...)
+[2026-12-04T10:49:43+00:00] saved metrics/metrics.json
+[2026-12-04T10:49:43+00:00] metric finetune_wall_s_clean = 246.4
+[2026-12-04T11:03:34+00:00] checkpoint saved: checkpoints/p03_fixed_position_ft5_s42.pt (44772939 bytes, sha256 616e78b1f63c...)
+[2026-12-04T11:03:34+00:00] saved metrics/metrics.json
+[2026-12-04T11:03:34+00:00] metric finetune_wall_s_fixed_position = 831.4
+[2026-12-04T11:17:26+00:00] checkpoint saved: checkpoints/p03_random_position_ft5_s42.pt (44773067 bytes, sha256 3b3190947ee7...)
+[2026-12-04T11:17:26+00:00] saved metrics/metrics.json
+[2026-12-04T11:17:26+00:00] metric finetune_wall_s_random_position = 831.7
+[2026-12-04T11:17:26+00:00] SECTION eval_table_single_restart
+[2026-12-04T11:18:40+00:00] figure saved: figures/002_eval_table_single_restart.png
+[2026-12-04T11:18:40+00:00] saved metrics/metrics.json
+[2026-12-04T11:18:40+00:00] metric results_single_restart = {"clean": {"Clean": 99.4, "Center": 5.1, "Upper-left": 26.4, "Lower-right": 26.5, "All 3 positions": 2.2}, "fixed position": {"Clean": 99.0, "Center": 95.8, "Upper-left": 52.1, "Lower-right": 41.2, "All 3 positions": 28.5}, "random position": {"Clean": 98.8, "Center": 72.2, "Upper-left": 94.5, "Lowe
+[2026-12-04T11:18:40+00:00] SECTION visualize_random_defense
+[2026-12-04T11:18:41+00:00] figure saved: figures/003_visualize_random_defense.png
+[2026-12-04T11:18:41+00:00] SECTION multirestart_eval
+[2026-12-04T11:26:08+00:00] saved metrics/p03_multirestart.json
+[2026-12-04T11:26:08+00:00] saved metrics/metrics.json
+[2026-12-04T11:26:08+00:00] metric results_multirestart = {"clean": {"single_restart": [99.4, 5.1, 26.4, 26.5, 2.2], "multi_restart": [99.4, 2.4, 19.9, 19.7, 0.7]}, "fixed position": {"single_restart": [99.0, 95.8, 52.1, 41.2, 28.5], "multi_restart": [99.0, 94.0, 44.7, 35.3, 22.8]}, "random position": {"single_restart": [98.8, 72.2, 94.5, 90.8, 67.1], "mul
+[2026-12-04T11:26:08+00:00] SECTION finalize
+[2026-12-04T11:26:08+00:00] saved metrics/metrics.json
+[2026-12-04T11:26:08+00:00] metric total_wall_s = 2934.8
+[2026-12-04T11:26:08+00:00] saved metrics/metrics.json
+[2026-12-04T11:26:08+00:00] metric section_times_s = {"setup": 7.08, "data_mnist": 1.969, "warmup_train": 491.683, "visualize_clean_model": 1.107, "finetune_three_models": 1909.512, "eval_table_single_restart": 74.093, "visualize_random_defense": 0.947, "multirestart_eval": 446.924}
+[2026-12-04T11:26:08+00:00] saved metrics/environment.json
+[2026-12-04T11:26:08+00:00] manifest written: 24 files, 171.5 MiB

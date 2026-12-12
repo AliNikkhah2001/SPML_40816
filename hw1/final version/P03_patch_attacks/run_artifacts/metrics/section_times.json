@@ -1,0 +1,11 @@
+{
+  "setup": 7.08,
+  "data_mnist": 1.969,
+  "warmup_train": 491.683,
+  "visualize_clean_model": 1.107,
+  "finetune_three_models": 1909.512,
+  "eval_table_single_restart": 74.093,
+  "visualize_random_defense": 0.947,
+  "multirestart_eval": 446.924,
+  "finalize": 0.524
+}

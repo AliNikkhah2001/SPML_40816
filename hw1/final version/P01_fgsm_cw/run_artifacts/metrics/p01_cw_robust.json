@@ -1,0 +1,16 @@
+{
+  "name": "robust",
+  "n": 10000,
+  "acc": 1.48,
+  "l2_mean": 1.0178604125976562,
+  "l2_median": 0.8063842058181763,
+  "l2_success_mean": 1.033056616783142,
+  "params": {
+    "steps": 50,
+    "lr": 0.01,
+    "binary_search_steps": 5
+  },
+  "batch_size": 256,
+  "n_gpus": 2,
+  "elapsed_s": 2108.7
+}

@@ -1,0 +1,12 @@
+{
+  "repo": "AliNikkhah2001/SPML_40816",
+  "commit": "7e02bc87e0cb455917ce12df0677e5972a8867c5",
+  "path": "hw1/practicals/P03_Patch_Attacks.ipynb",
+  "inlined": [
+    "run_p03_multirestart.py (best-of-N restart evaluation, now on the SAME saved test indices)"
+  ],
+  "removed": [
+    "loading models/mnist_patch/*.pt checkpoints (all models trained in-run)",
+    "loading p03_multirestart_results/summary.json"
+  ]
+}

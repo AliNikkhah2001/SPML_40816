@@ -1,0 +1,31 @@
+[2026-12-04T11:29:10+00:00] saved metrics/environment.json
+[2026-12-04T11:29:10+00:00] saved metrics/source.json
+[2026-12-04T11:29:10+00:00] run start: spml-hw1-p02-pgd-decision-boundary | GPU: ['Tesla T4', 'Tesla T4'] | outputs -> /kaggle/working | data -> /tmp/hw_data
+[2026-12-04T11:29:10+00:00] SECTION setup
+[2026-12-04T11:29:16+00:00] SECTION model_and_data
+[2026-12-04T11:54:31+00:00] downloaded https://www.cs.toronto.edu/~kriz/cifar-10-python.tar.gz (170498071 bytes, 1514.2 s, md5 ok, sha256 6d958be074577803d12ecdefd02955f39262c83c16fe9348329d7fe0b5c001ce)
+[2026-12-04T11:54:34+00:00] saved metrics/metrics.json
+[2026-12-04T11:54:34+00:00] metric hub_repo = {"repo": "chenyaofo/pytorch-cifar-models", "ref": "master", "resolved_commit": "786c16252c0fc58ee9adac063f8337cc4a7a497a", "model": "cifar10_resnet20"}
+[2026-12-04T11:54:34+00:00] SECTION clean_eval
+[2026-12-04T11:54:38+00:00] figure saved: figures/001_clean_eval.png
+[2026-12-04T11:54:38+00:00] saved metrics/metrics.json
+[2026-12-04T11:54:38+00:00] metric clean_accuracy_subset = {"correct": 237, "n": 256, "acc": 0.92578125}
+[2026-12-04T11:54:38+00:00] SECTION fgsm
+[2026-12-04T11:54:39+00:00] saved metrics/metrics.json
+[2026-12-04T11:54:39+00:00] metric fgsm = {"success_rate": 0.8438818454742432, "n_initially_correct": 237, "median_margin_clean": 10.20999526977539, "median_margin_fgsm": -6.182416915893555}
+[2026-12-04T11:54:39+00:00] SECTION pgd_full_subset
+[2026-12-04T11:54:40+00:00] saved metrics/metrics.json
+[2026-12-04T11:54:40+00:00] metric pgd_vs_fgsm = {"initially_correct": 237, "n_subset": 256, "groups": {"Both succeed": 200, "Only PGD succeeds": 37, "Only FGSM succeeds": 0, "Neither succeeds": 0}, "fgsm_success": 0.8438818454742432, "pgd_final_success": 1.0, "pgd_any_step_success": 1.0}
+[2026-12-04T11:54:40+00:00] SECTION pick_examples
+[2026-12-04T11:54:40+00:00] SECTION slices
+[2026-12-04T11:54:41+00:00] figure saved: figures/002_slices.png
+[2026-12-04T11:54:43+00:00] figure saved: figures/003_slices.png
+[2026-12-04T11:54:44+00:00] SECTION rays
+[2026-12-04T11:54:47+00:00] figure saved: figures/004_rays.png
+[2026-12-04T11:54:48+00:00] SECTION finalize
+[2026-12-04T11:54:48+00:00] saved metrics/metrics.json
+[2026-12-04T11:54:48+00:00] metric total_wall_s = 1539.2
+[2026-12-04T11:54:48+00:00] saved metrics/metrics.json
+[2026-12-04T11:54:48+00:00] metric section_times_s = {"setup": 5.889, "model_and_data": 1518.383, "clean_eval": 3.855, "fgsm": 0.818, "pgd_full_subset": 0.734, "pick_examples": 0.038, "slices": 3.494, "rays": 4.231}
+[2026-12-04T11:54:48+00:00] saved metrics/environment.json
+[2026-12-04T11:54:48+00:00] finalize: writing manifest + outputs_spml-hw1-p02-pgd-decision-boundary.zip (nothing is written to run_log.txt after this line)

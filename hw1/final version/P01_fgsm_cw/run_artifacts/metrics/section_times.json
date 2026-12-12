@@ -1,0 +1,18 @@
+{
+  "setup": 7.607,
+  "data_cifar10": 1723.073,
+  "train_standard_model": 582.577,
+  "eval_standard_clean": 5.398,
+  "eval_standard_noise": 5.399,
+  "eval_standard_fgsm": 16.292,
+  "fgsm_sweep_standard": 135.484,
+  "cw_setup": 0.006,
+  "fgsm_matched_l2": 1443.603,
+  "cw_visualize": 4.087,
+  "targeted_fgsm": 14.582,
+  "robustbench_install": 15.51,
+  "robustbench_load": 2.798,
+  "fgsm_sweep_robust": 202.14,
+  "robust_eval_and_cw_full10k": 2145.081,
+  "finalize": 0.165
+}

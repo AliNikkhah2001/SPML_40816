@@ -1,0 +1,142 @@
+[{"stream_name":"stderr","time":7.952887157,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.952923964,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.952928232,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.952930774,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":8.558258411,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.558290995,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.558294972,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.558297508,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":16.611000917,"data":"[2026-12-04T11:29:10+00:00] saved metrics/environment.json\n"}
+,{"stream_name":"stdout","time":16.611814813,"data":"[2026-12-04T11:29:10+00:00] saved metrics/source.json\n"}
+,{"stream_name":"stdout","time":16.633250812,"data":"[2026-12-04T11:29:10+00:00] run start: spml-hw1-p02-pgd-decision-boundary | GPU: ['Tesla T4', 'Tesla T4'] | outputs -\u003e /kaggle/working | data -\u003e /tmp/hw_data\n"}
+,{"stream_name":"stdout","time":16.649082158,"data":"[2026-12-04T11:29:10+00:00] SECTION setup\n"}
+,{"stream_name":"stdout","time":22.537983211,"data":"Using cuda\n"}
+,{"stream_name":"stdout","time":22.555356725,"data":"[2026-12-04T11:29:16+00:00] SECTION model_and_data\n"}
+,{"stream_name":"stdout","time":1537.278683924,"data":"[2026-12-04T11:54:31+00:00] downloaded https://www.cs.toronto.edu/~kriz/cifar-10-python.tar.gz (170498071 bytes, 1514.2 s, md5 ok, sha256 6d958be074577803d12ecdefd02955f39262c83c16fe9348329d7fe0b5c001ce)\n"}
+,{"stream_name":"stdout","time":1537.758334891,"data":"Downloading: \"https://github.com/chenyaofo/pytorch-cifar-models/zipball/master\" to /root/.cache/torch/hub/master.zip\n"}
+,{"stream_name":"stdout","time":1538.266134232,"data":"Downloading: \"https://github.com/chenyaofo/pytorch-cifar-models/releases/download/resnet/cifar10_resnet20-4118986f.pt\" to /root/.cache/torch/hub/checkpoints/cifar10_resnet20-4118986f.pt\n"}
+,{"stream_name":"stderr","time":1538.329686036,"data":"\r  0%|          | 0.00/1.09M [00:00\u003c?, ?B/s]\n"}
+,{"stream_name":"stderr","time":1538.380942097,"data":"\r  0%|          | 0.00/1.09M [00:00\u003c?, ?B/s]\r100%|██████████| 1.09M/1.09M [00:00\u003c00:00, 22.4MB/s]\n"}
+,{"stream_name":"stderr","time":1538.530056398,"data":"\r100%|██████████| 1.09M/1.09M [00:00\u003c00:00, 22.4MB/s]\n"}
+,{"stream_name":"stderr","time":1538.530091524,"data":"\n"}
+,{"stream_name":"stderr","time":1538.530097881,"data":"\n"}
+,{"stream_name":"stdout","time":1540.934732374,"data":"[2026-12-04T11:54:34+00:00] saved metrics/metrics.json\n"}
+,{"stream_name":"stdout","time":1540.936121392,"data":"[2026-12-04T11:54:34+00:00] metric hub_repo = {\"repo\": \"chenyaofo/pytorch-cifar-models\", \"ref\": \"master\", \"resolved_commit\": \"786c16252c0fc58ee9adac063f8337cc4a7a497a\", \"model\": \"cifar10_resnet20\"}\n"}
+,{"stream_name":"stdout","time":1540.959959176,"data":"[2026-12-04T11:54:34+00:00] SECTION clean_eval\n"}
+,{"stream_name":"stdout","time":1544.59817788,"data":"Clean accuracy: 92.6% (237/256)\n"}
+,{"stream_name":"stdout","time":1544.698791993,"data":"[2026-12-04T11:54:38+00:00] figure saved: figures/001_clean_eval.png\n"}
+,{"stream_name":"stdout","time":1544.811667981,"data":"[2026-12-04T11:54:38+00:00] saved metrics/metrics.json\n"}
+,{"stream_name":"stdout","time":1544.812571228,"data":"[2026-12-04T11:54:38+00:00] metric clean_accuracy_subset = {\"correct\": 237, \"n\": 256, \"acc\": 0.92578125}\n"}
+,{"stream_name":"stdout","time":1544.840767715,"data":"[2026-12-04T11:54:38+00:00] SECTION fgsm\n"}
+,{"stream_name":"stdout","time":1545.38850169,"data":"FGSM success: 84.4% of 237 initially correct images\n"}
+,{"stream_name":"stdout","time":1545.388533253,"data":"Median margin: clean 10.21, FGSM -6.18\n"}
+,{"stream_name":"stdout","time":1545.388538301,"data":"[2026-12-04T11:54:39+00:00] saved metrics/metrics.json\n"}
+,{"stream_name":"stdout","time":1545.389946045,"data":"[2026-12-04T11:54:39+00:00] metric fgsm = {\"success_rate\": 0.8438818454742432, \"n_initially_correct\": 237, \"median_margin_clean\": 10.20999526977539, \"median_margin_fgsm\": -6.182416915893555}\n"}
+,{"stream_name":"stdout","time":1545.756659117,"data":"one-step PGD vs FGSM max abs diff: 0\n"}
+,{"stream_name":"stdout","time":1545.75668837,"data":"PGD satisfies the constraints and matches FGSM in the one-step check.\n"}
+,{"stream_name":"stdout","time":1545.785331584,"data":"[2026-12-04T11:54:39+00:00] SECTION pgd_full_subset\n"}
+,{"stream_name":"stdout","time":1546.495472561,"data":"Initially correct: 237/256\n"}
+,{"stream_name":"stdout","time":1546.495510804,"data":"Both succeed         200 / 237\n"}
+,{"stream_name":"stdout","time":1546.495516264,"data":"Only PGD succeeds     37 / 237\n"}
+,{"stream_name":"stdout","time":1546.495520242,"data":"Only FGSM succeeds     0 / 237\n"}
+,{"stream_name":"stdout","time":1546.495524121,"data":"Neither succeeds       0 / 237\n"}
+,{"stream_name":"stdout","time":1546.495527436,"data":"FGSM: 84.4%\n"}
+,{"stream_name":"stdout","time":1546.495530681,"data":"PGD, final step: 100.0%\n"}
+,{"stream_name":"stdout","time":1546.495533906,"data":"PGD, any step: 100.0%\n"}
+,{"stream_name":"stdout","time":1546.495537024,"data":"[2026-12-04T11:54:40+00:00] saved metrics/metrics.json\n"}
+,{"stream_name":"stdout","time":1546.496290177,"data":"[2026-12-04T11:54:40+00:00] metric pgd_vs_fgsm = {\"initially_correct\": 237, \"n_subset\": 256, \"groups\": {\"Both succeed\": 200, \"Only PGD succeeds\": 37, \"Only FGSM succeeds\": 0, \"Neither succeeds\": 0}, \"fgsm_success\": 0.8438818454742432, \"pgd_final_success\": 1.0, \"pgd_any_step_success\": 1.0}\n"}
+,{"stream_name":"stdout","time":1546.544884085,"data":"[2026-12-04T11:54:40+00:00] SECTION pick_examples\n"}
+,{"stream_name":"stdout","time":1546.54754176,"data":"CIFAR-10 test image 7542: both succeed\n"}
+,{"stream_name":"stdout","time":1546.547560831,"data":"CIFAR-10 test image 8214: only pgd succeeds\n"}
+,{"stream_name":"stdout","time":1546.713701448,"data":"[2026-12-04T11:54:40+00:00] SECTION slices\n"}
+,{"stream_name":"stdout","time":1547.983108192,"data":"[2026-12-04T11:54:41+00:00] figure saved: figures/002_slices.png\n"}
+,{"stream_name":"stdout","time":1548.61898033,"data":"Endpoint margins — FGSM: -13.794, PGD final: -49.047\n"}
+,{"stream_name":"stdout","time":1548.619015212,"data":"First successful PGD step: 1\n"}
+,{"stream_name":"stdout","time":1548.619019779,"data":"Largest off-plane L2 distance along path: 0.6029\n"}
+,{"stream_name":"stdout","time":1548.619023774,"data":"L2 distance from clean image to PGD endpoint: 1.1371\n"}
+,{"stream_name":"stdout","time":1549.770192733,"data":"[2026-12-04T11:54:43+00:00] figure saved: figures/003_slices.png\n"}
+,{"stream_name":"stdout","time":1550.202823722,"data":"Endpoint margins — FGSM: 1.577, PGD final: -17.668\n"}
+,{"stream_name":"stdout","time":1550.202851182,"data":"First successful PGD step: 2\n"}
+,{"stream_name":"stdout","time":1550.202856036,"data":"Largest off-plane L2 distance along path: 0.6223\n"}
+,{"stream_name":"stdout","time":1550.20289286,"data":"L2 distance from clean image to PGD endpoint: 1.2706\n"}
+,{"stream_name":"stdout","time":1550.260102716,"data":"Ray helpers passed checks.\n"}
+,{"stream_name":"stdout","time":1550.302899664,"data":"[2026-12-04T11:54:44+00:00] SECTION rays\n"}
+,{"stream_name":"stdout","time":1551.69640888,"data":"Image 7542 · Both succeed\n"}
+,{"stream_name":"stdout","time":1551.696471243,"data":"  FGSM ray: first detected crossing at L∞ ≈ 0.64/255 (feasible to 8.00/255)\n"}
+,{"stream_name":"stdout","time":1551.696479282,"data":"  PGD ray: first detected crossing at L∞ ≈ 1.35/255 (feasible to 8.00/255)\n"}
+,{"stream_name":"stdout","time":1551.696485754,"data":"  Endpoint margins — FGSM: -13.794, PGD final: -49.047\n"}
+,{"stream_name":"stdout","time":1551.696491568,"data":"  First successful PGD step: 1 (red points mark wrong-prediction steps)\n"}
+,{"stream_name":"stdout","time":1552.899578589,"data":"Image 8214 · Only PGD succeeds\n"}
+,{"stream_name":"stdout","time":1552.899612881,"data":"  FGSM ray: no crossing detected through L∞ = 8.00/255\n"}
+,{"stream_name":"stdout","time":1552.899618513,"data":"  PGD ray: first detected crossing at L∞ ≈ 3.42/255 (feasible to 8.00/255)\n"}
+,{"stream_name":"stdout","time":1552.899622983,"data":"  Endpoint margins — FGSM: 1.577, PGD final: -17.668\n"}
+,{"stream_name":"stdout","time":1552.899627292,"data":"  First successful PGD step: 2 (red points mark wrong-prediction steps)\n"}
+,{"stream_name":"stdout","time":1553.716020616,"data":"[2026-12-04T11:54:47+00:00] figure saved: figures/004_rays.png\n"}
+,{"stream_name":"stdout","time":1554.603624318,"data":"[2026-12-04T11:54:48+00:00] SECTION finalize\n"}
+,{"stream_name":"stdout","time":1554.605115142,"data":"{\n"}
+,{"stream_name":"stdout","time":1554.605135234,"data":"  \"hub_repo\": {\n"}
+,{"stream_name":"stdout","time":1554.605139756,"data":"    \"repo\": \"chenyaofo/pytorch-cifar-models\",\n"}
+,{"stream_name":"stdout","time":1554.605143547,"data":"    \"ref\": \"master\",\n"}
+,{"stream_name":"stdout","time":1554.605147374,"data":"    \"resolved_commit\": \"786c16252c0fc58ee9adac063f8337cc4a7a497a\",\n"}
+,{"stream_name":"stdout","time":1554.605151201,"data":"    \"model\": \"cifar10_resnet20\"\n"}
+,{"stream_name":"stdout","time":1554.605155033,"data":"  },\n"}
+,{"stream_name":"stdout","time":1554.605158599,"data":"  \"clean_accuracy_subset\": {\n"}
+,{"stream_name":"stdout","time":1554.605162365,"data":"    \"correct\": 237,\n"}
+,{"stream_name":"stdout","time":1554.605165645,"data":"    \"n\": 256,\n"}
+,{"stream_name":"stdout","time":1554.605168859,"data":"    \"acc\": 0.92578125\n"}
+,{"stream_name":"stdout","time":1554.605172324,"data":"  },\n"}
+,{"stream_name":"stdout","time":1554.605175442,"data":"  \"fgsm\": {\n"}
+,{"stream_name":"stdout","time":1554.605178782,"data":"    \"success_rate\": 0.8438818454742432,\n"}
+,{"stream_name":"stdout","time":1554.60518219,"data":"    \"n_initially_correct\": 237,\n"}
+,{"stream_name":"stdout","time":1554.605185579,"data":"    \"median_margin_clean\": 10.20999526977539,\n"}
+,{"stream_name":"stdout","time":1554.605189021,"data":"    \"median_margin_fgsm\": -6.182416915893555\n"}
+,{"stream_name":"stdout","time":1554.605192463,"data":"  },\n"}
+,{"stream_name":"stdout","time":1554.605195612,"data":"  \"pgd_vs_fgsm\": {\n"}
+,{"stream_name":"stdout","time":1554.605198919,"data":"    \"initially_correct\": 237,\n"}
+,{"stream_name":"stdout","time":1554.605202181,"data":"    \"n_subset\": 256,\n"}
+,{"stream_name":"stdout","time":1554.605205516,"data":"    \"groups\": {\n"}
+,{"stream_name":"stdout","time":1554.605217569,"data":"      \"Both succeed\": 200,\n"}
+,{"stream_name":"stdout","time":1554.605220982,"data":"      \"Only PGD succeeds\": 37,\n"}
+,{"stream_name":"stdout","time":1554.605224029,"data":"      \"Only FGSM succeeds\": 0,\n"}
+,{"stream_name":"stdout","time":1554.605228828,"data":"      \"Neither succeeds\": 0\n"}
+,{"stream_name":"stdout","time":1554.605237277,"data":"    },\n"}
+,{"stream_name":"stdout","time":1554.605241261,"data":"    \"fgsm_success\": 0.8438818454742432,\n"}
+,{"stream_name":"stdout","time":1554.605244012,"data":"    \"pgd_final_success\": 1.0,\n"}
+,{"stream_name":"stdout","time":1554.60524627,"data":"    \"pgd_any_step_success\": 1.0\n"}
+,{"stream_name":"stdout","time":1554.605248504,"data":"  }\n"}
+,{"stream_name":"stdout","time":1554.605250724,"data":"}\n"}
+,{"stream_name":"stdout","time":1554.605252889,"data":"[2026-12-04T11:54:48+00:00] saved metrics/metrics.json\n"}
+,{"stream_name":"stdout","time":1554.606115599,"data":"[2026-12-04T11:54:48+00:00] metric total_wall_s = 1539.2\n"}
+,{"stream_name":"stdout","time":1554.606832373,"data":"[2026-12-04T11:54:48+00:00] saved metrics/metrics.json\n"}
+,{"stream_name":"stdout","time":1554.607514951,"data":"[2026-12-04T11:54:48+00:00] metric section_times_s = {\"setup\": 5.889, \"model_and_data\": 1518.383, \"clean_eval\": 3.855, \"fgsm\": 0.818, \"pgd_full_subset\": 0.734, \"pick_examples\": 0.038, \"slices\": 3.494, \"rays\": 4.231}\n"}
+,{"stream_name":"stdout","time":1554.629056224,"data":"[2026-12-04T11:54:48+00:00] saved metrics/environment.json\n"}
+,{"stream_name":"stdout","time":1554.630336144,"data":"[2026-12-04T11:54:48+00:00] finalize: writing manifest + outputs_spml-hw1-p02-pgd-decision-boundary.zip (nothing is written to run_log.txt after this line)\n"}
+,{"stream_name":"stdout","time":1554.8024249,"data":"manifest written: 13 files, 34.4 MiB\n"}
+,{"stream_name":"stdout","time":1554.802450827,"data":"      484919  __notebook__.ipynb\n"}
+,{"stream_name":"stdout","time":1554.802455025,"data":"       33256  figures/001_clean_eval.png\n"}
+,{"stream_name":"stdout","time":1554.802458807,"data":"      125389  figures/002_slices.png\n"}
+,{"stream_name":"stdout","time":1554.802462387,"data":"      130586  figures/003_slices.png\n"}
+,{"stream_name":"stdout","time":1554.802465894,"data":"      192056  figures/004_rays.png\n"}
+,{"stream_name":"stdout","time":1554.802469409,"data":"         568  metrics/environment.json\n"}
+,{"stream_name":"stdout","time":1554.802473004,"data":"        1023  metrics/metrics.json\n"}
+,{"stream_name":"stdout","time":1554.802476525,"data":"        2176  metrics/p02_subset_indices.npy\n"}
+,{"stream_name":"stdout","time":1554.802480017,"data":"         180  metrics/section_times.json\n"}
+,{"stream_name":"stdout","time":1554.802483586,"data":"         223  metrics/source.json\n"}
+,{"stream_name":"stdout","time":1554.802487125,"data":"        2751  run_log.txt\n"}
+,{"stream_name":"stdout","time":1554.802490691,"data":"     2918185  samples/p02_fgsm_images.pt\n"}
+,{"stream_name":"stdout","time":1554.802494279,"data":"    32145311  samples/p02_pgd_trajectories.pt\n"}
+,{"stream_name":"stdout","time":1557.149466749,"data":"bundle outputs_spml-hw1-p02-pgd-decision-boundary.zip: 12628145 bytes, sha256 476413b5e5b14609d17df69c5450b5e61234d9169a0f2d67bb8efceed578d75b; total /kaggle/working = 0.05 GiB (limit 20 GiB)\n"}
+,{"stream_name":"stderr","time":1563.037449775,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1563.03747869,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1563.190495182,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1563.190545073,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1563.978704106,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":1564.080355119,"data":"[NbConvertApp] Writing 486069 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":1566.62458823,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1567.359814083,"data":"[NbConvertApp] Support files will be in __results___files/\n"}
+,{"stream_name":"stderr","time":1567.359843881,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1567.360028786,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1567.36022886,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1567.360431102,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1567.360676366,"data":"[NbConvertApp] Writing 534191 bytes to __results__.html\n"}
+]

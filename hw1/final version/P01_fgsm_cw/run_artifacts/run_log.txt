@@ -1,0 +1,72 @@
+[2026-12-04T10:38:07+00:00] saved metrics/environment.json
+[2026-12-04T10:38:07+00:00] saved metrics/source.json
+[2026-12-04T10:38:07+00:00] run start: spml-hw1-p01-fgsm-cw | GPU: ['Tesla T4', 'Tesla T4'] | outputs -> /kaggle/working | data -> /tmp/hw_data
+[2026-12-04T10:38:15+00:00] SECTION setup
+[2026-12-04T10:38:15+00:00] SECTION data_cifar10
+[2026-12-04T11:06:59+00:00] figure saved: figures/001_data_cifar10.png
+[2026-12-04T11:07:01+00:00] SECTION train_standard_model
+[2026-12-04T11:16:43+00:00] saved metrics/metrics.json
+[2026-12-04T11:16:43+00:00] metric standard_train_acc_per_epoch = [50.954, 69.416, 77.628, 82.772, 86.148, 89.368, 91.874, 94.154, 95.518, 96.652]
+[2026-12-04T11:16:43+00:00] saved metrics/metrics.json
+[2026-12-04T11:16:43+00:00] metric standard_train_wall_s = 581.8
+[2026-12-04T11:16:43+00:00] checkpoint saved: checkpoints/p01_preactresnet18_cifar10_adam_e10_s42.pt (44759177 bytes, sha256 0598c57163df...)
+[2026-12-04T11:16:43+00:00] figure saved: figures/002_train_standard_model.png
+[2026-12-04T11:16:45+00:00] SECTION eval_standard_clean
+[2026-12-04T11:16:50+00:00] figure saved: figures/003_eval_standard_clean.png
+[2026-12-04T11:16:50+00:00] saved metrics/metrics.json
+[2026-12-04T11:16:50+00:00] metric standard_clean_acc = 83.64
+[2026-12-04T11:16:50+00:00] checkpoint saved: checkpoints/p01_preactresnet18_cifar10_adam_e10_s42.pt (44759177 bytes, sha256 0598c57163df...)
+[2026-12-04T11:16:53+00:00] SECTION eval_standard_noise
+[2026-12-04T11:16:57+00:00] saved metrics/metrics.json
+[2026-12-04T11:16:57+00:00] metric standard_noise_acc = 82.19
+[2026-12-04T11:16:58+00:00] figure saved: figures/004_eval_standard_noise.png
+[2026-12-04T11:17:00+00:00] SECTION eval_standard_fgsm
+[2026-12-04T11:17:15+00:00] figure saved: figures/005_eval_standard_fgsm.png
+[2026-12-04T11:17:15+00:00] saved metrics/metrics.json
+[2026-12-04T11:17:15+00:00] metric standard_fgsm_acc_eps8 = 3.73
+[2026-12-04T11:17:16+00:00] figure saved: figures/006_eval_standard_fgsm.png
+[2026-12-04T11:17:17+00:00] SECTION fgsm_sweep_standard
+[2026-12-04T11:19:32+00:00] figure saved: figures/007_fgsm_sweep_standard.png
+[2026-12-04T11:19:32+00:00] saved metrics/metrics.json
+[2026-12-04T11:19:32+00:00] metric standard_fgsm_curve = {"0/255": 83.64, "1/255": 40.82, "2/255": 18.54, "3/255": 10.71, "4/255": 7.47, "5/255": 5.92, "6/255": 4.95, "7/255": 4.25, "8/255": 3.73}
+[2026-12-04T11:19:35+00:00] SECTION cw_setup
+[2026-12-04T11:19:35+00:00] SECTION cw_standard_full10k
+[2026-12-04T11:43:27+00:00] saved metrics/p01_cw_standard.json
+[2026-12-04T11:43:27+00:00] figure saved: figures/008_cw_standard_full10k.png
+[2026-12-04T11:43:27+00:00] saved metrics/metrics.json
+[2026-12-04T11:43:27+00:00] metric standard_cw = {"name": "standard", "n": 10000, "acc": 0.0, "l2_mean": 0.12425577640533447, "l2_median": 0.12497395277023315, "l2_success_mean": 0.12425577640533447, "params": {"steps": 50, "lr": 0.01, "binary_search_steps": 5}, "batch_size": 256, "n_gpus": 2, "elapsed_s": 1431.8}
+[2026-12-04T11:43:27+00:00] SECTION fgsm_matched_l2
+[2026-12-04T11:43:39+00:00] saved metrics/metrics.json
+[2026-12-04T11:43:39+00:00] metric fgsm_eps8_mean_l2_full_test = {"n": 10000, "mean_l2": 1.7233740091323853, "cw_l2_mean": 0.12425577640533447}
+[2026-12-04T11:43:39+00:00] SECTION cw_visualize
+[2026-12-04T11:43:43+00:00] figure saved: figures/009_cw_visualize.png
+[2026-12-04T11:43:45+00:00] SECTION targeted_fgsm
+[2026-12-04T11:43:59+00:00] figure saved: figures/010_targeted_fgsm.png
+[2026-12-04T11:43:59+00:00] saved metrics/metrics.json
+[2026-12-04T11:43:59+00:00] metric targeted_fgsm_success_eps8 = 51.79
+[2026-12-04T11:44:00+00:00] SECTION robustbench_install
+[2026-12-04T11:44:16+00:00] SECTION robustbench_load
+[2026-12-04T11:44:19+00:00] saved metrics/metrics.json
+[2026-12-04T11:44:19+00:00] metric robustbench_weights = {"files": ["robustbench_models/cifar10/Linf/Gowal2021Improving_R18_ddpm_100m.pt"], "sha256": ["1aabc844baee3d21a621d4efd42d304713da27fd746f6b3378e37cba1d551290"], "load_s": 2.8}
+[2026-12-04T11:44:20+00:00] SECTION fgsm_sweep_robust
+[2026-12-04T11:47:42+00:00] figure saved: figures/011_fgsm_sweep_robust.png
+[2026-12-04T11:47:42+00:00] saved metrics/metrics.json
+[2026-12-04T11:47:42+00:00] metric robust_fgsm_curve = {"0/255": 87.35, "4/255": 77.26, "8/255": 66.38, "12/255": 55.83, "16/255": 47.24, "20/255": 40.54, "24/255": 35.16, "28/255": 30.41, "32/255": 26.48}
+[2026-12-04T11:47:43+00:00] SECTION robust_eval_and_cw_full10k
+[2026-12-04T12:23:27+00:00] saved metrics/p01_cw_robust.json
+[2026-12-04T12:23:27+00:00] saved metrics/metrics.json
+[2026-12-04T12:23:27+00:00] metric robust_clean_acc = 87.35
+[2026-12-04T12:23:27+00:00] saved metrics/metrics.json
+[2026-12-04T12:23:27+00:00] metric robust_noise_acc = 87.34
+[2026-12-04T12:23:27+00:00] saved metrics/metrics.json
+[2026-12-04T12:23:27+00:00] metric robust_fgsm_acc_eps8 = 66.38
+[2026-12-04T12:23:27+00:00] saved metrics/metrics.json
+[2026-12-04T12:23:27+00:00] metric robust_cw = {"name": "robust", "n": 10000, "acc": 1.48, "l2_mean": 1.0178604125976562, "l2_median": 0.8063842058181763, "l2_success_mean": 1.033056616783142, "params": {"steps": 50, "lr": 0.01, "binary_search_steps": 5}, "batch_size": 256, "n_gpus": 2, "elapsed_s": 2108.7}
+[2026-12-04T12:23:29+00:00] figure saved: figures/012_robust_eval_and_cw_full10k.png
+[2026-12-04T12:23:31+00:00] SECTION finalize
+[2026-12-04T12:23:31+00:00] saved metrics/metrics.json
+[2026-12-04T12:23:31+00:00] metric total_wall_s = 6324.3
+[2026-12-04T12:23:31+00:00] saved metrics/metrics.json
+[2026-12-04T12:23:31+00:00] metric section_times_s = {"setup": 7.607, "data_cifar10": 1723.073, "train_standard_model": 582.577, "eval_standard_clean": 5.398, "eval_standard_noise": 5.399, "eval_standard_fgsm": 16.292, "fgsm_sweep_standard": 135.484, "cw_setup": 0.006, "fgsm_matched_l2": 1443.603, "cw_visualize": 4.087, "targeted_fgsm": 14.582, "robus
+[2026-12-04T12:23:31+00:00] saved metrics/environment.json
+[2026-12-04T12:23:31+00:00] manifest written: 31 files, 46.6 MiB

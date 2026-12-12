@@ -1,0 +1,4 @@
+Model,Clean,Center,Upper-left,Lower-right,All 3 positions
+clean,99.4,5.1,26.4,26.5,2.2
+fixed position,99.0,95.8,52.1,41.2,28.5
+random position,98.8,72.2,94.5,90.8,67.1
