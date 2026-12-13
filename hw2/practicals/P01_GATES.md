@@ -47,7 +47,7 @@ Dimensions per row: **Correctness · Completeness · Metrics/quality · Repro**.
 | P0 | every claim has a file under `artifacts/` | BLOCKED | metrics+figs+nb OK; live v2 ckpts missing; v1 ResNet weights quarantined (not presented as v2) |
 | P1 | `P01_results.html` == stdout == `metrics.json` | PASS | `P01_make_results.py`; headline accs in nb stdout |
 | P2 | cold re-exec / ckpt reload | BLOCKED | reload check **passed on Kaggle** (nb cell); cannot re-run locally without v2 ckpts |
-| P3 | large checkpoints mirrored (git-LFS) | BLOCKED | need `kernels output` / browser download of 5× `.pt` from https://www.kaggle.com/code/alinikkhah2001/spml-hw2-p01-dd-zoo |
+| P3 | large checkpoints mirrored (git-LFS) | BLOCKED | `robust_student.pt` mirrored; still need browser/`kernels output` for `teacher.pt`, `student.pt`, `surrogate.pt`, `robust_student_cifar_strides.pt` (https://www.kaggle.com/code/alinikkhah2001/spml-hw2-p01-dd-zoo) |
 | H1 | no stubs in code cells | PASS | no `NotImplementedError` / `# TODO` / bare `pass` in code |
 | H2 | TRAINED vs LOADED banner truthful | PASS | JSON statuses TRAINED/LOADED match Kaggle run prints |
 

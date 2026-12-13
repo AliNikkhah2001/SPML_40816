@@ -4,10 +4,11 @@
 
 Student: **Ali Nikkhah** / `405207341` / `alinikkhah2001`.
 
-**Checkpoint mirror: BLOCKED (needs-user).** Local API cannot finish `kaggle kernels output`
-(HTTP 403 / Authentication required with stored `~/.kaggle/access_token`). Scientific
-content (executed notebook, metrics, figures, written answers, results.html) is synced
-from the v2 COMPLETE run. Weights are **not**.
+**Checkpoint mirror: PARTIAL / BLOCKED (needs-user).** 2026-12-13: `kernels output` briefly
+worked then aborted; only `robust_student.pt` mirrored. Later API/browser calls return
+HTTP 403 / Authentication required (`~/.kaggle/access_token` introspect inactive; Happ
+proxy does not clear WAF). Scientific content (executed notebook, metrics, figures,
+written answers, results.html) is synced from the v2 COMPLETE run.
 
 ## What landed from v2
 
@@ -16,8 +17,8 @@ from the v2 COMPLETE run. Weights are **not**.
 | `P01_DD_ZOO.ipynb` | `kernels output` → `P01_DD_ZOO_executed.ipynb` | Full executed notebook; 0 cell errors; ARD + reload check passed on Kaggle |
 | `artifacts/metrics/p01_metrics.json` (+ `metrics.json`, `env.json`, `nes_*.json`) | Rebuilt from executed-notebook stdout (same numbers the Kaggle run printed / wrote) | Poller’s multi-file download truncated after the `.ipynb`; subsequent API calls get HTTP 403 from this network |
 | `artifacts/figures/fig_*.png` | Embedded PNG outputs in executed notebook | Includes `fig_ard_training.png`, `fig_ard_comparison.png` |
-| `artifacts/checkpoints/` | **empty of live `.pt`** | Quarantined v1 ResNet weights live under `artifacts/checkpoints/v1_quarantine/` — **not** v2. Do not treat as current deliverable weights. |
-| `robust_student.pt` | **Present** (9.20 MB, v2 meta matches ARD history) | still missing `robust_student_cifar_strides.pt` + ResNet trio; Kaggle `/output` HTTP 403 on 2026-12-13 |
+| `artifacts/checkpoints/robust_student.pt` | **Present** (9.20 MB, v2 meta matches ARD history) | Loaded OK; R3 repro unblocked for this weight only |
+| `teacher.pt` / `student.pt` / `surrogate.pt` / `robust_student_cifar_strides.pt` | **Missing locally** | Need browser download or working `kernels output`; v1 ResNets stay in `v1_quarantine/` |
 
 ## Quarantined v1 weights (explicit non-v2)
 
