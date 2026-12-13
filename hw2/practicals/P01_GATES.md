@@ -1,6 +1,6 @@
 # SPML HW2 · P01_DD_ZOO — acceptance gates
 
-**Author status 2026-12-12 01:45:** Kaggle v2 **COMPLETE** at 2026-12-11T21:03:31. Executed notebook + metrics/figures/written answers synced. **Checkpoints BLOCKED (needs-user):** v2 `.pt` not on disk (download truncated; **2026-12-12** re-try of `kernels output` / Bearer probes still HTTP 403 / Authentication required with stored `~/.kaggle/access_token`). Former on-disk ResNet weights quarantined under `artifacts/checkpoints/v1_quarantine/` — they are **v1**, not v2.
+**Author status 2026-12-13:** Kaggle v2 COMPLETE. Executed nb/metrics/figs/answers synced. `artifacts/checkpoints/robust_student.pt` mirrored (v2 meta matches ARD history). Still missing: `teacher.pt`, `student.pt`, `surrogate.pt`, `robust_student_cifar_strides.pt` (Kaggle `/output` HTTP 403 from this host). v1 ResNets remain in `v1_quarantine/`.
 **TA audit:** see `P01_TA_AUDIT_2026-12-11.md` (PASS only where file evidence matches; packaging rows that need `.pt` download are **BLOCKED**, not FIX).
 
 Legend: ☐ open · ☑ done · ✗ not satisfied · **PASS** / **FIX** / **BLOCKED** (TA).
@@ -36,7 +36,7 @@ Dimensions per row: **Correctness · Completeness · Metrics/quality · Repro**.
 | N7 | written answer (NES trade-offs) | 25 | quotes grid+runner | after metrics | PASS | PASS | PASS | — | markdown cell |
 | R1 | RobustBench teacher load/freeze | 15 | no extra normalize | param check | PASS | PASS | PASS | PASS | nb: Gowal loaded, 12548426 params |
 | R2 | `ard` KL(q‖p_adv)·T² | 15 | BN eval while attack | kwargs copy | PASS | PASS | PASS | PASS | ARD epoch logs in nb |
-| R3 | `adv_train_student` + MobileNetV2 | 15 | PGD-7 α=2/255, 15 ep | epoch logs | PASS | PASS | PASS | BLOCKED | trained on Kaggle; **no local `.pt`** |
+| R3 | `adv_train_student` + MobileNetV2 | 15 | PGD-7 α=2/255, 15 ep | epoch logs | PASS | PASS | PASS | PASS | `artifacts/checkpoints/robust_student.pt` (9.20 MB, v2 meta) |
 | R4 | final comparison table | 15 | clean/FGSM/PGD @8/255 | `ard` final | PASS | PASS | PASS | PASS | `ard.final` in metrics + fig |
 | R5 | written answer (ARD trade-off) | 15 | from table | after metrics | PASS | PASS | PASS | — | markdown cell |
 

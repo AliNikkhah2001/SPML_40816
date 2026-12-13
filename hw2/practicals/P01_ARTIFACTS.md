@@ -17,7 +17,7 @@ from the v2 COMPLETE run. Weights are **not**.
 | `artifacts/metrics/p01_metrics.json` (+ `metrics.json`, `env.json`, `nes_*.json`) | Rebuilt from executed-notebook stdout (same numbers the Kaggle run printed / wrote) | Poller’s multi-file download truncated after the `.ipynb`; subsequent API calls get HTTP 403 from this network |
 | `artifacts/figures/fig_*.png` | Embedded PNG outputs in executed notebook | Includes `fig_ard_training.png`, `fig_ard_comparison.png` |
 | `artifacts/checkpoints/` | **empty of live `.pt`** | Quarantined v1 ResNet weights live under `artifacts/checkpoints/v1_quarantine/` — **not** v2. Do not treat as current deliverable weights. |
-| `robust_student*.pt` | **Missing locally** | Kaggle wrote them (notebook lists ~9.2 MB each); download cut off at 0% (`robust_student.pt` 0 B + `.kaggle-partial`). Retry blocked by Kaggle 403 |
+| `robust_student.pt` | **Present** (9.20 MB, v2 meta matches ARD history) | still missing `robust_student_cifar_strides.pt` + ResNet trio; Kaggle `/output` HTTP 403 on 2026-12-13 |
 
 ## Quarantined v1 weights (explicit non-v2)
 
