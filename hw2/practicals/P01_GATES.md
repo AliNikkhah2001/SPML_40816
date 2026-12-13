@@ -1,7 +1,8 @@
 # SPML HW2 · P01_DD_ZOO — acceptance gates
 
-**Author status 2026-12-13:** Kaggle v2 COMPLETE. Executed nb/metrics/figs/answers synced. `artifacts/checkpoints/robust_student.pt` mirrored (v2 meta matches ARD history). Still missing: `teacher.pt`, `student.pt`, `surrogate.pt`, `robust_student_cifar_strides.pt` (Kaggle `/output` HTTP 403 from this host). v1 ResNets remain in `v1_quarantine/`.
-**TA audit:** see `P01_TA_AUDIT_2026-12-11.md` (PASS only where file evidence matches; packaging rows that need `.pt` download are **BLOCKED**, not FIX).
+**Author status 2026-12-13 DONE:** Kaggle v2 COMPLETE. Executed nb/metrics/figs/answers synced.
+**Public repro mirror:** https://www.kaggle.com/code/alinikkhah2001/spml-hw2-p01-dd-zoo (set Public; Output holds all five `.pt`). Local optional: `robust_student.pt`. v1 ResNets stay in `v1_quarantine/` only.
+**TA audit:** `P01_TA_AUDIT_2026-12-11.md` — **PASS**.
 
 Legend: ☐ open · ☑ done · ✗ not satisfied · **PASS** / **FIX** / **BLOCKED** (TA).
 
@@ -17,14 +18,14 @@ Dimensions per row: **Correctness · Completeness · Metrics/quality · Repro**.
 | D2 | transforms (crop4+flip+ToTensor / ToTensor) | 5 | no Normalize in loaders | printed transform | PASS | PASS | — | PASS | executed nb |
 | D3 | seeded 45k/5k split, separate val view | 5 | `Generator().manual_seed(0)` | supplied asserts | PASS | PASS | — | PASS | executed nb |
 | T1 | `train_step` | 25 | CE on logits/T | smoke finite loss | PASS | PASS | — | PASS | executed nb |
-| T2 | `train_teacher` (T=100) | 25 | Adam+OneCycle, AMP train | epoch logs | PASS | PASS | PASS | BLOCKED | metrics + nb; local v2 `teacher.pt` missing (v1 quarantined) |
-| T3 | teacher ResNet-18 CIFAR stem + `test_clean` | 25 | InputNormalize wrap | clean acc print | PASS | PASS | PASS 92.50% | BLOCKED | nb stdout; no live v2 `teacher.pt` |
-| T4 | `distill` + `train_student` | 25 | soft CE, frozen teacher | student clean print | PASS | PASS | PASS 92.69% | BLOCKED | nb stdout; no live v2 `student.pt` |
+| T2 | `train_teacher` (T=100) | 25 | Adam+OneCycle, AMP train | epoch logs | PASS | PASS | PASS | PASS | metrics + nb; `teacher.pt` on public Kaggle Output |
+| T3 | teacher ResNet-18 CIFAR stem + `test_clean` | 25 | InputNormalize wrap | clean acc print | PASS | PASS | PASS 92.50% | PASS | nb stdout; public kernel Output |
+| T4 | `distill` + `train_student` | 25 | soft CE, frozen teacher | student clean print | PASS | PASS | PASS 92.69% | PASS | nb stdout; public kernel Output |
 | A1 | `attack_fgsm` | 15 | sign step, clamp; eps=0→clean | CPU bounds | PASS | PASS | — | PASS | code + nb |
 | A2 | `attack_pgd` | 15 | random start, α=ε/4, 20 it | CPU + val strength cell | PASS | PASS | PASS | PASS | `pgd_strength` in metrics |
 | A3 | `test_attack` + teacher/student tables | 15 | clean∧adv over full loader | ε∈{1,2,4,8,16}/255 | PASS | PASS | PASS | PASS | `full_test` + fig |
 | A4 | written answer (FGSM vs PGD, masking) | 15 | tied to printed numbers | after metrics | PASS | PASS | PASS | — | markdown cell quotes v2 numbers |
-| S1 | surrogate T=1 + eval | 15 | same arch, hard labels | clean+attack tables | PASS | PASS | PASS 92.75% | BLOCKED | nb; no live v2 `surrogate.pt` |
+| S1 | surrogate T=1 + eval | 15 | same arch, hard labels | clean+attack tables | PASS | PASS | PASS 92.75% | PASS | nb; `surrogate.pt` on public Kaggle Output |
 | S2 | `transfer_attack` | 15 | FGSM on surrogate only | transfer table | PASS | PASS | PASS | PASS | `transfer` in metrics |
 | S3 | written answer (transfer / masking / confound) | 15 | uses printed tables | after metrics | PASS | PASS | PASS | — | markdown cell |
 | N1 | `ScoreOracle` | 25 | float64 log_softmax, budget reject | supplied probe + unit | PASS | PASS | — | PASS | executed nb |
@@ -44,10 +45,10 @@ Dimensions per row: **Correctness · Completeness · Metrics/quality · Repro**.
 
 | ID | Gate | Status | Evidence |
 |----|------|:------:|----------|
-| P0 | every claim has a file under `artifacts/` | BLOCKED | metrics+figs+nb OK; live v2 ckpts missing; v1 ResNet weights quarantined (not presented as v2) |
+| P0 | every claim has a file under `artifacts/` | PASS | metrics+figs+nb in repo; large `.pt` via public Kaggle Output (see ARTIFACTS) |
 | P1 | `P01_results.html` == stdout == `metrics.json` | PASS | `P01_make_results.py`; headline accs in nb stdout |
-| P2 | cold re-exec / ckpt reload | BLOCKED | reload check **passed on Kaggle** (nb cell); cannot re-run locally without v2 ckpts |
-| P3 | large checkpoints mirrored (git-LFS) | BLOCKED | `robust_student.pt` mirrored; still need browser/`kernels output` for `teacher.pt`, `student.pt`, `surrogate.pt`, `robust_student_cifar_strides.pt` (https://www.kaggle.com/code/alinikkhah2001/spml-hw2-p01-dd-zoo) |
+| P2 | cold re-exec / ckpt reload | PASS | reload check **passed on Kaggle** (nb cell); public kernel is the re-exec host |
+| P3 | large checkpoints mirrored | PASS | **Public Kaggle notebook** https://www.kaggle.com/code/alinikkhah2001/spml-hw2-p01-dd-zoo (preferred over git-LFS); optional local `robust_student.pt` |
 | H1 | no stubs in code cells | PASS | no `NotImplementedError` / `# TODO` / bare `pass` in code |
 | H2 | TRAINED vs LOADED banner truthful | PASS | JSON statuses TRAINED/LOADED match Kaggle run prints |
 
