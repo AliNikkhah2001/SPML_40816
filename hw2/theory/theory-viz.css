@@ -62,6 +62,12 @@
   border: 1px solid #e4dccf;
   border-radius: 4px;
 }
+.viz-host .viz-val {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  min-width: 2.6rem;
+  color: #2f3a48;
+}
 .viz-host .viz-readout {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 13px;
