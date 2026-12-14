@@ -18,13 +18,15 @@
   <a href="./index.html">Homework 2</a>
   <a href="./theory-solutions.html">Detailed walkthrough</a>
   <a href="./theory-playgrounds.html" aria-current="page">Playgrounds</a>
+  <a href="./playgrounds/">Vendored sims</a>
 </nav>
 <p class="crumb">Homework 2 · similar-topic playgrounds</p>
 <h1>Theory playgrounds (HW2 topics)</h1>
 <p class="lede">
-  Interactive canvases that match the HW2 theory claims, plus links to external demos that teach the
-  same ideas (Lipschitz / margin certificates, finite-difference derivatives, black-box / NES-style
-  gradient estimation). Open a part in the
+  Interactive canvases that match the HW2 theory claims, plus
+  <a href="playgrounds/"><strong>cloned / downloaded simulators</strong></a>
+  that teach the same ideas (Lipschitz / margin certificates, finite-difference derivatives,
+  black-box / NES-style gradient estimation). Open a part in the
   <a href="theory-solutions.html">detailed walkthrough</a> to see the Mermaid map, live diagram, and
   Python toy next to the proof.
 </p>
@@ -83,70 +85,79 @@
 </div>
 </details>
 
-<h2>Similar playgrounds found online</h2>
+<h2>Cloned into this homework (<a href="playgrounds/">playgrounds/</a>)</h2>
 <p>
-  Curated demos that are close to the homework mathematics. They are not solutions — they are
-  extra sandboxes for the same concepts.
+  Open-source simulators and notebooks downloaded into the repo so they work offline / on GitHub Pages.
+  Licenses: <a href="playgrounds/ATTRIBUTION.md">ATTRIBUTION.md</a>.
 </p>
 <div class="playgrounds-grid">
   <article class="pg-card">
-    <span class="pg-tag">P1</span><span class="pg-tag">certificate</span>
-    <h3>Adversarial Lab (in-browser FGSM/PGD + decision maps)</h3>
-    <p>Attack MNIST with ε budgets and watch a decision-map slice; useful intuition for why a failed attack is not a certificate (HW2 P1 / P2 contrast).</p>
-    <p><a href="https://niansia.com/lab/adversarial" rel="noopener" target="_blank">niansia.com/lab/adversarial</a> · <a href="https://github.com/niansia/adversarial-lab" rel="noopener" target="_blank">GitHub</a></p>
+    <span class="pg-tag">local</span><span class="pg-tag">P1–P2</span>
+    <h3>Adversarial Lab</h3>
+    <p>Full in-browser FGSM/PGD + decision maps (MIT).</p>
+    <p><a href="playgrounds/adversarial-lab/web/index.html"><strong>Open local</strong></a>
+      · <a href="https://niansia.com/lab/adversarial" rel="noopener" target="_blank">upstream</a></p>
   </article>
   <article class="pg-card">
-    <span class="pg-tag">P1</span><span class="pg-tag">margin / Lip</span>
-    <h3>DEEL-LIP demo — certificate (top1−top2)/2</h3>
-    <p>Notebook demo that builds per-sample certificates from the top-two score gap (same “margin / 2” shape as the Lipschitz-margin radius in P1.2).</p>
-    <p><a href="https://deel-ai.github.io/deel-lip/notebooks/demo4/" rel="noopener" target="_blank">deel-ai.github.io/deel-lip/…/demo4</a></p>
+    <span class="pg-tag">local</span><span class="pg-tag">P3</span>
+    <h3>NovaSolver truncation error</h3>
+    <p>Central / forward FD error vs h (MIT). Chart.js vendored locally.</p>
+    <p><a href="playgrounds/truncation-error/index.html"><strong>Open local</strong></a>
+      · <a href="https://novasolver.jp/en/tools/truncation-error.html" rel="noopener" target="_blank">upstream</a></p>
   </article>
   <article class="pg-card">
-    <span class="pg-tag">P1</span><span class="pg-tag">smoothing</span>
-    <h3>Certified robustness via randomized smoothing (2D)</h3>
-    <p>Interactive 2D view of Gaussian smoothing and the Cohen et al. radius R = σ Φ⁻¹(p_A) — the “further reading” cousin of the mean-value / Lip certificate.</p>
-    <p><a href="https://www.mysimulator.uk/ai-ml/2d-ds-topic-59/" rel="noopener" target="_blank">mysimulator.uk · randomized smoothing</a></p>
+    <span class="pg-tag">local</span><span class="pg-tag">P1</span>
+    <h3>DEEL-LIP demos</h3>
+    <p>Margin certificate notebooks <code>(top1−top2)/2</code> (MIT).</p>
+    <p><a href="playgrounds/deel-lip-demos/demo4.ipynb">demo4.ipynb</a>
+      · <a href="https://deel-ai.github.io/deel-lip/notebooks/demo4/" rel="noopener" target="_blank">rendered</a></p>
   </article>
   <article class="pg-card">
-    <span class="pg-tag">P1–P2</span><span class="pg-tag">margins</span>
-    <h3>Robust classifier margins &amp; perturbation budgets (2D)</h3>
-    <p>Feature-plane margins, perturbation-budget regions, and robustness curves — good visual for “R vs R_rob” and ε balls.</p>
-    <p><a href="https://www.mysimulator.uk/cybersecurity/2d-robust-classifier-margins-perturbation-budget-label-poisoning-robustness-curves/" rel="noopener" target="_blank">mysimulator.uk · robust margins</a></p>
+    <span class="pg-tag">local</span><span class="pg-tag">P1</span>
+    <h3>Randomized smoothing code</h3>
+    <p>Cohen et al. <code>core.py</code> / certify–predict from locuslab/smoothing.</p>
+    <p><a href="playgrounds/randomized-smoothing/core.py">core.py</a>
+      · <a href="playgrounds/randomized-smoothing/README.md">README</a></p>
   </article>
   <article class="pg-card">
-    <span class="pg-tag">P3</span><span class="pg-tag">finite differences</span>
-    <h3>Truncation error &amp; order of accuracy (NovaSolver)</h3>
-    <p>Log-log |error| vs h for forward / central / higher-order stencils — exactly the O(h) vs O(h²) story behind ZOO’s central-difference bound B h²/6.</p>
-    <p><a href="https://novasolver.jp/en/tools/truncation-error.html" rel="noopener" target="_blank">novasolver.jp · truncation error</a></p>
+    <span class="pg-tag">local</span><span class="pg-tag">P3</span>
+    <h3>SecureAI ZOO notebooks</h3>
+    <p>Workshop 04 ZOO / SimBA notebooks saved under <code>playgrounds/secureai-zoo/</code>.</p>
+    <p><a href="playgrounds/secureai-zoo/notebooks/SecAI_Workshop04_Activity03_ZOO_MNIST10.ipynb">ZOO MNIST</a>
+      · <a href="playgrounds/secureai-zoo/notebooks/SecAI_Workshop04_Activity04_ZOO_CIFAR10.ipynb">ZOO CIFAR</a></p>
+  </article>
+</div>
+
+<h2>Still external only (no open browser source to ship)</h2>
+<div class="playgrounds-grid">
+  <article class="pg-card">
+    <span class="pg-tag">external</span><span class="pg-tag">P1</span>
+    <h3>mysimulator · randomized smoothing (2D)</h3>
+    <p><a href="https://www.mysimulator.uk/ai-ml/2d-ds-topic-59/" rel="noopener" target="_blank">Open online</a></p>
   </article>
   <article class="pg-card">
-    <span class="pg-tag">P3</span><span class="pg-tag">derivative</span>
-    <h3>Derivative visualizer (forward vs central)</h3>
-    <p>Animate the secant → tangent limit and compare forward vs central slopes; matches P3.2’s Taylor cancellation picture.</p>
-    <p><a href="https://exploresims.com/sims/derivative-visualizer/" rel="noopener" target="_blank">exploresims.com · derivative visualizer</a></p>
+    <span class="pg-tag">external</span><span class="pg-tag">P1–P2</span>
+    <h3>mysimulator · robust margins</h3>
+    <p><a href="https://www.mysimulator.uk/cybersecurity/2d-robust-classifier-margins-perturbation-budget-label-poisoning-robustness-curves/" rel="noopener" target="_blank">Open online</a></p>
   </article>
   <article class="pg-card">
-    <span class="pg-tag">P3</span><span class="pg-tag">FD module</span>
-    <h3>UIUC finite-difference educational module</h3>
-    <p>Classic interactive module: choose a stencil, scrub h, plot error curves whose slope is the order of accuracy.</p>
-    <p><a href="https://heath.cs.illinois.edu/iem/integration/fda/" rel="noopener" target="_blank">heath.cs.illinois.edu · FDA</a></p>
+    <span class="pg-tag">external</span><span class="pg-tag">P3</span>
+    <h3>ExploreSims derivative visualizer</h3>
+    <p><a href="https://exploresims.com/sims/derivative-visualizer/" rel="noopener" target="_blank">Open online</a></p>
   </article>
   <article class="pg-card">
-    <span class="pg-tag">P3</span><span class="pg-tag">ZOO lab</span>
-    <h3>SecureAI Workshop — Black-box / ZOO activities</h3>
-    <p>Colab labs that run ZOO finite-difference attacks on MNIST/CIFAR and track query cost — the practical sibling of P3’s 2d-query count.</p>
-    <p><a href="https://secureai.cs.luc.edu/Workshop04/Adversarial_Attacks_-_Black-Box_Attacks.html" rel="noopener" target="_blank">secureai.cs.luc.edu · Workshop 04</a></p>
+    <span class="pg-tag">external</span><span class="pg-tag">P3</span>
+    <h3>UIUC finite-difference module</h3>
+    <p><a href="https://heath.cs.illinois.edu/iem/integration/fda/" rel="noopener" target="_blank">Open online</a></p>
   </article>
   <article class="pg-card">
-    <span class="pg-tag">P4</span><span class="pg-tag">NES paper</span>
-    <h3>NES black-box attacks (Ilyas et al.)</h3>
-    <p>Source paper for antithetic NES gradient estimates with limited queries — the setting formalized in P4.</p>
-    <p><a href="https://arxiv.org/abs/1804.08598" rel="noopener" target="_blank">arXiv:1804.08598</a></p>
+    <span class="pg-tag">paper</span><span class="pg-tag">P4</span>
+    <h3>NES (Ilyas et al.)</h3>
+    <p><a href="https://arxiv.org/abs/1804.08598" rel="noopener" target="_blank">arXiv:1804.08598</a> — local NES canvases above cover the antithetic estimator.</p>
   </article>
   <article class="pg-card">
-    <span class="pg-tag">P3</span><span class="pg-tag">ZOO paper</span>
-    <h3>ZOO: zeroth-order black-box attacks (Chen et al.)</h3>
-    <p>Coordinate finite differences, hinge-on-log-probs loss, and the 2d query tradeoff proved in P3.</p>
+    <span class="pg-tag">paper</span><span class="pg-tag">P3</span>
+    <h3>ZOO (Chen et al.)</h3>
     <p><a href="https://arxiv.org/abs/1708.03999" rel="noopener" target="_blank">arXiv:1708.03999</a></p>
   </article>
 </div>
@@ -154,8 +165,8 @@
 <h2>How these plug into the homework page</h2>
 <ul>
   <li>Each answer block in <a href="theory-solutions.html">theory-solutions.html</a> embeds a Mermaid flowchart, the matching <code>data-viz</code> widget, and a Pyodide playground with the warm-up numbers.</li>
+  <li>Cloned sims live under <a href="playgrounds/">playgrounds/</a> (see <a href="playgrounds/ATTRIBUTION.md">ATTRIBUTION.md</a>).</li>
   <li>Source overlays: <a href="theory/interactive_overlays.py">theory/interactive_overlays.py</a> · widgets: <a href="theory/theory-viz.js">theory/theory-viz.js</a>.</li>
-  <li>Regenerate with <code>python3 theory/_gen_walkthrough.py</code> after editing overlays.</li>
 </ul>
 
 <script src="theory/theory-viz.js" defer></script>

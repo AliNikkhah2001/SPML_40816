@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vendored playgrounds · SPML HW2</title>
+<link rel="stylesheet" href="../../assets/student-theory.css">
+<link rel="stylesheet" href="../theory/theory-viz.css">
+</head>
+<body class="theory-hw">
+<div class="wrap">
+<nav class="site" aria-label="Site">
+  <a href="../../index.html">Course</a>
+  <a href="../index.html">Homework 2</a>
+  <a href="../theory-solutions.html">Detailed walkthrough</a>
+  <a href="../theory-playgrounds.html">Playgrounds hub</a>
+  <a href="./" aria-current="page">Vendored sims</a>
+</nav>
+<p class="crumb">Homework 2 · cloned / downloaded simulators</p>
+<h1>Vendored external playgrounds</h1>
+<p class="lede">
+  Open-source simulators and notebooks cloned into this repo so they run next to the HW2 theory page
+  (GitHub Pages / local static server). Licenses and upstream links:
+  <a href="ATTRIBUTION.md">ATTRIBUTION.md</a>.
+</p>
+
+<div class="playgrounds-grid">
+  <article class="pg-card">
+    <span class="pg-tag">P1–P2</span><span class="pg-tag">MIT</span>
+    <h3>Adversarial Lab (in-browser FGSM / PGD)</h3>
+    <p>MNIST attacks, robust vs standard model, decision maps. Full <code>web/</code> tree + weights vendored.</p>
+    <p><a href="adversarial-lab/web/index.html"><strong>Open local lab</strong></a>
+      · <a href="https://niansia.com/lab/adversarial/" rel="noopener" target="_blank">upstream live</a>
+      · <a href="https://github.com/niansia/adversarial-lab" rel="noopener" target="_blank">GitHub</a></p>
+  </article>
+
+  <article class="pg-card">
+    <span class="pg-tag">P3</span><span class="pg-tag">MIT</span>
+    <h3>Truncation error &amp; FD order (NovaSolver)</h3>
+    <p>Log-log |error| vs h for forward / central / 4-point stencils — the ZOO \(O(h^2)\) story.</p>
+    <p><a href="truncation-error/index.html"><strong>Open local tool</strong></a>
+      · <a href="https://novasolver.jp/en/tools/truncation-error.html" rel="noopener" target="_blank">upstream live</a></p>
+  </article>
+
+  <article class="pg-card">
+    <span class="pg-tag">P1</span><span class="pg-tag">MIT</span>
+    <h3>DEEL-LIP demos (margin certificates)</h3>
+    <p>Notebooks including demo4 (HKR multiclass + \((\mathrm{top}_1-\mathrm{top}_2)/2\) certificates).</p>
+    <p><a href="deel-lip-demos/demo4.ipynb">demo4.ipynb</a>
+      · <a href="deel-lip-demos/Getting_started_1.ipynb">Getting started</a>
+      · <a href="https://deel-ai.github.io/deel-lip/notebooks/demo4/" rel="noopener" target="_blank">rendered upstream</a></p>
+  </article>
+
+  <article class="pg-card">
+    <span class="pg-tag">P1</span><span class="pg-tag">smoothing</span>
+    <h3>Randomized smoothing (Cohen et al. code)</h3>
+    <p>Official <code>core.py</code> / certify–predict scripts from locuslab/smoothing (further reading for P1).</p>
+    <p><a href="randomized-smoothing/core.py">core.py</a>
+      · <a href="randomized-smoothing/README.md">README</a>
+      · <a href="https://github.com/locuslab/smoothing" rel="noopener" target="_blank">GitHub</a></p>
+  </article>
+
+  <article class="pg-card">
+    <span class="pg-tag">P3</span><span class="pg-tag">ZOO</span>
+    <h3>SecureAI Workshop 04 — ZOO / SimBA notebooks</h3>
+    <p>Downloaded Colab workshop notebooks for score-based black-box attacks and query cost.</p>
+    <p><a href="secureai-zoo/notebooks/SecAI_Workshop04_Activity03_ZOO_MNIST10.ipynb">ZOO MNIST</a>
+      · <a href="secureai-zoo/notebooks/SecAI_Workshop04_Activity04_ZOO_CIFAR10.ipynb">ZOO CIFAR</a>
+      · <a href="secureai-zoo/workshop04-blackbox.html">workshop page snapshot</a></p>
+  </article>
+</div>
+
+<p style="margin-top:1.5rem;color:var(--muted);font-size:0.95rem">
+  Still external-only (no open browser source found to ship): mysimulator.uk smoothing/margins,
+  ExploreSims derivative visualizer, UIUC FDA applet — see the hub page for links.
+</p>
+</div>
+</body>
+</html>
