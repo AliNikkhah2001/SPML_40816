@@ -17,6 +17,7 @@ import json
 from pathlib import Path
 
 from content_data import PROBLEMS
+from interactive_overlays import apply_overlays
 from walkgen_common import PREAMBLE, render_html, render_markdown, render_tex
 
 THEORY = Path(__file__).resolve().parent
@@ -26,6 +27,7 @@ CONTENT = THEORY / "walkthrough_content.json"
 INTRO = (
     "Solutions for Problems 1–4 (all 15 sub-parts of the handout). Each part states what is asked; "
     "gives a notation hint and a watch-the-notation box; paraphrases the idea in words; sometimes adds a picture; "
+    "adds a Mermaid idea-map, a live interactive diagram, and a tiny Python playground when it helps see the claim; "
     "works a small numeric example; derives the result step by step with the reason for each step (every named "
     "tool is stated with its formula and why its hypotheses hold); checks corner cases; ends with the conclusion and "
     "a further-study block. The handout asks for solutions written by hand: the submission artifact is the "
@@ -54,17 +56,20 @@ CFG = {
                   'Markdown: <a href="theory/solutions-walkthrough.md">solutions-walkthrough.md</a> · '
                   'Handwriting sheet: <a href="theory-solutions-handwrite.html">HTML</a> · '
                   '<a href="theory/hw2-theory-handwrite.pdf">PDF</a> · '
+                  'Similar playgrounds: <a href="theory-playgrounds.html">theory-playgrounds.html</a> · '
                   'Checks: <a href="theory/verify_theory.py">verify_theory.py</a> · '
                   'Gates: <a href="theory/GATES.md">GATES.md</a>.'),
     "meta_html": ["SPML 40816 · Fall 2026",
                   'Handout: <a href="SPML-HW2-Theoretical.pdf">SPML-HW2-Theoretical.pdf</a>',
                   "Certified robustness · adversarial training · ZOO · NES"],
+    "viz_css": "theory/theory-viz.css",
+    "viz_js": "theory/theory-viz.js",
 }
 
 
 def main() -> None:
-    CONTENT.write_text(json.dumps(PROBLEMS, ensure_ascii=False, indent=1), encoding="utf-8")
-    problems = json.loads(CONTENT.read_text(encoding="utf-8"))
+    problems = apply_overlays([json.loads(json.dumps(p)) for p in PROBLEMS])
+    CONTENT.write_text(json.dumps(problems, ensure_ascii=False, indent=1), encoding="utf-8")
     (THEORY / "solutions-walkthrough.md").write_text(render_markdown(CFG, problems), encoding="utf-8")
     (THEORY / "student-walkthrough-preamble.tex").write_text(PREAMBLE, encoding="utf-8")
     (THEORY / "hw2-theory-qa.tex").write_text(render_tex(CFG, problems), encoding="utf-8")
@@ -73,6 +78,9 @@ def main() -> None:
     print("with notation/watch/in_words/further:",
           sum(1 for p in problems for part in p["parts"]
               if part.get("notation") and part.get("watch") and part.get("in_words") and part.get("further")))
+    print("with mermaid/viz/playground:",
+          sum(1 for p in problems for part in p["parts"]
+              if part.get("mermaid") and part.get("viz") and part.get("playground")))
 
 
 if __name__ == "__main__":

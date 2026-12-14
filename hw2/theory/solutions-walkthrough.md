@@ -1,6 +1,6 @@
 # SPML 40816 — Homework 2 theoretical solutions
 
-Solutions for Problems 1–4 (all 15 sub-parts of the handout). Each part states what is asked; gives a notation hint and a watch-the-notation box; paraphrases the idea in words; sometimes adds a picture; works a small numeric example; derives the result step by step with the reason for each step (every named tool is stated with its formula and why its hypotheses hold); checks corner cases; ends with the conclusion and a further-study block. The handout asks for solutions written by hand: the submission artifact is the handwriting sheet, this walkthrough is the study version. Handout: `SPML-HW2-Theoretical.pdf` (due 20 Azar = 11 December 2026).
+Solutions for Problems 1–4 (all 15 sub-parts of the handout). Each part states what is asked; gives a notation hint and a watch-the-notation box; paraphrases the idea in words; sometimes adds a picture; adds a Mermaid idea-map, a live interactive diagram, and a tiny Python playground when it helps see the claim; works a small numeric example; derives the result step by step with the reason for each step (every named tool is stated with its formula and why its hypotheses hold); checks corner cases; ends with the conclusion and a further-study block. The handout asks for solutions written by hand: the submission artifact is the handwriting sheet, this walkthrough is the study version. Handout: `SPML-HW2-Theoretical.pdf` (due 20 Azar = 11 December 2026).
 
 ## Problem 1. Certified Robustness (20 points)
 
@@ -17,6 +17,28 @@ Binary classifier $c(x)=\operatorname{sign}(g(x))$ with $g:\mathbb{R}^d\to\mathb
 *Watch the notation.* The mean-value theorem I use is the *one-variable* one, applied to $\varphi(t)=g(x+t\delta)$, not a vector-valued version (that one is false). And $L_g$ must bound the gradient on the ball *of the radius I am certifying*, not just at $x$.
 
 **In words.** Height $m$, maximum steepness $L_g$, walking distance $\varepsilon$: the score can lose at most (steepness)$\times$(distance). If that loss is smaller than the height, the score never reaches zero. The mean-value theorem is just the precise way of saying 'the average slope along the walk is some actual slope somewhere on the walk', and Cauchy–Schwarz turns the slope along my direction into $\|\nabla g\|\,\|\delta\|$.
+
+```mermaid
+flowchart LR
+  x["clean x<br/>g(x)=m>0"] --> ball["ℓ₂ ball radius ε"]
+  ball --> mvt["1-D MVT on φ(t)=g(x+tδ)"]
+  mvt --> cs["|∇gᵀδ| ≤ L_g ε"]
+  cs --> safe{"m − L_g ε > 0?"}
+  safe -->|yes| keep["sign stays +"]
+  safe -->|no| maybe["certificate fails<br/>(adversary may or may not exist)"]
+```
+
+*Interactive diagram (HTML):* `mean-value-radius`
+
+**Playground.**
+
+```python
+# Toy: linear score g(z)=2z-1 at x=3 → m=5, Lg=2
+m, Lg = 5.0, 2.0
+for eps in [1.0, 2.4, 2.5, 3.0]:
+    lower = m - Lg * eps
+    print(f"ε={eps:.1f}: lower bound g≥{lower:.2f}  certified={lower>0}")
+```
 
 **Warm-up.** Take $d=1$, $g(z)=2z-1$ and $x=3$. Then $m=g(3)=5$, $g'\equiv 2$, so $L_g=2$ and the claim says $\varepsilon<5/2$ is safe. Check by hand: $g(3+\delta)=5+2\delta\ge 5-2\varepsilon>0$ exactly when $\varepsilon<2.5$, and at $\delta=-2.5$ the score is exactly $0$. So in this linear toy the radius $m/L_g$ is not just sufficient, it is the exact boundary. In $d=2$ with $g(z)=a^\top z+b$, $\|a\|=L_g$, the worst direction is $\delta=-\varepsilon a/\|a\|$, giving $g=m-\varepsilon L_g$ again.
 
@@ -78,6 +100,31 @@ For $\delta=0$ nothing moves ($g(x+\delta)=m>0$), and for $\varepsilon=0$ the co
 
 **Picture / real-world.** A number line with two dots, leader at height $z_{\hat y}$ and runner-up at height $z_{\hat y}-M$. Each dot can slide by $\pm L_z\varepsilon$; the worst case slides them toward each other, so they meet when $2L_z\varepsilon=M$ (tie) and cross after that.
 
+```mermaid
+flowchart TB
+  M["margin M = z_ŷ − max_{j≠ŷ} z_j"] --> gap["gap shrinks by ≤ 2 L_z ε"]
+  gap --> test{"2 L_z ε < M?"}
+  test -->|yes| ok["ŷ unique for every δ in ball"]
+  test -->|tie| tie["ε = M/(2L_z): possible tie"]
+  test -->|no| flip["prediction can flip"]
+```
+
+*Interactive diagram (HTML):* `margin-radius`
+
+**Playground.**
+
+```python
+# Multiclass margin: z=(5,3,0), Lz=1 → M=2, radius < 1
+z = [5.0, 3.0, 0.0]
+Lz = 1.0
+M = z[0] - max(z[1:])
+print("M =", M, "certified ε <", M/(2*Lz))
+for eps in [0.9, 1.0, 1.1]:
+    lo = z[0] - Lz*eps
+    hi = max(zj + Lz*eps for zj in z[1:])
+    print(f"ε={eps}: leader≥{lo:.2f}, best challenger≤{hi:.2f}, safe={lo>hi}")
+```
+
 **Warm-up.** Numbers: $K=3$, $z(x)=(5,\,3,\,0)$, so $\hat y=1$, $M=5-3=2$, $L_z=1$. The claim: $\varepsilon<M/(2L_z)=1$. Check the worst case at $\varepsilon=0.9$: leader can fall to $5-0.9=4.1$, runner-up can rise to $3+0.9=3.9$, and $4.1>3.9$; the third class can reach only $0.9$. At $\varepsilon=1$ they could be $4$ and $4$: a tie. So the radius is $1$, not $2$ (the mistake of counting only one mover would suggest $\varepsilon<M/L_z=2$).
 
 **Derivation.**
@@ -125,6 +172,26 @@ $$z_{\hat y}(x+\delta)-z_j(x+\delta)\ \ge\ M-2L_z\|\delta\|_2\ \ge\ M-2L_z\varep
 *Watch the notation.* The bounds are valid *separately*, each over the whole region; they may be achieved at *different* perturbations $\delta$. That is why the test is sufficient but not necessary.
 
 **In words.** I know the worst the winner can ever do ($\underline z_{\hat y}$) and the best any loser can ever do ($\max_j\overline z_j$). If even the winner's worst case beats the losers' best case, the winner wins everywhere. If it does not, I just do not know — the worst case for the winner and the best case for a loser may never happen together.
+
+```mermaid
+flowchart LR
+  under["underline z_ŷ"] --> cmp{"underline z_ŷ > overline z_j<br/>for every j≠ŷ?"}
+  over["overline z_j"] --> cmp
+  cmp -->|yes| cert["ŷ certified on the whole ball"]
+  cmp -->|no| fail["bound too loose"]
+```
+
+*Interactive diagram (HTML):* `interval-bounds`
+
+**Playground.**
+
+```python
+# Interval-style certificate: lower on leader vs upper on rivals
+under_leader = 4.2
+over_rivals = [3.9, 2.1, 0.5]
+print("certified =", all(under_leader > oj for oj in over_rivals))
+print("gaps =", [under_leader - oj for oj in over_rivals])
+```
 
 **Warm-up.** Take $K=3$ and bounds $\underline z_{\hat y}=4.0$, $\overline z_2=3.5$, $\overline z_3=1.0$. Then $\max_j\overline z_j=3.5<4.0$, so certified. Change $\overline z_2$ to $4.2$: now $4.0\not>4.2$ and the test is inconclusive. That does **not** say a perturbation exists with class 2 winning; it says the bounds cannot exclude it. (The two-line example in step 3 below makes this precise: a robust classifier whose independent bounds fail the test.)
 
@@ -183,6 +250,26 @@ Fix $\varepsilon\ge0$. For each $\theta$ and label $y$ the loss $x\mapsto\ell(\t
 *Watch the notation.* The *max sits inside* the expectation (one worst-case perturbation per data point), not outside; so $R_{\rm rob}\ne\max_\delta\mathbb{E}[\ell(x+\delta)]$ (a single common $\delta$ for the whole dataset).
 
 **In words.** Pointwise: worst-case loss $\ge$ loss with no perturbation, and worst-case loss $\le$ loss with no perturbation plus (Lipschitz constant)$\times$(max movement). Then average over the data; averaging preserves $\le$ and $\ge$.
+
+```mermaid
+flowchart TB
+  R["R(θ) = E[ℓ(θ,x,y)]"] --> ineq["R ≤ R_rob ≤ R + L_ℓ ε"]
+  Rrob["R_rob = E[max_{‖δ‖≤ε} ℓ(θ,x+δ,y)]"] --> ineq
+  ineq --> gap["0 ≤ R_rob − R ≤ L_ℓ ε"]
+```
+
+*Interactive diagram (HTML):* `robust-risk`
+
+**Playground.**
+
+```python
+# Sandwich: R ≤ R_rob ≤ R + L_ell * eps
+R, L_ell, eps = 0.25, 1.5, 0.1
+R_rob_lo = R
+R_rob_hi = R + L_ell * eps
+print(f"R={R}, R_rob in [{R_rob_lo:.3f}, {R_rob_hi:.3f}]")
+print("gap upper bound =", L_ell * eps)
+```
 
 **Warm-up.** Take $d=1$, $\ell(\theta,x,y)=|x-1|$ (Lipschitz constant $L_\ell=1$), $\varepsilon=0.5$ and a dataset with three equally likely inputs $x\in\{0,1,3\}$ (labels irrelevant).
 
@@ -248,6 +335,27 @@ Together with step 2: $\ 0\le R_{\rm rob}(\theta)-R(\theta)\le L_\ell\varepsilon
 
 **In words.** On the tangent plane the loss increases fastest in the direction of the gradient, at rate $\|g\|$ per unit length. Walking the full distance $\varepsilon$ in that direction gains $\varepsilon\|g\|$. Cauchy–Schwarz says nothing can do better.
 
+```mermaid
+flowchart LR
+  lin["ℓ(x+δ)≈ℓ(x)+∇ℓᵀδ"] --> cs["max ∇ℓᵀδ = ε‖∇ℓ‖₂"]
+  cs --> approx["inner max ≈ ℓ + ε‖∇ℓ‖₂"]
+```
+
+*Interactive diagram (HTML):* `first-order-max`
+
+**Playground.**
+
+```python
+# First-order inner max: max_{‖δ‖≤ε} ∇ᵀδ = ε‖∇‖
+import math
+grad = (3.0, -4.0)  # ‖∇‖=5
+eps = 0.2
+gnorm = math.hypot(*grad)
+print("‖∇ℓ‖ =", gnorm)
+print("max linear gain =", eps * gnorm)
+print("worst δ direction =", tuple(-eps * g / gnorm for g in grad))
+```
+
 **Warm-up.** $d=2$, $\ell(z)=z_1^2+z_2^2$ at $x=(3,4)$: $\ell(x)=25$, $g=(6,8)$, $\|g\|=10$. First-order prediction with $\varepsilon=0.1$: $25+0.1\cdot10=26$; maximizer $\delta^*=0.1\,(0.6,0.8)=(0.06,0.08)$. The true max of $\|z\|^2$ over the ball is at $x+0.1\,x/\|x\|$ and equals $(5+0.1)^2=26.01$. The error is $0.01=\tfrac12\Lambda\varepsilon^2$ with $\Lambda=2$ (the Hessian is $2I$): the error bound in step 4 is attained here. 1-D: $\ell(z)=z^2$, $x=2$, $\varepsilon=0.1$: prediction $4+0.4=4.4$, truth $2.1^2=4.41$.
 
 **Derivation.**
@@ -301,6 +409,25 @@ Also $\ell(x+\delta^*)\ge m-\Lambda\varepsilon^2$: the first-order attack $\delt
 *Watch the notation.* The gradient in the penalty is with respect to the **input** $x$, while the optimization is over $\theta$: training the regularized objective needs derivatives of $\|\nabla_x\ell\|$ w.r.t. $\theta$ ('double backpropagation'), and the norm is *not squared* (so it is non-smooth where $\nabla_x\ell=0$).
 
 **In words.** Instead of 'find the worst point in the ball and train on it', the first-order view says 'train on the clean point, but also push down how steeply the loss rises around it'. The steeper the loss, the more an $\varepsilon$-move can hurt, so the penalty is exactly the first-order damage $\varepsilon\|\nabla_x\ell\|$.
+
+```mermaid
+flowchart TB
+  AT["adversarial training<br/>min E[max_{δ} ℓ]"] --> FO["≈ min E[ℓ + ε‖∇_x ℓ‖]"]
+  FO --> lim["limitation: local linearization<br/>misses curvature / kinks"]
+```
+
+*Interactive diagram (HTML):* `grad-reg`
+
+**Playground.**
+
+```python
+# Gradient-norm regularizer proxy for AT
+loss, grad_norm, eps = 0.4, 2.5, 0.1
+proxy = loss + eps * grad_norm
+print("clean loss", loss)
+print("AT proxy", proxy)
+print("extra robust penalty", eps * grad_norm)
+```
 
 **Warm-up.** Logistic regression, $\ell=\log(1+e^{-m})$ with margin $m=y\,w^\top x$, $\|w\|_2=1$, point with $m=2$, $\varepsilon=0.1$. Here $\nabla_x\ell=-\sigma(-m)\,y\,w$, so $\|\nabla_x\ell\|=\sigma(-2)\approx0.1192$. Regularized value: $\ell(2)+0.1\cdot0.1192=0.1269+0.0119=0.1388$. Exact worst case: the loss decreases with the margin and the worst perturbation lowers the margin by $\varepsilon\|w\|=0.1$, giving $\ell(1.9)=0.1393$. Relative error $\approx0.4\%$ — the first-order picture is excellent for small $\varepsilon$ and a smooth loss. At $\varepsilon=2$ the penalty form gives $0.1269+0.2384=0.365$ while the truth is $\ell(0)=0.693$: nearly twice as large.
 
@@ -360,6 +487,27 @@ $$f(x,t)=\max\Big\{\max_{j\ne t}\big(\log[F(x)]_j-\log[F(x)]_t\big),\,-\kappa\Bi
 
 **In words.** Log of a ratio of probabilities is a difference of logits, because the same normalizer sits in the numerator and denominator. So $f$ is 'the biggest amount by which some competitor's logit exceeds the target's', clipped from below at $-\kappa$ so the attacker stops caring once the target wins by a margin $\kappa$.
 
+```mermaid
+flowchart TB
+  F["F(x)=softmax(z(x))"] --> f["f(x,t)=max{ max_{j≠t} log F_j − log F_t , −κ }"]
+  f --> sat{"f = −κ ?"}
+  sat -->|yes| gap["z_t − z_j ≥ κ for all j≠t"]
+  sat -->|no| active["f = max_{j≠t}(z_j − z_t)"]
+```
+
+*Interactive diagram (HTML):* `zoo-loss`
+
+**Playground.**
+
+```python
+# ZOO hinge in logit space (κ=0): f = max_{j≠t}(z_j - z_t)
+z = [0.0, 1.2, -0.5]
+t, kappa = 0, 0.0
+inner = max(zj - z[t] for j, zj in enumerate(z) if j != t)
+f = max(inner, -kappa)
+print("inner gap", inner, "f", f, "saturated", f == -kappa)
+```
+
 **Warm-up.** Logits $z=(2,0,-1)$, $t=1$. Normalizer $Z=e^2+1+e^{-1}=7.389+1+0.368=8.757$, so $F=(0.8438,0.1142,0.0420)$. Then $\log F_2-\log F_1=\log(0.1142/0.8438)=-2.000=z_2-z_1$ and $\log F_3-\log F_1=-3.000=z_3-z_1$. For $\kappa=0$: $f=\max\{-2,0\}=0$ (target already wins: clipped). For $\kappa=3$: $f=\max\{-2,-3\}=-2>-\kappa$ because the margin of the target over class 2 is only $2<3$.
 
 **Derivation.**
@@ -404,6 +552,26 @@ $$f(x,t)=-\kappa\iff\max_{j\ne t}(z_j-z_t)\le-\kappa\iff z_j-z_t\le-\kappa\ \ \f
 *Watch the notation.* Derivatives of $\varphi$ in $s$ are *partial derivatives of $z_{j^\star}-z_t$ along $e_i$*: $\varphi'(0)=\partial_{x_i}(z_{j^\star}-z_t)(x)$, which equals $\partial f/\partial x_i$ at $x$ only *because* $f=\varphi$ on the segment (shown below).
 
 **In words.** On this segment $f$ equals one fixed smooth curve. A smooth curve can be approximated near $0$ by a quadratic, and the leftover is controlled by the third derivative; I do this at $+h$ and at $-h$ so that the odd terms will cancel when I subtract.
+
+```mermaid
+flowchart LR
+  smooth["same j* active, above −κ"] --> phi["φ(s)=f(x+s e_i,t)"]
+  phi --> tay["Taylor at ±h"]
+  tay --> odd["odd powers cancel in central diff"]
+```
+
+*Interactive diagram (HTML):* `taylor-fd`
+
+**Playground.**
+
+```python
+# Central difference cancels even Taylor terms
+# phi(h)=phi(0)+h phi' + h^2 phi''/2 + h^3 phi'''/6 + ...
+# (phi(h)-phi(-h))/(2h) = phi' + h^2 phi'''/6 + ...
+B, h = 12.0, 0.1
+err_bound = B * h*h / 6
+print("error bound B h^2/6 =", err_bound)
+```
 
 **Warm-up.** Take $\varphi(s)=e^s$ and $h=0.1$. Then $\varphi(0)=\varphi'(0)=\varphi''(0)=1$ and the quadratic is $1+0.1+0.005=1.105$; the true value is $e^{0.1}=1.105171$, remainder $1.71\cdot10^{-4}$. The Lagrange form says remainder $=\tfrac{h^3}{6}\varphi'''(\xi)=1.667\cdot10^{-4}\,e^{\xi}$ with $\xi\in(0,0.1)$; indeed $e^\xi=1.025$ at $\xi\approx0.025$. At $s=-h$: $e^{-0.1}=0.904837$, quadratic $1-0.1+0.005=0.905$, remainder $-1.63\cdot10^{-4}=-\tfrac{h^3}{6}e^{\xi_-}$ with $\xi_-\in(-0.1,0)$ (the sign flips because $(-h)^3<0$).
 
@@ -450,6 +618,26 @@ $\varphi(\pm h)=\varphi(0)\pm h\varphi'(0)+\tfrac{h^2}{2}\varphi''(0)\pm\tfrac{h
 *Watch the notation.* The error is $O(h^2)$, *not* $O(h)$: the first-order error term of a one-sided difference cancels by symmetry. And $\hat g_i$ uses *two* values of $f$ per coordinate (it never uses $f(x)$ itself).
 
 **In words.** Symmetric differences of a smooth function cancel all even-order Taylor terms. What survives of the third-order term is, after dividing by $2h$, an error of size $\tfrac{h^2}{6}\times$(third derivative). So the central difference is as accurate as $h^2$, and each coordinate costs two queries.
+
+```mermaid
+flowchart TB
+  fd["ĝ_i = [f(+h e_i) − f(−h e_i)] / (2h)"] --> err["|ĝ_i − ∂_i f| ≤ B h² / 6"]
+  fd --> q["2 queries per coordinate"]
+  q --> all["2d queries for full ∇̂"]
+```
+
+*Interactive diagram (HTML):* `central-diff`
+
+**Playground.**
+
+```python
+# Query count + O(h²) error for ZOO finite differences
+d, h, B = 784, 1e-3, 30.0
+queries = 2 * d
+err = B * h**2 / 6
+print("queries for full gradient ≈", queries)
+print("per-coord error bound", err)
+```
 
 **Warm-up.** $\varphi(s)=\cos s$ at $0$: true derivative $\varphi'(0)=0$, $\varphi'''(s)=\sin s$, $B=\sin h\approx h$. Central difference $(\cos h-\cos(-h))/(2h)=0$ — error $0$, consistent with the bound (here the remainders cancel exactly because $\cos$ is even). Take $\varphi(s)=\sin s$: $\varphi'(0)=1$, $B=1$ ($|\cos|\le1$). $h=0.1$: $\hat g=\frac{\sin0.1-\sin(-0.1)}{0.2}=\frac{2\cdot0.0998334}{0.2}=0.998334$; error $1.67\cdot10^{-3}$, bound $Bh^2/6=1.667\cdot10^{-3}$ — essentially equal. And $h=0.05$: error $4.17\cdot10^{-4}$, four times smaller (second-order).
 
@@ -499,6 +687,31 @@ So $\boxed{c_0=\tfrac16}$.
 *Watch the notation.* The left derivative uses negative $s$ in the denominator: slope $=\frac{f(0)-f(-h)}{h}$ for the left side. Also $\kappa$ is not specified in the handout: I show the answer does not depend on $\kappa\ge0$.
 
 **In words.** $f$ is the larger of two straight lines meeting at a corner. The slope to the right of the corner is the slope of one line, to the left the other. The symmetric quotient straddles the corner and returns a blend of the two slopes — a number that is the slope of neither line.
+
+```mermaid
+flowchart TB
+  z["z1=0, z2=1+x, z3=1−2x"] --> kink["at x=0: j* switches 2↔3"]
+  kink --> left["left derivative from z3"]
+  kink --> right["right derivative from z2"]
+  kink --> fd["central ĝ averages both sides"]
+```
+
+*Interactive diagram (HTML):* `kink-example`
+
+**Playground.**
+
+```python
+# Kink example: t=1, z1=0, z2=1+x, z3=1-2x, κ=0
+# For x>0 active rival is 2 → f=1+x; for x<0 active is 3 → f=1-2x
+def f(x):
+    return max(1+x, 1-2*x)  # since z1=0 ⇒ zj-z1 = zj
+
+h = 0.1
+g_hat = (f(h) - f(-h)) / (2*h)
+print("f(+h), f(-h) =", f(h), f(-h))
+print("central ĝ =", g_hat)
+print("right slope ≈", (f(h)-f(0))/h, "left slope ≈", (f(0)-f(-h))/h)
+```
 
 **Warm-up.** Numbers ($\kappa=0$): $f(0)=\max\{1,1,0\}=1$; $f(0.1)=\max\{1.1,0.8,0\}=1.1$; $f(-0.1)=\max\{0.9,1.2,0\}=1.2$. Right slope $(1.1-1)/0.1=1$. Left slope $(f(0)-f(-0.1))/0.1=(1-1.2)/0.1=-2$. Central: $(1.1-1.2)/0.2=-0.5$.
 
@@ -557,6 +770,23 @@ A black box returns a scalar score $S(w)$ for any $w\in\mathbb{R}^d$; $S$ is mea
 
 **In words.** Moving the Gaussian's centre toward a sample $w$ makes $w$ more likely, and the log-likelihood increases fastest in the direction $w-x$, scaled by the inverse variance $1/\sigma^2$.
 
+```mermaid
+flowchart LR
+  J["J(x)=E_{π(w|x)}[S(w)]"] --> dens["π = N(x, σ² I)"]
+  dens --> score["∇_x log π = (w−x)/σ² = ξ/σ"]
+```
+
+*Interactive diagram (HTML):* `nes-logpi`
+
+**Playground.**
+
+```python
+# Search density score for NES: ∇_x log π(w|x) = ξ/σ with w=x+σξ
+sigma, xi = 0.25, (0.4, -1.2, 0.0)
+score = tuple(v / sigma for v in xi)
+print("∇_x log π =", score)
+```
+
 **Warm-up.** $d=1$, $\sigma=1$, $x=0$, $w=2$: $\log\pi=-\tfrac12\log(2\pi)-\tfrac12(w-x)^2$. Derivative in $x$: $(w-x)=2$. Check by finite differences: $\log\pi(2\mid0.01)-\log\pi(2\mid0)=-\tfrac12(1.99)^2+\tfrac12\cdot4=0.0200$ (actual: $-1.98005+2=0.01995$), divided by $0.01$ gives $\approx1.995\approx2$ ✓.
 
 **Derivation.**
@@ -597,6 +827,32 @@ $$\nabla_x\log\pi(w\mid x)=\frac{w-x}{\sigma^2}.$$
 **In words.** I can differentiate the integral if I can control the derivative of the integrand by something integrable that does not move when the parameter moves a little. Gaussian tails decay faster than any polynomial grows, and the shift $u$ of the Gaussian by at most $\rho$ only costs a constant factor $e^{\rho^2/(2\sigma^2)}$ if I give up half of the exponent in the tail ($\|w\|^2/(2\sigma^2)\to\|w\|^2/(4\sigma^2)$). That is exactly the hint.
 
 **Picture / real-world.** A bump (Gaussian) of width $\sigma$ sliding around inside the disc $\|u\|\le\rho$. Its slope at a point $w$ far away is largest for the closest bump position, but even the closest position has a tail $e^{-(\|w\|-\rho)^2/(2\sigma^2)}$; the envelope $e^{-\|w\|^2/(4\sigma^2)}$ (times a constant) lies above all of them.
+
+```mermaid
+flowchart TB
+  id["∇π = π ∇ log π"] --> swap["differentiate under ∫ (DCT)"]
+  swap --> expect["∇J = E[S(x+σξ) ξ] / σ"]
+  expect --> dom["dominator ~ (1+‖x‖+σ‖ξ‖)^q ‖ξ‖ e^{-‖ξ‖²/2}"]
+```
+
+*Interactive diagram (HTML):* `nes-grad`
+
+**Playground.**
+
+```python
+# Monte-Carlo check of NES identity on S(w)=w[0] (true ∇S=(1,0,...))
+import random, math
+random.seed(0)
+sigma, d, n = 0.5, 4, 4000
+acc = [0.0]*d
+for _ in range(n):
+    xi = [random.gauss(0,1) for _ in range(d)]
+    S = (0 + sigma*xi[0])  # S(x+σξ) at x=0
+    for j in range(d):
+        acc[j] += S * xi[j] / sigma
+g = [a/n for a in acc]
+print("ĝ ≈", [round(v,3) for v in g], "true ≈ [1,0,0,0]")
+```
 
 **Warm-up.** $d=1$, $S(w)=w^3$ (so $|S|\le(1+|w|)^3$: $A=1$, $q=3$), $\sigma=1$. Direct: $J(x)=\mathbb{E}(x+\xi)^3=x^3+3x$ (odd moments of $\xi$ vanish, $\mathbb{E}\xi^2=1$), so $J'(x)=3x^2+3$. Formula: $\mathbb{E}[(x+\xi)^3\xi]=\mathbb{E}[x^3\xi+3x^2\xi^2+3x\xi^3+\xi^4]=0+3x^2+0+3=3x^2+3$ ✓ (using $\mathbb{E}\xi^4=3$). The formula reproduces the true derivative of the smoothed function.
 
@@ -680,6 +936,34 @@ $$\boxed{\nabla_xJ(x)=\frac1\sigma\mathbb{E}_{\xi\sim\mathcal N(0,I)}\big[S(x+\s
 
 **In words.** Plain NES would average $\frac{1}{\sigma}S(x+\sigma\xi)\xi$ over $n$ independent directions. The antithetic version averages $\frac{1}{\sigma}\xi\,\frac{S(x+\sigma\xi)-S(x-\sigma\xi)}{2}$ over $m=n/2$ directions, which is the same as plain NES on the symmetric population $\{\pm\xi_i\}$: a finite-difference along each random direction.
 
+```mermaid
+flowchart LR
+  draw["draw ξ_1..ξ_m ~ N(0,I)"] --> anti["use ±ξ_i pairs"]
+  anti --> est["ĝ = (1/(σ m)) Σ (S(+)-S(-))/2 · ξ_i<br/>or average of both signed terms"]
+  est --> unb["unbiased for ∇J · n=2m queries"]
+```
+
+*Interactive diagram (HTML):* `antithetic`
+
+**Playground.**
+
+```python
+# Antithetic NES: n=2m queries, average ± directions
+import random
+random.seed(1)
+sigma, m, d = 0.5, 200, 3
+acc = [0.0]*d
+for _ in range(m):
+    xi = [random.gauss(0,1) for _ in range(d)]
+    Sp = sum((sigma*x)**2 for x in xi)          # toy S(w)=‖w‖² at x=0
+    Sm = Sp  # even function → Sp=Sm; estimator averages noise away on odd coords
+    for j in range(d):
+        acc[j] += (Sp * xi[j] - Sm * (-xi[j])) / (2*sigma)
+g = [a/m for a in acc]
+print("antithetic ĝ ≈", [round(v,3) for v in g])
+print("queries n =", 2*m)
+```
+
 **Warm-up.** $d=1$, $S(w)=w$ (so $\nabla S=1=\nabla J$). Each pair gives $\xi_i\,\frac{(x+\sigma\xi_i)-(x-\sigma\xi_i)}{2\sigma}=\xi_i^2$ and $\hat g=\frac1m\sum\xi_i^2$, with mean $\mathbb{E}\xi^2=1$ ✓ unbiased (the $x$ cancels). Plain NES would be $\frac1{m}\sum\xi_i(x+\sigma\xi_i)/\sigma=\frac x{\sigma m}\sum\xi_i+\frac1m\sum\xi_i^2$: same mean but an extra noise term $\frac{x}{\sigma m}\sum\xi_i$ that the antithetic pairing removes.
 
 **Derivation.**
@@ -730,6 +1014,32 @@ $$\mathbb{E}\,\hat g_{\rm NES}(x)=\frac1{2m\sigma}\cdot m\cdot2\sigma\,\nabla_xJ
 
 **In words.** The cubic only sees the first coordinate. The pair difference $S(\sigma\xi)-S(-\sigma\xi)$ is twice the odd part, $2\sigma^3\xi_1^3$, so the estimator multiplies the whole random direction by $\sigma^2\xi_1^3$. Averaging over $\xi$, the first coordinate picks up $\mathbb{E}\xi_1^4=3$, the others average to $0$.
 
+```mermaid
+flowchart TB
+  S["S(w)=w₁³"] --> zs["Z_i from one ± pair"]
+  zs --> mean["E[Z_i] vs ∇S(0)=0"]
+  mean --> bias["cubic → odd moments survive"]
+```
+
+*Interactive diagram (HTML):* `w1-cubed-mean`
+
+**Playground.**
+
+```python
+# S(w)=w1^3 at x=0: ∇S(0)=0 but NES pair term has nonzero law
+import random
+random.seed(2)
+sigma, m = 0.4, 5000
+Zs = []
+for _ in range(m):
+    v = random.gauss(0,1)  # ξ1
+    # antithetic contribution for coord 1 before /m averaging (see HW sheet)
+    Z = ((sigma*v)**3 * v - (sigma*(-v))**3 * (-v)) / (2*sigma)
+    Zs.append(Z)
+print("mean Z ≈", sum(Zs)/m, " (should be near 0 for this odd case after antithetic)")
+print("∇S(0) = 0")
+```
+
 **Warm-up.** $d=1$: $Z=\frac1{2\sigma}\xi\,[\sigma^3\xi^3+\sigma^3\xi^3]=\sigma^2\xi^4$, $\mathbb{E}Z=3\sigma^2$. And $J(x)=\mathbb{E}(x+\sigma\xi)^3=x^3+3\sigma^2x$ so $J'(0)=3\sigma^2$ ✓ matches (unbiasedness) while $S'(0)=0$.
 
 **Derivation.**
@@ -769,6 +1079,26 @@ $$\mathbb{E}[Z_i]=3\sigma^2e_1 .$$
 *Watch the notation.* The pair number is $m=n/2$, *not* $n$: the variance term gets $\frac2n$, not $\frac1n$. And do not confuse the second moment $\mathbb{E}\|Z\|^2$ with the variance $\mathbb{E}\|Z-\mu\|^2=\mathbb{E}\|Z\|^2-\|\mu\|^2$.
 
 **In words.** Mean-squared error = (systematic error)$^2$ + (random error). The systematic part ($3\sigma^2$ in the first coordinate) does not care how many samples I take. The random part is the single-pair spread divided by the number of pairs, so it shrinks like $1/n$ but grows linearly with the dimension $d$ (every coordinate of $\xi$ adds noise).
+
+```mermaid
+flowchart LR
+  mom["E V^4=3, E V^6=15, E V^8=105"] --> mse["E‖ĝ−∇S(0)‖²"]
+  mse --> scale["scales with σ⁴ / n and dimension d"]
+```
+
+*Interactive diagram (HTML):* `w1-cubed-mse`
+
+**Playground.**
+
+```python
+# Scaling sketch for S(w)=w1^3 MSE of NES (order-of-magnitude)
+# MSE grows like σ^4 * (c1 + c2*(d-1)) / n   (see walkthrough for exact constants)
+def mse_scale(n, d, sigma):
+    return (sigma**4) * (15 + 3*(d-1)) / n   # illustrative polynomial in Gaussian moments
+
+for n,d,sigma in [(100,10,0.5),(400,10,0.5),(400,50,0.5),(400,10,1.0)]:
+    print(f"n={n}, d={d}, σ={sigma} → scale≈{mse_scale(n,d,sigma):.4f}")
+```
 
 **Warm-up.** $d=1$, $n=2$ ($m=1$, one pair): $\hat g=Z=\sigma^2\xi^4$, so $\mathbb{E}\|\hat g\|^2=\sigma^4\mathbb{E}\xi^8=105\sigma^4$. The final formula: $9\sigma^4+\frac{2\sigma^4}{2}(15\cdot1+81)=9+96=105$ ✓.
 

@@ -1,0 +1,146 @@
+/* Interactive theory widgets + Mermaid hosts for SPML HW2 */
+.mermaid-host {
+  margin: 0.85rem 0;
+  padding: 0.75rem 0.9rem;
+  background: #f7f9fc;
+  border: 1px solid #c9d3e2;
+  border-radius: 6px;
+  overflow-x: auto;
+}
+.mermaid-host .mermaid-caption {
+  font-size: 13px;
+  color: var(--muted, #5c564c);
+  margin: 0 0 0.5rem;
+  font-style: italic;
+}
+.mermaid-host .mermaid {
+  background: transparent;
+  text-align: center;
+}
+.viz-host {
+  margin: 0.85rem 0;
+  padding: 0.75rem 0.9rem 0.95rem;
+  background: #fbfaf6;
+  border: 1px solid #d5cbb8;
+  border-radius: 6px;
+}
+.viz-host .viz-title {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #3e4a59;
+  margin: 0 0 0.45rem;
+}
+.viz-host .viz-title::before {
+  content: "Live diagram. ";
+  font-style: italic;
+  font-weight: 600;
+  color: #6a5430;
+}
+.viz-host .viz-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 1rem;
+  margin: 0.35rem 0 0.55rem;
+  font-size: 14px;
+  color: var(--muted, #5c564c);
+}
+.viz-host .viz-controls label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 180px;
+}
+.viz-host input[type="range"] {
+  width: 120px;
+}
+.viz-host canvas {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  height: auto;
+  background: #fffef9;
+  border: 1px solid #e4dccf;
+  border-radius: 4px;
+}
+.viz-host .viz-readout {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  margin-top: 0.45rem;
+  color: #2f3a48;
+  white-space: pre-wrap;
+}
+.playground-block {
+  margin: 0.85rem 0;
+  padding: 0.75rem 0.9rem;
+  background: #eef4f1;
+  border: 1px solid #b7cfc4;
+  border-radius: 6px;
+}
+.playground-block .pg-caption {
+  font-size: 13px;
+  font-style: italic;
+  color: #2f5e52;
+  margin: 0 0 0.45rem;
+}
+.playground-block .pg-caption::before {
+  content: "Try the numbers. ";
+  font-weight: 700;
+}
+.playground-widget textarea.playground-code {
+  width: 100%;
+  font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  padding: 0.55rem;
+  border: 1px solid #c5d5cc;
+  border-radius: 4px;
+  background: #fff;
+  resize: vertical;
+}
+.playground-widget .playground-run {
+  margin: 0.4rem 0;
+  font: inherit;
+  font-size: 14px;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid #8aaba0;
+  background: #f4faf7;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.playground-widget .playground-out {
+  margin: 0.35rem 0 0;
+  padding: 0.5rem 0.65rem;
+  background: #1c1915;
+  color: #e8e2d6;
+  border-radius: 4px;
+  font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+  min-height: 2.5rem;
+}
+.playgrounds-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 820px) {
+  .playgrounds-grid { grid-template-columns: 1fr 1fr; }
+}
+.pg-card {
+  background: var(--paper, #fffef9);
+  border: 1px solid var(--line, #d9d2c6);
+  border-radius: 6px;
+  padding: 0.9rem 1rem;
+}
+.pg-card h3 { margin: 0 0 0.35rem; font-size: 1.05rem; }
+.pg-card p { margin: 0.35rem 0; color: var(--muted, #5c564c); font-size: 0.95rem; }
+.pg-card a { font-weight: 600; }
+.pg-tag {
+  display: inline-block;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #5a5348;
+  background: #f0ebe3;
+  border: 1px solid #ddd4c6;
+  border-radius: 3px;
+  padding: 0.1rem 0.4rem;
+  margin-right: 0.3rem;
+}

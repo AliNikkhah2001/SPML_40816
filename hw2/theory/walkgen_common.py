@@ -356,6 +356,43 @@ def _part_hint_blocks_tex(part: dict) -> list:
     return L
 
 
+def _mermaid_html(mermaid) -> str:
+    """One or more Mermaid diagrams as <pre class=\"mermaid\"> blocks."""
+    blocks = mermaid if isinstance(mermaid, (list, tuple)) else [mermaid]
+    out = ['<div class="mermaid-host"><p class="mermaid-caption">Idea map (Mermaid).</p>\n']
+    for code in blocks:
+        out.append(f'<pre class="mermaid">{html.escape(code.strip(), quote=False)}</pre>\n')
+    out.append("</div>\n")
+    return "".join(out)
+
+
+def _viz_html(viz_id: str) -> str:
+    return (
+        f'<div class="viz-host" data-viz="{html.escape(viz_id)}" '
+        f'aria-label="Interactive diagram: {html.escape(viz_id)}"></div>\n'
+    )
+
+
+def _playground_html(code: str) -> str:
+    return (
+        '<div class="playground-block"><p class="pg-caption">'
+        "Edit the toy numbers and run — same identities as the warm-up.</p>\n"
+        f'<pre class="playground">{html.escape(code.rstrip(), quote=False)}</pre>\n'
+        "</div>\n"
+    )
+
+
+def _part_interactive_html(part: dict) -> list:
+    L = []
+    if part.get("mermaid"):
+        L.append(_mermaid_html(part["mermaid"]))
+    if part.get("viz"):
+        L.append(_viz_html(part["viz"]))
+    if part.get("playground"):
+        L.append(_playground_html(part["playground"]))
+    return L
+
+
 def _part_hint_blocks_html(part: dict) -> list:
     L = []
     if part.get("notation"):
@@ -369,6 +406,19 @@ def _part_hint_blocks_html(part: dict) -> list:
     return L
 
 
+def _part_hint_blocks_md_interactive(part: dict) -> list:
+    L = []
+    if part.get("mermaid"):
+        codes = part["mermaid"] if isinstance(part["mermaid"], (list, tuple)) else [part["mermaid"]]
+        for code in codes:
+            L += ["```mermaid", code.strip(), "```", ""]
+    if part.get("viz"):
+        L += [f"*Interactive diagram (HTML):* `{part['viz']}`", ""]
+    if part.get("playground"):
+        L += ["**Playground.**", "", "```python", part["playground"].rstrip(), "```", ""]
+    return L
+
+
 def render_markdown(cfg: dict, problems: list) -> str:
     L = [f"# {cfg['md_title']}", "", cfg["intro_md"], ""]
     for prob in problems:
@@ -379,6 +429,7 @@ def render_markdown(cfg: dict, problems: list) -> str:
                   f"**Question.** {part['q']}", "",
                   f"*What is being asked.* {part['think']}", ""]
             L += _part_hint_blocks_md(part)
+            L += _part_hint_blocks_md_interactive(part)
             L += [f"**Warm-up.** {part['example']}", "", "**Derivation.**", ""]
             for i, step in enumerate(part["steps"], 1):
                 L += [f"{i}. **{step['title']}.** {step['body']}", ""]
@@ -437,6 +488,7 @@ def render_html(cfg: dict, problems: list) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(cfg['html_title'])}</title>
 <link rel="stylesheet" href="{cfg['css']}">
+<link rel="stylesheet" href="{cfg.get('viz_css', 'theory/theory-viz.css')}">
 {mathjax_head(cfg['mathjax_local'])}
 <style>
   .fold-toolbar {{ display:flex; gap:10px; flex-wrap:wrap; margin:.6rem 0 1rem; }}
@@ -485,6 +537,7 @@ def render_html(cfg: dict, problems: list) -> str:
             o.append(f'<div class="qpart"><p><strong>Question.</strong> {html_text(part["q"])}</p></div>\n')
             o.append(f'<div class="think">{_paras_html(part["think"])}</div>\n')
             o.extend(_part_hint_blocks_html(part))
+            o.extend(_part_interactive_html(part))
             o.append(f'<div class="example">{_paras_html(part["example"])}</div>\n')
             for i, step in enumerate(part["steps"], 1):
                 o.append(f'<div class="step">\n<span class="step-title">{i}. {html_text(step["title"])}</span>\n'
@@ -498,6 +551,8 @@ def render_html(cfg: dict, problems: list) -> str:
                 o.append(f'<div class="further">{_paras_html(part["further"])}</div>\n')
             o.append("</div>\n</details>\n")
         o.append("</section>\n")
+    viz_js = cfg.get("viz_js", "theory/theory-viz.js")
+    o.append(f'<script src="{html.escape(viz_js)}" defer></script>\n')
     o.append("""<script>
 (function () {
   var all = function () { return Array.prototype.slice.call(document.querySelectorAll('details.qa')); };
